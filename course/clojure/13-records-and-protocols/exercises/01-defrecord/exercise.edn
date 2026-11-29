@@ -1,0 +1,12 @@
+{:id :clojure/defrecord
+ :title "Exercise 1: a record type"
+ :checks
+ [{:name "fern's fields"
+   :expect ["Fern" "shade" 40]
+   :actual [(:name fern) (:light fern) (:height fern)]}
+  {:name "cactus's fields"
+   :expect ["Cactus" "sun" 12]
+   :actual [(:name cactus) (:light cactus) (:height cactus)]}
+  {:name "both are Plant records"
+   :expect [true true]
+   :actual [(instance? Plant fern) (instance? Plant cactus)]}]}

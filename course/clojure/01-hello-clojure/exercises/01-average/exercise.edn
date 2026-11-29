@@ -1,0 +1,12 @@
+{:id :clojure/average
+ :title "Exercise 1: average"
+ :checks
+ [{:name "3.0 and 9.0"
+   :expect 6.0
+   :actual (average 3.0 9.0)}
+  {:name "integers give a float, not a ratio"
+   :expect 1.5
+   :actual (average 1 2)}
+  {:name "10 and 25"
+   :expect 17.5
+   :actual (average 10 25)}]}

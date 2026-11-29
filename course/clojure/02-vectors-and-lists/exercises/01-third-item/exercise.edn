@@ -1,0 +1,12 @@
+{:id :clojure/third-item
+ :title "Exercise 1: third item"
+ :checks
+ [{:name "a vector"
+   :expect 30
+   :actual (third-item [10 20 30 40])}
+  {:name "a list"
+   :expect "c"
+   :actual (third-item '("a" "b" "c"))}
+  {:name "a vector of mixed values"
+   :expect :three
+   :actual (third-item [1 "two" :three])}]}

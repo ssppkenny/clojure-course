@@ -1,0 +1,12 @@
+{:id :clojure/has-pot
+ :title "Exercise 5: the key that is there"
+ :checks
+ [{:name "a plant in a pot"
+   :expect true
+   :actual (has-pot? {:name "Fern" :pot "clay"})}
+  {:name "no :pot key"
+   :expect false
+   :actual (has-pot? {:name "Moss"})}
+  {:name "a :pot key whose value is nil still counts"
+   :expect true
+   :actual (has-pot? {:name "Bamboo" :pot nil})}]}

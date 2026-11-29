@@ -1,0 +1,9 @@
+{:id :clojure/docstring
+ :title "Exercise 6: a docstring"
+ :checks
+ [{:name "the docstring is attached to the function"
+   :expect "Return the point halfway between a and b."
+   :actual (:doc (meta (var midpoint)))}
+  {:name "the function still works"
+   :expect 4.0
+   :actual (midpoint 2.0 6.0)}]}

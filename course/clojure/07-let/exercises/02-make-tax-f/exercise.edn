@@ -1,0 +1,16 @@
+{:id :clojure/make-tax-f
+ :title "Exercise 2: let over fn"
+ :checks
+ [{:name "the north adds 25%"
+   :expect 125.0
+   :actual ((make-tax-f :north {:north 0.25 :south 0.5}) 100.0)}
+  {:name "the south adds 50%"
+   :expect 150.0
+   :actual ((make-tax-f :south {:north 0.25 :south 0.5}) 100.0)}
+  {:name "the rate is looked up once, not on every call"
+   :expect 1
+   :actual (let [calls (atom 0)
+                 rates (fn [region] (swap! calls inc) 0.25)
+                 tax-f (make-tax-f :x rates)]
+             (tax-f 10.0) (tax-f 20.0) (tax-f 30.0)
+             @calls)}]}

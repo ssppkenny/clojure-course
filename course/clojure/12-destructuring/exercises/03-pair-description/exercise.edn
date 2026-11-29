@@ -1,0 +1,9 @@
+{:id :clojure/pair-description
+ :title "Exercise 3: destructuring parameters"
+ :checks
+ [{:name "strings"
+   :expect "first: tea, second: milk"
+   :actual (pair-description ["tea" "milk"])}
+  {:name "numbers"
+   :expect "first: 1, second: 2"
+   :actual (pair-description [1 2])}]}

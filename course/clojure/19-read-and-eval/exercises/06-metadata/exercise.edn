@@ -1,0 +1,12 @@
+{:id :clojure/metadata
+ :title "Exercise 6: extra data"
+ :checks
+ [{:name "each vector carries its own metadata"
+   :expect [{:unit :celsius} {:unit :fahrenheit}]
+   :actual [(meta readings-a) (meta readings-b)]}
+  {:name "the contents are the same vector"
+   :expect [[18 21 19] [18 21 19]]
+   :actual [(vec readings-a) (vec readings-b)]}
+  {:name "metadata does not affect equality"
+   :expect [true true]
+   :actual [(= readings-a readings-b) (= readings-a [18 21 19])]}]}

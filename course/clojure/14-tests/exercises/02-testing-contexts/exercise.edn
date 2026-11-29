@@ -1,0 +1,20 @@
+{:id :clojure/testing-contexts
+ :title "Exercise 2: contexts with testing"
+ :setup "(require '[clojure.test :refer :all])"
+ :checks
+ [{:name "your tests pass against the real code, with at least two assertions"
+   :expect [true true]
+   :actual (let [{:keys [pass fail error]} (clojure-course.worker/run-learner-tests)]
+             [(zero? (+ fail error)) (>= pass 2)])}
+  {:name "your tests fail when the count is always 0"
+   :expect true
+   :actual (with-redefs [count-of (constantly 0)]
+             (pos? (:fail (clojure-course.worker/run-learner-tests))))}
+  {:name "your tests fail when the count is 10 even for unknown names"
+   :expect true
+   :actual (with-redefs [count-of (constantly 10)]
+             (pos? (:fail (clojure-course.worker/run-learner-tests))))}
+  {:name "a failure report names the testing context"
+   :expect true
+   :actual (with-redefs [count-of (constantly 0)]
+             (boolean (re-find #"Counts in stock" (:out (clojure-course.worker/run-learner-tests)))))}]}

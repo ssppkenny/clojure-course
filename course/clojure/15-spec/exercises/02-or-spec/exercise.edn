@@ -1,0 +1,10 @@
+{:id :clojure/or-spec
+ :title "Exercise 2: either this or that"
+ :setup "(require '[clojure.spec.alpha :as s])"
+ :checks
+ [{:name "numbers and strings are valid, symbols are not"
+   :expect [true true false]
+   :actual [(s/valid? number-or-text 99) (s/valid? number-or-text "Hello!") (s/valid? number-or-text 'foo)]}
+  {:name "conform tells which branch matched"
+   :expect [[:number 99] [:text "x"]]
+   :actual [(s/conform number-or-text 99) (s/conform number-or-text "x")]}]}

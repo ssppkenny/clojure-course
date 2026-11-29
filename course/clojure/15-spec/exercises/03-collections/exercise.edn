@@ -1,0 +1,17 @@
+{:id :clojure/collections
+ :title "Exercise 3: collections and sequences"
+ :setup "(require '[clojure.spec.alpha :as s])"
+ :checks
+ [{:name "coll-of-strings"
+   :expect [true true false]
+   :actual [(s/valid? coll-of-strings '("tea" "milk"))
+            (s/valid? coll-of-strings [])
+            (s/valid? coll-of-strings ["tea" 3])]}
+  {:name "name-score-pairs accepts the alternating pattern"
+   :expect [true false false]
+   :actual [(s/valid? name-score-pairs ["Ana" 9.5 "Bo" 7])
+            (s/valid? name-score-pairs ["Ana" "9.5" "Bo" 7])
+            (s/valid? name-score-pairs ["Ana" 9.5 "Bo"])]}
+  {:name "conform names the parts"
+   :expect {:n1 "Ana" :s1 9.5 :n2 "Bo" :s2 7}
+   :actual (s/conform name-score-pairs ["Ana" 9.5 "Bo" 7])}]}

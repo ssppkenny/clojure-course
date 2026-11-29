@@ -1,0 +1,12 @@
+{:id :clojure/open-sign
+ :title "Exercise 2: several things at once"
+ :checks
+ [{:name "when open, both lines are printed"
+   :expect "We are open.\nCome on in!\n"
+   :actual (with-out-str (open-sign true))}
+  {:name "when closed, nothing is printed"
+   :expect ""
+   :actual (with-out-str (open-sign false))}
+  {:name "and the result is nil"
+   :expect nil
+   :actual (binding [*out* (java.io.StringWriter.)] (open-sign false))}]}

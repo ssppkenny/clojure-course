@@ -1,0 +1,12 @@
+{:id :clojure/known-light
+ :title "Exercise 6: known light levels"
+ :checks
+ [{:name "\"shade\" is known"
+   :expect true
+   :actual (known-light? "shade")}
+  {:name "\"part-shade\" is known"
+   :expect true
+   :actual (known-light? "part-shade")}
+  {:name "\"moonlight\" is not known, and the answer is false"
+   :expect false
+   :actual (known-light? "moonlight")}]}

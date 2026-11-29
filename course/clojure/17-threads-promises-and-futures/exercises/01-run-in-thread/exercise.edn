@@ -1,0 +1,22 @@
+{:id :clojure/run-in-thread
+ :title "Exercise 1: a thread of your own"
+ :checks
+ [{:name "it returns a Thread, and f has run once it is joined"
+   :expect [true :done]
+   :actual (let [state (atom nil)
+                 t (run-in-thread #(reset! state :done))]
+             (.join t 2000)
+             [(instance? Thread t) @state])}
+  {:name "it returns at once, even when f is slow"
+   :expect true
+   :actual (let [t0 (System/nanoTime)
+                 t (run-in-thread #(Thread/sleep 400))
+                 ms (/ (- (System/nanoTime) t0) 1e6)]
+             (.join t 2000)
+             (< ms 200))}
+  {:name "f runs on a different thread from the caller"
+   :expect true
+   :actual (let [p (promise)
+                 caller (Thread/currentThread)]
+             (.join (run-in-thread #(deliver p (Thread/currentThread))) 2000)
+             (not= caller (deref p 1000 caller)))}]}

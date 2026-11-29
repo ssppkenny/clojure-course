@@ -1,0 +1,12 @@
+{:id :clojure/tagged
+ :title "Exercise 7: a map is not a seq"
+ :checks
+ [{:name "the result is a map"
+   :expect true
+   :actual (map? (tagged {:name "lamp"}))}
+  {:name "the tag can be looked up"
+   :expect :new
+   :actual (:tag (tagged {:name "lamp"}))}
+  {:name "the other entries are kept"
+   :expect "lamp"
+   :actual (:name (tagged {:name "lamp"}))}]}

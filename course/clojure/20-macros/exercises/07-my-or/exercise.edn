@@ -1,0 +1,20 @@
+{:id :clojure/my-or
+ :title "Exercise 7: a macro that must not clash"
+ :checks
+ [{:name "the first value if truthy, otherwise the second"
+   :expect [:x :default :default]
+   :actual [(my-or :x :default) (my-or nil :default) (my-or false :default)]}
+  {:name "the second is only evaluated when needed"
+   :expect [:x 0]
+   :actual (let [n (atom 0)]
+             [(my-or :x (swap! n inc))
+              @n])}
+  {:name "the first is evaluated exactly once"
+   :expect [:ok 1]
+   :actual (let [n (atom 0)]
+             [(my-or (do (swap! n inc) :ok) :other)
+              @n])}
+  {:name "it does not clash with the caller's own names"
+   :expect 5
+   :actual (let [v 5]
+             (my-or nil v))}]}

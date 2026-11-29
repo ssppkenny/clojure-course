@@ -1,0 +1,12 @@
+{:id :clojure/mutable-to-immutable
+ :title "Exercise 6: back to the immutable world"
+ :checks
+ [{:name "the items come back in a vector"
+   :expect ["apple" "pear" "plum"]
+   :actual (collect-items ["apple" "pear" "plum"])}
+  {:name "it is a real Clojure vector"
+   :expect true
+   :actual (vector? (collect-items ["apple"]))}
+  {:name "every call starts with a fresh list"
+   :expect [["a"] ["b" "c"] []]
+   :actual [(collect-items ["a"]) (collect-items ["b" "c"]) (collect-items [])]}]}

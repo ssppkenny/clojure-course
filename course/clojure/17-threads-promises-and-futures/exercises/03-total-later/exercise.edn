@@ -1,0 +1,12 @@
+{:id :clojure/total-later
+ :title "Exercise 3: a future"
+ :checks
+ [{:name "the future holds the sum of the totals"
+   :expect 75
+   :actual (deref (total-later [{:id 1 :total 30} {:id 2 :total 45}]) 2000 :timed-out)}
+  {:name "what it returns is a future"
+   :expect true
+   :actual (future? (total-later []))}
+  {:name "no orders, no total"
+   :expect 0
+   :actual (deref (total-later []) 2000 :timed-out)}]}

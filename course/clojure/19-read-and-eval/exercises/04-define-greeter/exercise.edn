@@ -1,0 +1,12 @@
+{:id :clojure/define-greeter
+ :title "Exercise 4: a function written by code"
+ :checks
+ [{:name "the new function exists and works"
+   :expect "Hello Mia"
+   :actual (do (define-greeter! 'hello "Hello")
+               ((ns-resolve *ns* 'hello) "Mia"))}
+  {:name "each call defines a different function"
+   :expect ["Hi Clojure" "Goodbye Java"]
+   :actual (do (define-greeter! 'hi "Hi")
+               (define-greeter! 'bye "Goodbye")
+               [((ns-resolve *ns* 'hi) "Clojure") ((ns-resolve *ns* 'bye) "Java")])}]}

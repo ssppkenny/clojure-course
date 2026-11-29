@@ -1,0 +1,16 @@
+{:id :clojure/register
+ :title "Exercise 6: throwing and catching"
+ :checks
+ [{:name "register accepts a user with an email"
+   :expect :registered
+   :actual (register {:email "ana@example.org"})}
+  {:name "register throws ex-info with the message and the user"
+   :expect ["An email is required" {:user {:name "Bo"}}]
+   :actual (try (register {:name "Bo"})
+                (catch clojure.lang.ExceptionInfo e [(ex-message e) (ex-data e)]))}
+  {:name "try-register returns the result when all is well"
+   :expect :registered
+   :actual (try-register {:email "ana@example.org"})}
+  {:name "try-register returns the message when registering fails"
+   :expect "An email is required"
+   :actual (try-register {})}]}

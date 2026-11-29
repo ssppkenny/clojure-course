@@ -1,0 +1,18 @@
+{:id :clojure
+ :title "Clojure, step by step"
+ :summary "The language, Java interop, concurrency and core.async, in an order inspired by Getting Clojure by Russ Olsen. The lessons and exercises are original."
+ ;; the learner's namespace has clojure.core; exercises that need more declare their own :setup
+ :setup ""
+ :parts
+ [{:title "Part I: The basics"
+   :lessons ["01-hello-clojure" "02-vectors-and-lists" "03-maps-keywords-and-sets"
+             "04-logic" "05-more-capable-functions" "06-functional-things"
+             "07-let" "08-def-symbols-and-vars" "09-namespaces"]}
+  {:title "Part II: Intermediate Clojure"
+   :lessons ["10-sequences" "11-lazy-sequences" "12-destructuring"
+             "13-records-and-protocols" "14-tests" "15-spec"]}
+  {:title "Part III: Clojure and the wider world"
+   :lessons ["16-interoperating-with-java" "17-threads-promises-and-futures" "18-state"
+             "core-async"]}
+  {:title "Part IV: The language itself"
+   :lessons ["19-read-and-eval" "20-macros" "21-conclusion"]}]}

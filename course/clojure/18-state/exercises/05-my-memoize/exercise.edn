@@ -1,0 +1,18 @@
+{:id :clojure/my-memoize
+ :title "Exercise 5: a private atom"
+ :checks
+ [{:name "results are right, and f is called once per distinct argument"
+   :expect [9 9 16 2]
+   :actual (let [calls (atom 0)
+                 g (my-memoize (fn [x] (swap! calls inc) (* x x)))]
+             [(g 3) (g 3) (g 4) @calls])}
+  {:name "it works with several arguments"
+   :expect [3 3 7 2]
+   :actual (let [calls (atom 0)
+                 g (my-memoize (fn [a b] (swap! calls inc) (+ a b)))]
+             [(g 1 2) (g 1 2) (g 3 4) @calls])}
+  {:name "each memoized function has its own cache"
+   :expect [10 20]
+   :actual (let [a (my-memoize (fn [x] (* 10 x)))
+                 b (my-memoize (fn [x] (* 20 x)))]
+             [(a 1) (b 1)])}]}

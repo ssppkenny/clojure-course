@@ -1,0 +1,11 @@
+{:id :core-async/filter-stage
+ :title "4. Pipeline stages"
+ :setup "(require '[clojure.core.async :as a :refer [chan close! timeout offer! poll! alts! <! >! go go-loop]]) (require '[clojure-course.worker :refer [takes-within]])"
+ :timeout-ms 3000
+ :checks
+ [{:name "keeps the even numbers"
+   :expect [0 2 4]
+   :actual (takes-within (a/into [] (filter-stage even? (a/to-chan! [0 1 2 3 4 5]))))}
+  {:name "closes its output when the input ends"
+   :expect []
+   :actual (takes-within (a/into [] (filter-stage even? (a/to-chan! []))))}]}

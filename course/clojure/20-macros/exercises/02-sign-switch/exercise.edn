@@ -1,0 +1,12 @@
+{:id :clojure/sign-switch
+ :title "Exercise 2: the same macro, with a template"
+ :checks
+ [{:name "it chooses the branch, evaluating only that one"
+   :expect [:above [:zero]]
+   :actual (let [log (atom [])]
+             [(sign-switch 7 :below :none :above)
+              (do (sign-switch 0 (swap! log conj :neg) (swap! log conj :zero) (swap! log conj :pos))
+                  @log)])}
+  {:name "the expansion is the template, with qualified symbols"
+   :expect '(clojure.core/cond (clojure.core/neg? 100) :neg (clojure.core/zero? 100) :zero :else :pos)
+   :actual (macroexpand-1 '(sign-switch 100 :neg :zero :pos))}]}

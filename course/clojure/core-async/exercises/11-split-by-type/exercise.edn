@@ -1,0 +1,25 @@
+{:id :core-async/split-by-type
+ :title "11. Routing with pub and sub"
+ :setup "(require '[clojure.core.async :as a :refer [chan close! timeout offer! poll! alts! <! >! go go-loop]]) (require '[clojure-course.worker :refer [takes-within]])"
+ :timeout-ms 4000
+ :checks
+ [{:name "each channel gets only its own type"
+   :expect {:a [{:type :a :n 1} {:type :a :n 3}]
+            :b [{:type :b :n 2}]}
+   :actual (let [in (chan 10)
+                 m (split-by-type in [:a :b])]
+             (offer! in {:type :a :n 1})
+             (offer! in {:type :b :n 2})
+             (offer! in {:type :a :n 3})
+             (close! in)
+             {:a (takes-within (a/into [] (:a m)) 2000)
+              :b (takes-within (a/into [] (:b m)) 2000)})}
+  {:name "a type nobody asked for is dropped, and a quiet type stays empty"
+   :expect {:a [] :b [{:type :b :n 1}]}
+   :actual (let [in (chan 10)
+                 m (split-by-type in [:a :b])]
+             (offer! in {:type :c :n 9})
+             (offer! in {:type :b :n 1})
+             (close! in)
+             {:a (takes-within (a/into [] (:a m)) 2000)
+              :b (takes-within (a/into [] (:b m)) 2000)})}]}

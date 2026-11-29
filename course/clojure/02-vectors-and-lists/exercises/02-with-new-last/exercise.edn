@@ -1,0 +1,14 @@
+{:id :clojure/with-new-last
+ :title "Exercise 2: grow a vector"
+ :checks
+ [{:name "adds at the end"
+   :expect [1 2 3 4]
+   :actual (with-new-last [1 2 3] 4)}
+  {:name "the result is a vector"
+   :expect true
+   :actual (vector? (with-new-last [1 2 3] 4))}
+  {:name "the original is unchanged"
+   :expect [1 2]
+   :actual (let [v [1 2]]
+             (with-new-last v 3)
+             v)}]}

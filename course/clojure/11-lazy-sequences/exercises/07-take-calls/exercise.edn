@@ -1,0 +1,15 @@
+{:id :clojure/take-calls
+ :title "Exercise 7: repeatedly"
+ :checks
+ [{:name "the results come back in order"
+   :expect [1 2 3]
+   :actual (let [counter (atom 0)]
+             (take-calls 3 #(swap! counter inc)))}
+  {:name "f is called exactly n times"
+   :expect 5
+   :actual (let [counter (atom 0)]
+             (take-calls 5 #(swap! counter inc))
+             @counter)}
+  {:name "the result is a vector"
+   :expect true
+   :actual (vector? (take-calls 2 (constantly :x)))}]}

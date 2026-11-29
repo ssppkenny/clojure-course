@@ -1,0 +1,12 @@
+{:id :clojure/non-empty
+ :title "Exercise 2: seq as a test for not-empty"
+ :checks
+ [{:name "a collection with items comes back unchanged"
+   :expect [[1 2] {:a 1} "ab"]
+   :actual [(non-empty [1 2]) (non-empty {:a 1}) (non-empty "ab")]}
+  {:name "an empty collection gives nil"
+   :expect [nil nil nil nil]
+   :actual [(non-empty []) (non-empty '()) (non-empty {}) (non-empty "")]}
+  {:name "the result is the collection, not a seq of it"
+   :expect true
+   :actual (vector? (non-empty [1 2]))}]}

@@ -1,0 +1,12 @@
+{:id :clojure/describe-args
+ :title "Exercise 2: any number of arguments"
+ :checks
+ [{:name "extra arguments are collected"
+   :expect {:first 1 :others [2 3]}
+   :actual (describe-args 1 2 3)}
+  {:name "no extra arguments gives an empty vector"
+   :expect {:first :a :others []}
+   :actual (describe-args :a)}
+  {:name "the result's :others is a vector"
+   :expect true
+   :actual (vector? (:others (describe-args :a :b)))}]}

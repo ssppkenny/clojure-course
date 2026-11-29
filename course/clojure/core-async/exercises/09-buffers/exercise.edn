@@ -1,0 +1,17 @@
+{:id :core-async/buffers
+ :title "9. Buffers and backpressure"
+ :setup "(require '[clojure.core.async :as a :refer [chan close! timeout offer! poll! alts! <! >! go go-loop]]) (require '[clojure-course.worker :refer [takes-within]])"
+ :timeout-ms 3000
+ :checks
+ [{:name "last-n keeps the newest"
+   :expect [3 4 5]
+   :actual (last-n 3 [1 2 3 4 5])}
+  {:name "last-n with fewer items than n keeps all"
+   :expect [1 2]
+   :actual (last-n 3 [1 2])}
+  {:name "first-n keeps the oldest"
+   :expect [1 2 3]
+   :actual (first-n 3 [1 2 3 4 5])}
+  {:name "first-n of nothing is empty"
+   :expect []
+   :actual (first-n 3 [])}]}

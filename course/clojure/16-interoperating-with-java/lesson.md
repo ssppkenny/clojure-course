@@ -1,0 +1,147 @@
+---
+id: clojure/interoperating-with-java
+title: Interoperating with Java
+source: original
+requires: [clojure/spec]
+---
+Clojure runs on the Java Virtual Machine, and that is a large practical advantage: every library ever written for
+the JVM is available to you, and so is the huge standard library that comes with Java. Calling it needs only a
+little new syntax, which this lesson covers, along with the few cautions that come from mixing a language of
+immutable data with a platform full of mutable objects.
+
+> **In this course** you cannot compile new Java classes, but you can use every class that ships with the JVM,
+> and that is plenty.
+
+## Just enough Java
+
+You only need three ideas. Java code is organised into **classes**. A class describes a kind of **object**: what
+values it holds (its **fields**) and what it can do (its **methods**). You make an object by calling the class's
+**constructor**. Classes live in **packages** with long names such as `java.util.ArrayList`, which together make a
+fully qualified class name. Some methods and fields belong to the class itself rather than to any one object, and
+these are called **static**.
+
+## Making objects
+
+To call a constructor, write the class name with a **dot on the end**, followed by the arguments:
+
+```clojure
+(def items (java.util.ArrayList.))                 ; an empty list object
+(def file (java.io.File. "notes/todo.txt"))        ; a File for that path
+(def point (java.awt.Point. 3 4))                  ; a Point at (3, 4)
+```
+
+## Calling methods
+
+A method call puts a dot **in front of the method name**, then the object, then any arguments:
+
+```clojure
+(.getName file)               ; => "todo.txt"
+(.exists file)                ; => false, unless the file is really there
+(.add items "milk")           ; => true     adds in place (see the warning below)
+(.size items)                 ; => 1
+(.toUpperCase "kettle")       ; => "KETTLE" every string is a Java String
+(.startsWith "kettle" "ke")   ; => true
+```
+
+Read `(.method object arg ...)` as "ask the object to do `method`". Reading a public **field** has its own syntax,
+with a dot and a dash: `(.-x point)` gives `3`.
+
+## Static members
+
+Methods and fields that belong to a class itself are written `Class/member`:
+
+```clojure
+(Math/max 3 7)                ; => 7
+(Math/sqrt 16.0)              ; => 4.0
+Math/PI                       ; => 3.141592653589793
+Integer/MAX_VALUE             ; => 2147483647
+java.io.File/separator        ; => "/" here, "\\" on Windows
+(java.time.LocalDate/of 2024 5 17)    ; a static factory: builds a date
+```
+
+You can chain such calls, using the result of one as the object of the next:
+
+```clojure
+(-> (java.time.LocalDate/of 2024 5 17)
+    (.plusDays 30)
+    str)                      ; => "2024-06-16"
+```
+
+## Importing class names
+
+Fully qualified names are a mouthful. `import` lets you use the short name, in the same way `require ... :as` shortens
+namespaces:
+
+```clojure
+(import java.io.File)
+(File. "notes/todo.txt")
+
+(import '(java.util ArrayList HashMap))      ; several classes from one package
+```
+
+In a source file the `ns` form does it, as `(:import (java.util ArrayList))`, with no quote. The package `java.lang`
+(with `String`, `Math`, `Integer`, `Thread` and others) is imported automatically.
+
+## Methods are not functions
+
+`.toUpperCase` and `Math/max` look like names you can pass around, but they are special syntax, not functions. This
+fails:
+
+```clojure
+(map .toUpperCase ["a" "b"])      ; error: you cannot take a method as a value
+```
+
+Wrap the call in a function. A function literal works, as does `memfn`, which turns a method name into a function:
+
+```clojure
+(map #(.toUpperCase %) ["a" "b"])        ; => ("A" "B")
+(map (memfn toUpperCase) ["a" "b"])      ; => ("A" "B")
+```
+
+And do not wrap every Java call in a Clojure function of its own just to avoid the dot. Wrap only where the wrapper
+adds something, such as a clearer name or a cleaner argument list. Otherwise use interop directly.
+
+## The big warning: mutable objects
+
+Most Java collections and many other Java objects are **mutable**: `.add` really does change the list in place.
+
+```clojure
+(def shopping (java.util.ArrayList.))
+(.add shopping "milk")
+(.add shopping "bread")
+```
+
+This is exactly what Clojure's data structures avoid, with all the benefits that follow. So keep mutable objects
+**small and local**: create one inside a function, fill it, and convert the result into a Clojure value before you
+let it out. `vec` (and `set`, `into`) accept Java collections:
+
+```clojure
+(vec shopping)       ; => ["milk" "bread"]    an immutable vector; the list can be forgotten
+```
+
+If an API hands you mutable objects, convert them to Clojure data as soon as you can.
+
+## Clojure values are Java objects too
+
+Clojure is itself written in Java, so every Clojure value is a Java object, and you can poke at it:
+
+```clojure
+(class [1 2 3])             ; => clojure.lang.PersistentVector
+(.count [1 2 3])            ; => 3
+(class (cons 0 [1 2]))      ; => clojure.lang.Cons
+```
+
+You would not write production code this way, but it is a good way to see how the language is put together, and it
+explains the odd-looking names in error messages: they are Java class names.
+
+## Third-party libraries
+
+Libraries written in Java are used the same way as the standard one. You add the library as a dependency in the project
+file (the syntax is the same for Java and Clojure libraries), then import its classes and call them with the syntax
+above.
+
+## Summary
+
+`(Class. args)` makes an object, `(.method obj args)` calls a method, `(.-field obj)` reads a field, `Class/name`
+reaches static members, and `import` shortens class names. Methods are not functions: wrap them with `#(...)` or
+`memfn`. Convert mutable Java objects to Clojure data (`vec`) as soon as you can.

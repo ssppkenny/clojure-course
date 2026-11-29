@@ -1,0 +1,9 @@
+{:id :clojure/firsts
+ :title "Exercise 2: two levels at once"
+ :checks
+ [{:name "the first of each pair"
+   :expect [:red :blue]
+   :actual (firsts [[:red :green] [:blue :pink]])}
+  {:name "with numbers"
+   :expect [1 3]
+   :actual (firsts [[1 2] [3 4]])}]}

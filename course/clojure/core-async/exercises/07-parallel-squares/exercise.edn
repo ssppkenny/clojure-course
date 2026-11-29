@@ -1,0 +1,14 @@
+{:id :core-async/parallel-squares
+ :title "7. Parallel jobs"
+ :setup "(require '[clojure.core.async :as a :refer [chan close! timeout offer! poll! alts! <! >! go go-loop]]) (require '[clojure-course.worker :refer [takes-within]])"
+ :timeout-ms 5000
+ :checks
+ [{:name "squares 1 2 3 in order"
+   :expect [1 4 9]
+   :actual (takes-within (parallel-squares [1 2 3]) 3000)}
+  {:name "runs jobs in parallel (8 items in well under 8 x 300 ms)"
+   :expect true
+   :actual (let [t0 (System/nanoTime)
+                 r  (takes-within (parallel-squares (range 8)) 3000)
+                 ms (/ (- (System/nanoTime) t0) 1e6)]
+             (and (= r (mapv #(* % %) (range 8))) (< ms 1500)))}]}

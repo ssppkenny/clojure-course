@@ -1,0 +1,15 @@
+{:id :clojure/evaluate
+ :title "Exercise 5: an eval of your own"
+ :checks
+ [{:name "numbers, strings and keywords evaluate to themselves"
+   :expect [42 "hi" :k]
+   :actual [(evaluate 42) (evaluate "hi") (evaluate :k)]}
+  {:name "a call"
+   :expect [6 7]
+   :actual [(evaluate '(+ 1 2 3)) (evaluate '(+ 1 (* 2 3)))]}
+  {:name "vectors are evaluated item by item"
+   :expect [1 2 "a" :k]
+   :actual (evaluate '[1 (+ 1 1) "a" :k])}
+  {:name "a call can have a vector inside it"
+   :expect 3
+   :actual (evaluate '(count [1 2 3]))}]}

@@ -1,0 +1,15 @@
+{:id :clojure/top-players
+ :title "Exercise 6: composing with ->>"
+ :checks
+ [{:name "the three best players"
+   :expect "Ana | Bo | Cy"
+   :actual (top-players [{:name "Dee" :score 5}
+                         {:name "Bo" :score 7}
+                         {:name "Ana" :score 9}
+                         {:name "Cy" :score 6}])}
+  {:name "fewer than three players"
+   :expect "Zed | Yan"
+   :actual (top-players [{:name "Yan" :score 3} {:name "Zed" :score 8}])}
+  {:name "no players"
+   :expect ""
+   :actual (top-players [])}]}

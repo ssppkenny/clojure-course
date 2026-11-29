@@ -1,0 +1,30 @@
+{:id :core-async/run-pool
+ :title "14. A worker pool"
+ :setup "(require '[clojure.core.async :as a :refer [chan close! timeout offer! poll! alts! <! >! go go-loop]]) (require '[clojure-course.worker :refer [takes-within]])"
+ :timeout-ms 6000
+ :checks
+ [{:name "returns every result"
+   :expect [0 1 4 9 16 25]
+   :actual (let [r (takes-within (run-pool 3 #(* % %) (range 6)) 3000)]
+             (if (vector? r) (vec (sort r)) r))}
+  {:name "an empty job list gives an empty result"
+   :expect []
+   :actual (takes-within (run-pool 3 identity []) 3000)}
+  {:name "runs jobs in parallel (8 jobs of 100 ms, 4 workers, under 600 ms)"
+   :expect true
+   :actual (let [t0 (System/nanoTime)
+                 r (takes-within (run-pool 4 (fn [x] (Thread/sleep 100) x) (range 8)) 3000)
+                 ms (/ (- (System/nanoTime) t0) 1e6)]
+             (and (vector? r) (= 8 (count r)) (< ms 600)))}
+  {:name "never more than n at the same time"
+   :expect 2
+   :actual (let [active (atom 0)
+                 peak (atom 0)
+                 f (fn [x]
+                     (let [now (swap! active inc)]
+                       (swap! peak max now)
+                       (Thread/sleep 100)
+                       (swap! active dec)
+                       x))]
+             (takes-within (run-pool 2 f (range 6)) 3000)
+             @peak)}]}

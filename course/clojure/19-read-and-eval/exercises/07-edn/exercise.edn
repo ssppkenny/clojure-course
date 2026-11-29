@@ -1,0 +1,10 @@
+{:id :clojure/edn
+ :title "Exercise 7: reading data you do not trust"
+ :checks
+ [{:name "ordinary data is read"
+   :expect {:a [1 2] :b "x"}
+   :actual (safe-read "{:a [1 2] :b \"x\"}")}
+  {:name "text that tries to run code is refused"
+   :expect :refused
+   :actual (try (safe-read "#=(+ 1 2)")
+                (catch Exception e :refused))}]}

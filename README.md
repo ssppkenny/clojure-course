@@ -1,0 +1,58 @@
+# Clojure course
+
+An interactive Clojure course that runs on your own machine. Every exercise is checked by running your code on a
+real JVM Clojure.
+
+The order of the topics was inspired by the chapters of *Getting Clojure* by Russ Olsen, which is a very good book and
+well worth reading alongside. The lessons, the examples and the exercises here are original text written for this
+course, and there is a lesson on core.async that the book does not have.
+
+## Run it
+
+```
+lein run            # then open http://127.0.0.1:8080/
+lein run 9000       # another port
+COURSE_RELOAD=1 lein run    # re-read the lessons from disk on every request (for writing content)
+```
+
+The server listens on `127.0.0.1` only. **Your code runs unsandboxed** in a separate worker JVM, with the same
+rights as you, so don't expose the port to other machines.
+
+Each lesson page has the theory and a set of exercises. For each exercise you can **Run** your code (it shows
+what was printed and the value of the last expression), **Check** it (it runs the exercise's checks, each with a
+time limit), ask for **hints** one at a time, and look at the **solution**. Your drafts are kept in the browser
+and your progress in `progress.edn` (not committed).
+
+The editor colours Clojure code and highlights the bracket next to the cursor and its partner (red when it has
+none); brackets and double quotes close themselves. **Shift+Enter** runs, **Ctrl+Enter** (or Cmd+Enter) checks, and
+**Tab** indents. It is CodeMirror 5, bundled in `resources/public/vendor/` so that the course works offline.
+
+## The contents
+
+The course is a single track in four parts: the basics (chapters 1 to 9), intermediate Clojure (10 to 15),
+Clojure and the wider world (Java interop, threads, state, and a lesson on core.async), and the language itself
+(`read` and `eval`, macros, and a conclusion).
+
+## Tests
+
+```
+lein test
+```
+
+The self-test loads all the content and, for every exercise, checks that the **solution passes** every check and
+the **starter fails**, running real code in the worker. It also checks that all the links between lessons point
+at something. It takes several minutes.
+
+There is also an optional browser test of the editor and the buttons (it needs Node 22+ and Chromium). Start a
+server with a scratch progress file, because the test solves exercises:
+
+```
+COURSE_PROGRESS=/tmp/test-progress.edn lein run 8101
+node test/browser/editor-test.mjs http://127.0.0.1:8101
+```
+
+## Writing content
+
+See `DESIGN.md` for the layout of `course/`, how exercises and checks are written, and how the worker isolates
+each run. `lein run -m clojure-course.book <book.pdf>` is a small tool that extracts a PDF into `book/` (git-ignored), one text
+file per chapter. It is for your own private reading copy and is not used by the course.

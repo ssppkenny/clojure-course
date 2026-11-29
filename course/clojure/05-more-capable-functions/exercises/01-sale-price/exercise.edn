@@ -1,0 +1,9 @@
+{:id :clojure/sale-price
+ :title "Exercise 1: one function, two arities"
+ :checks
+ [{:name "one argument uses the default discount"
+   :expect 90.0
+   :actual (sale-price 100.0)}
+  {:name "two arguments use the given discount"
+   :expect 75.0
+   :actual (sale-price 100.0 0.25)}]}

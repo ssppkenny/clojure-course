@@ -1,0 +1,12 @@
+{:id :clojure/first-evens
+ :title "Exercise 1: taming an infinite sequence"
+ :checks
+ [{:name "the first five"
+   :expect [2 4 6 8 10]
+   :actual (vec (first-evens 5))}
+  {:name "none"
+   :expect []
+   :actual (vec (first-evens 0))}
+  {:name "a big n works, because nothing is computed up front"
+   :expect 2000
+   :actual (last (first-evens 1000))}]}

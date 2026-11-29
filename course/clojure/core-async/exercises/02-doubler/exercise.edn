@@ -1,0 +1,17 @@
+{:id :core-async/doubler
+ :title "2. Waiting in go blocks"
+ :setup "(require '[clojure.core.async :as a :refer [chan close! timeout offer! poll! alts! <! >! go go-loop]]) (require '[clojure-course.worker :refer [takes-within]])"
+ :timeout-ms 3000
+ :checks
+ [{:name "21 becomes 42"
+   :expect 42
+   :actual (let [in (chan 1) out (chan 1)]
+             (doubler in out)
+             (offer! in 21)
+             (takes-within out))}
+  {:name "works for another number"
+   :expect -10
+   :actual (let [in (chan 1) out (chan 1)]
+             (doubler in out)
+             (offer! in -5)
+             (takes-within out))}]}

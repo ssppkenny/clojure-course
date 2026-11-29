@@ -1,0 +1,9 @@
+{:id :clojure/add-label
+ :title "Exercise 7: :as and :or"
+ :checks
+ [{:name "the label is added and the map is kept"
+   :expect {:name "tea" :qty 3 :label "3 x tea"}
+   :actual (add-label {:name "tea" :qty 3})}
+  {:name "a missing name defaults to item"
+   :expect {:qty 2 :label "2 x item"}
+   :actual (add-label {:qty 2})}]}

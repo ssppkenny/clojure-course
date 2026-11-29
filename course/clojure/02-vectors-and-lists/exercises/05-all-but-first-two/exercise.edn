@@ -1,0 +1,12 @@
+{:id :clojure/all-but-first-two
+ :title "Exercise 5: drop two"
+ :checks
+ [{:name "drops the first two"
+   :expect [3 4]
+   :actual (all-but-first-two [1 2 3 4])}
+  {:name "the result is a vector"
+   :expect true
+   :actual (vector? (all-but-first-two [1 2 3]))}
+  {:name "a short vector gives an empty vector"
+   :expect []
+   :actual (all-but-first-two [1 2])}]}

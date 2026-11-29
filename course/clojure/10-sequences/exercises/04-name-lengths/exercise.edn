@@ -1,0 +1,9 @@
+{:id :clojure/name-lengths
+ :title "Exercise 4: map and comp"
+ :checks
+ [{:name "lengths of the names"
+   :expect [4 6 3]
+   :actual (vec (name-lengths [{:name "Fern"} {:name "Cactus"} {:name "Fig"}]))}
+  {:name "no plants"
+   :expect []
+   :actual (vec (name-lengths []))}]}

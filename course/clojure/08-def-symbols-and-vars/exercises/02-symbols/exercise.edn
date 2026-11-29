@@ -1,0 +1,12 @@
+{:id :clojure/symbols
+ :title "Exercise 2: symbols are values"
+ :checks
+ [{:name "the-symbol is a symbol"
+   :expect true
+   :actual (symbol? the-symbol)}
+  {:name "it is the symbol colour, not the string teal"
+   :expect true
+   :actual (= 'colour the-symbol)}
+  {:name "the-name is the string \"colour\""
+   :expect "colour"
+   :actual the-name}]}

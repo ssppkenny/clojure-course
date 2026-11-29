@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>core.async course</title>
+<link rel="stylesheet" type="text/css" href="https://storage.googleapis.com/app.klipse.tech/css/codemirror.css">
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 820px; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; }
+  h2 { margin-top: 3rem; border-top: 1px solid #ccc; padding-top: 1rem; }
+  .CodeMirror { border: 1px solid #ccc; height: auto; margin-bottom: .4rem; }
+  .result { font-family: monospace; background: #f2f2f2; padding: .5rem .8rem; }
+  details { margin-top: .6rem; }
+</style>
+<script>
+  window.klipse_settings = { selector: '.language-klipse' };
+</script>
+</head>
+<body>
+
+<h1>core.async step by step</h1>
+<p>Edit the code in a box. It runs again when you pause typing (or press Ctrl+Enter).
+Each exercise shows its result in the grey line below it. The first load takes a while.</p>
+<p>This runs ClojureScript, so processes are <code>go</code> blocks with <code>&lt;!</code> and <code>&gt;!</code>.
+There are no threads or <code>&lt;!!</code>.</p>
+
+<h2>Setup (runs by itself)</h2>
+<pre><code class="language-klipse">(require '[cljs.core.async :as a
+           :refer [chan close! timeout offer! poll! alts! &lt;! >!]])
+(require-macros '[cljs.core.async.macros :refer [go go-loop]])
+
+(defn check! [id expected actual]
+  (set! (.-textContent (.getElementById js/document id))
+        (str (if (= expected actual) "PASS" "Not yet")
+             " | expected " (pr-str expected)
+             " | got " (pr-str actual))))
+
+(defn check-take! [id expected ch]
+  (go (let [limit    (timeout 2000)
+            [v port] (alts! [ch limit])]
+        (check! id expected (if (= port limit) :timed-out v)))))
+</code></pre>
+
+<h2>1. Channels</h2>
+<p>A channel is a place where values are handed over. <code>(chan 2)</code> has room for two.
+<code>offer!</code> puts and <code>poll!</code> takes without waiting.</p>
+<p><b>Exercise:</b> make <code>fill</code> offer every item and return a vector of those not accepted.</p>
+<h3>How to solve it</h3>
+<p><b>Tools:</b> <code>offer!</code> returns <code>true</code> if the value was accepted and
+<code>nil</code> if not. <code>remove</code> drops the items for which a test is true.
+<code>vec</code> makes a vector.</p>
+<pre>(remove even? [1 2 3 4])                  ; => (1 3)
+(remove (fn [x] (> x 2)) [1 2 3 4])       ; => (1 2)</pre>
+<ol>
+  <li>The result is a selection of <code>items</code>, so start with <code>remove</code>.</li>
+  <li>Write a test function that offers one item to <code>c</code>.</li>
+  <li>Accepted items give <code>true</code> and are removed. Wrap everything in <code>vec</code>.</li>
+</ol>
+<p><code>doseq</code> won't work here, because it always returns <code>nil</code>.</p>
+<pre><code class="language-klipse">(defn fill [c items]
+  nil) ; your code
+
+(check! "r1" [3 4] (fill (chan 2) [1 2 3 4]))
+</code></pre>
+<div class="result" id="r1">waiting...</div>
+<details><summary>Solution</summary><pre>(defn fill [c items]
+  (vec (remove #(offer! c %) items)))</pre></details>
+
+<h2>2. Waiting in go blocks</h2>
+<p>In a <code>go</code> block, <code>&lt;!</code> waits for a value and <code>>!</code> waits until a value
+can be put. Another process must do the other half.</p>
+<p><b>Exercise:</b> take one number from <code>in</code> and put twice that number on <code>out</code>.</p>
+<h3>How to solve it</h3>
+<p><b>Tools:</b> <code>go</code> starts a process. <code>(&lt;! in)</code> is an expression whose
+value is whatever was taken. <code>(>! out v)</code> puts <code>v</code>.</p>
+<pre>;; a similar process: take a name, put a greeting
+(defn greeter [in out]
+  (go (let [name (&lt;! in)]
+        (>! out (str "Hello " name)))))</pre>
+<ol>
+  <li>Waiting is needed, so the body goes inside <code>go</code>.</li>
+  <li>Take the number from <code>in</code>.</li>
+  <li>Compute with it as with any value.</li>
+  <li>Put the result on <code>out</code>.</li>
+</ol>
+<pre><code class="language-klipse">(defn doubler [in out]
+  nil) ; your code
+
+(let [in (chan 1) out (chan 1)]
+  (doubler in out)
+  (offer! in 21)
+  (check-take! "r2" 42 out)
+  :checking)
+</code></pre>
+<div class="result" id="r2">waiting...</div>
+<details><summary>Solution</summary><pre>(defn doubler [in out]
+  (go (>! out (* 2 (&lt;! in)))))</pre></details>
+
+<h2>3. Closing</h2>
+<p><code>close!</code> means nothing new will be put. Remaining values can still be taken,
+then takes return <code>nil</code>. A <code>go-loop</code> returns a channel with its result.</p>
+<p><b>Exercise:</b> return a channel that delivers the sum once <code>c</code> is closed.</p>
+<h3>How to solve it</h3>
+<p><b>Tools:</b> <code>go-loop</code> is a loop inside <code>go</code>. <code>if-some</code>
+takes one branch for a value and the other for <code>nil</code> (closed and empty).</p>
+<pre>;; a similar process: count the values
+(defn count-all [c]
+  (go-loop [n 0]
+    (if-some [v (&lt;! c)]
+      (recur (inc n))     ; got a value: continue
+      n)))                ; closed: this is the result</pre>
+<ol>
+  <li>Decide what to remember between values: here, a total starting at 0.</li>
+  <li>For each value, <code>recur</code> with the new total.</li>
+  <li>When the channel is closed, return the total.</li>
+  <li>Return the <code>go-loop</code> itself, replacing <code>(chan)</code>.</li>
+</ol>
+<pre><code class="language-klipse">(defn sum-all [c]
+  (chan)) ; your code
+
+(let [c      (chan 3)
+      result (sum-all c)]
+  (offer! c 1) (offer! c 2) (offer! c 3)
+  (close! c)
+  (check-take! "r3" 6 result)
+  :checking)
+</code></pre>
+<div class="result" id="r3">waiting...</div>
+<details><summary>Solution</summary><pre>(defn sum-all [c]
+  (go-loop [total 0]
+    (if-some [v (&lt;! c)]
+      (recur (+ total v))
+      total)))</pre></details>
+
+<h2>4. Pipeline stages</h2>
+<p>A stage takes from an input and puts on an output. It returns the output at once.
+When the input ends, it closes the output.</p>
+<p><b>Exercise:</b> pass on only the values that satisfy <code>pred</code>.</p>
+<h3>How to solve it</h3>
+<p><b>Tools:</b> <code>go-loop</code>, <code>&lt;!</code>, <code>>!</code>, <code>close!</code>
+and <code>when</code>.</p>
+<pre>;; a similar stage: increment every value
+(defn inc-stage [in]
+  (let [out (chan 10)]
+    (go-loop []
+      (if-some [v (&lt;! in)]
+        (do (>! out (inc v))
+            (recur))
+        (close! out)))
+    out))</pre>
+<ol>
+  <li>Keep <code>out</code> as the last expression, so the caller gets it at once.</li>
+  <li>Before it, start a <code>go-loop</code> that takes from <code>in</code>.</li>
+  <li>Put the value only <code>when</code> <code>(pred v)</code> is true, and always <code>recur</code>.</li>
+  <li>When <code>in</code> is finished, close <code>out</code>.</li>
+</ol>
+<pre><code class="language-klipse">(defn filter-stage [pred in]
+  (let [out (chan 10)]
+    ;; your code
+    out))
+
+(check-take! "r4" [0 2 4]
+             (a/into [] (filter-stage even? (a/to-chan [0 1 2 3 4 5]))))
+:checking
+</code></pre>
+<div class="result" id="r4">waiting...</div>
+<details><summary>Solution</summary><pre>(defn filter-stage [pred in]
+  (let [out (chan 10)]
+    (go-loop []
+      (if-some [v (&lt;! in)]
+        (do (when (pred v) (>! out v))
+            (recur))
+        (close! out)))
+    out))</pre></details>
+
+<h2>5. Timeouts</h2>
+<p><code>alts!</code> waits on several channels and returns <code>[value channel]</code> for the first
+one ready. <code>(timeout ms)</code> closes after that time.</p>
+<p><b>Exercise:</b> return a channel with the value from <code>ch</code>, or <code>:late</code>
+after <code>ms</code> milliseconds.</p>
+<h3>How to solve it</h3>
+<p><b>Tools:</b> <code>alts!</code> works inside <code>go</code>. A <code>go</code> block
+returns a channel that delivers the value of its last expression.</p>
+<pre>;; which of two channels answers first?
+(defn first-of [a b]
+  (go (let [[v port] (alts! [a b])]
+        (if (= port a) [:from-a v] [:from-b v]))))</pre>
+<ol>
+  <li>Return a <code>go</code> block instead of <code>(chan)</code>.</li>
+  <li>Inside it, wait on <code>ch</code> and on <code>(timeout ms)</code>.</li>
+  <li>Compare <code>port</code> with <code>ch</code>.</li>
+  <li>Make the last expression either the value or <code>:late</code>.</li>
+</ol>
+<pre><code class="language-klipse">(defn take-or-late [ch ms]
+  (chan)) ; your code
+
+(go (let [a (&lt;! (take-or-late (chan) 100))
+          b (&lt;! (take-or-late (a/to-chan [7]) 100))]
+      (check! "r5" [:late 7] [a b])))
+:checking
+</code></pre>
+<div class="result" id="r5">waiting... (stays like this while the function never delivers)</div>
+<details><summary>Solution</summary><pre>(defn take-or-late [ch ms]
+  (go (let [[v port] (alts! [ch (timeout ms)])]
+        (if (= port ch) v :late))))</pre></details>
+
+<h2>6. Request and reply</h2>
+<p>A request can carry a channel for the answer.</p>
+<p><b>Exercise:</b> take one request <code>{:n number :reply channel}</code> and put the
+square of the number on its reply channel.</p>
+<h3>How to solve it</h3>
+<p><b>Tools:</b> a request is an ordinary map. <code>{:keys [a reply]}</code> in a
+<code>let</code> picks out <code>:a</code> and <code>:reply</code>.</p>
+<pre>;; a similar server: answer with a greeting
+(defn greet-server [requests]
+  (go (let [{:keys [name reply]} (&lt;! requests)]
+        (>! reply (str "Hello " name)))))</pre>
+<ol>
+  <li>Start a <code>go</code> block.</li>
+  <li>Take the request and pick out <code>n</code> and <code>reply</code>.</li>
+  <li>Compute the square.</li>
+  <li>Put it on <code>reply</code>, not on <code>requests</code>.</li>
+</ol>
+<pre><code class="language-klipse">(defn square-server [requests]
+  nil) ; your code
+
+(let [requests (chan 1)
+      reply    (chan 1)]
+  (square-server requests)
+  (offer! requests {:n 5 :reply reply})
+  (check-take! "r6" 25 reply)
+  :checking)
+</code></pre>
+<div class="result" id="r6">waiting...</div>
+<details><summary>Solution</summary><pre>(defn square-server [requests]
+  (go (let [{:keys [n reply]} (&lt;! requests)]
+        (>! reply (* n n)))))</pre></details>
+
+<h2>7. Parallel jobs</h2>
+<p><code>(a/pipeline-async n out job in)</code> runs up to <code>n</code> asynchronous jobs and keeps
+input order. <code>job</code> receives a value and a result channel, which it must close.</p>
+<p><b>Exercise:</b> square all items, four at a time, using <code>square-later</code>.
+Return a channel with a vector.</p>
+<h3>How to solve it</h3>
+<p><b>Tools:</b> <code>(a/to-chan items)</code> makes an input channel.
+<code>(a/into [] out)</code> returns a channel that delivers all values of
+<code>out</code> as a vector after it closes.</p>
+<pre>;; the job: handle one value x, answer on result, then close result
+(fn [x result]
+  (go (do (>! result (&lt;! (some-async-function x)))
+          (close! result))))</pre>
+<ol>
+  <li>In a <code>let</code>, create <code>out</code> with <code>(chan 4)</code>.</li>
+  <li>Call <code>a/pipeline-async</code> with 4, <code>out</code>, the job and the input channel.</li>
+  <li>In the job, use <code>square-later</code> as the asynchronous function.</li>
+  <li>As the last expression, collect <code>out</code> with <code>a/into</code>.</li>
+</ol>
+<pre><code class="language-klipse">(defn square-later [x]
+  (go (do (&lt;! (timeout 300))
+          (* x x))))
+
+(defn parallel-squares [items]
+  (chan)) ; your code
+
+(check-take! "r7" [1 4 9] (parallel-squares [1 2 3]))
+:checking
+</code></pre>
+<div class="result" id="r7">waiting...</div>
+<details><summary>Solution</summary><pre>(defn parallel-squares [items]
+  (let [out (chan 4)]
+    (a/pipeline-async 4 out
+      (fn [x result]
+        (go (do (>! result (&lt;! (square-later x)))
+                (close! result))))
+      (a/to-chan items))
+    (a/into [] out)))</pre></details>
+
+<script src="https://storage.googleapis.com/app.klipse.tech/plugin/js/klipse_plugin.js"></script>
+</body>
+</html>

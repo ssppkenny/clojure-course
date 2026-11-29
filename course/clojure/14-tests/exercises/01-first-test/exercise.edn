@@ -1,0 +1,18 @@
+{:id :clojure/first-test
+ :title "Exercise 1: your first test"
+ :setup "(require '[clojure.test :refer :all])"
+ :checks
+ [{:name "your tests pass against the real code, with at least two assertions"
+   :expect [true true]
+   :actual (let [{:keys [pass fail error]} (clojure-course.worker/run-learner-tests)]
+             [(zero? (+ fail error)) (>= pass 2)])}
+  {:name "your tests fail when find-by-name never finds anything"
+   :expect true
+   :actual (with-redefs [find-by-name (constantly nil)]
+             (pos? (:fail (clojure-course.worker/run-learner-tests))))}
+  {:name "your tests fail when find-by-name falls back to the first item for an unknown name"
+   :expect true
+   :actual (with-redefs [find-by-name (fn [name items]
+                                        (or (some #(when (= (:name %) name) %) items)
+                                            (first items)))]
+             (pos? (:fail (clojure-course.worker/run-learner-tests))))}]}

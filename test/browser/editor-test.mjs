@@ -1,0 +1,159 @@
+// Browser test of the course pages: drives headless Chromium through the Chrome DevTools Protocol
+// (Node 22+, no packages) and uses the editor, the buttons and the keys like a learner.
+//
+//   COURSE_PROGRESS=/tmp/test-progress.edn lein run 8101        # a server whose progress file is a scratch one
+//   node test/browser/editor-test.mjs http://127.0.0.1:8101     # then this
+//
+// It marks exercises as solved, so never point it at a server that uses your real progress.edn.
+// Environment: CHROMIUM (the browser to use, default "chromium"), SHOT (path for a screenshot).
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+const BASE = process.argv[2] || 'http://127.0.0.1:8101';
+const PROFILE = fs.mkdtempSync(path.join(os.tmpdir(), 'course-browser-test-'));
+const SHOT = process.env.SHOT;
+const PORT = 9333;
+const chrome = spawn(process.env.CHROMIUM || 'chromium',
+  ['--headless=new', '--no-sandbox', '--disable-gpu', `--remote-debugging-port=${PORT}`,
+   `--user-data-dir=${PROFILE}`, '--window-size=1100,1400', 'about:blank'], { stdio: 'ignore' });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+let targets;
+for (let i = 0; i < 60; i++) {
+  try { targets = await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json(); if (targets.length) break; } catch {}
+  await sleep(250);
+}
+const page = targets.find((t) => t.type === 'page');
+const ws = new WebSocket(page.webSocketDebuggerUrl);
+await new Promise((r) => ws.addEventListener('open', r));
+let id = 0; const pending = new Map(); const events = [];
+ws.addEventListener('message', (ev) => {
+  const m = JSON.parse(ev.data);
+  if (m.id && pending.has(m.id)) { const p = pending.get(m.id); pending.delete(m.id); m.error ? p.rej(new Error(JSON.stringify(m.error))) : p.res(m.result); }
+  else if (m.method) events.push(m);
+});
+const send = (method, params = {}) => new Promise((res, rej) => { const i = ++id; pending.set(i, { res, rej }); ws.send(JSON.stringify({ id: i, method, params })); });
+const ev = async (expression) => {
+  const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
+  if (r.exceptionDetails) throw new Error('page error: ' + JSON.stringify(r.exceptionDetails.exception?.description || r.exceptionDetails));
+  return r.result.value;
+};
+await send('Page.enable'); await send('Runtime.enable'); await send('Log.enable');
+
+let passed = 0, failed = 0;
+const check = (name, ok, detail = '') => { (ok ? passed++ : failed++); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : '   <-- ' + detail}`); };
+const waitFor = async (expr, ms = 20000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await ev(expr)) return true; await sleep(150); } return false; };
+const load = async (path) => { events.length = 0; await send('Page.navigate', { url: BASE + path }); await waitFor('document.readyState === "complete"'); await sleep(300); };
+const key = async (k, extra = {}) => { await send('Input.dispatchKeyEvent', { type: 'keyDown', key: k, ...extra }); await send('Input.dispatchKeyEvent', { type: 'keyUp', key: k, ...extra }); };
+const typeText = async (s) => { for (const ch of s) { await send('Input.dispatchKeyEvent', { type: 'keyDown', key: ch, text: ch, unmodifiedText: ch }); await send('Input.dispatchKeyEvent', { type: 'keyUp', key: ch }); } };
+const CM = (n) => `document.querySelectorAll('section.exercise')[${n}].querySelector('.CodeMirror').CodeMirror`;
+const focus = async (n, text = '') => { await ev(`(() => { const cm = ${CM(n)}; cm.setValue(${JSON.stringify(text)}); cm.focus(); cm.setCursor(cm.lineCount(), 0); })()`); await sleep(100); };
+const value = (n) => ev(`${CM(n)}.getValue()`);
+
+// ---------------------------------------------------------------------------------------------
+await load('/lesson/clojure/01-hello-clojure');
+const errors = events.filter((e) => e.method === 'Runtime.exceptionThrown'
+  || (e.method === 'Runtime.consoleAPICalled' && e.params.type === 'error')
+  || (e.method === 'Log.entryAdded' && e.params.entry.level === 'error'));
+check('page loads with no JavaScript errors and no failed requests', errors.length === 0, JSON.stringify(errors.map((e) => e.params).slice(0, 2)).slice(0, 300));
+check('every exercise has an editor (5 on this page)', (await ev(`document.querySelectorAll('.CodeMirror').length`)) === 5);
+check('the plain textarea is hidden behind it', await ev(`getComputedStyle(document.querySelector('textarea.code')).display === 'none'`));
+
+// --- colours
+const tokens = await ev(`[...document.querySelectorAll('section.exercise')[0].querySelectorAll('.CodeMirror-line span[class*="cm-"]')].map(s => s.className.replace('cm-','') + ':' + s.textContent).slice(0, 8)`);
+check('the starter code in the editor is coloured', tokens.length >= 3, JSON.stringify(tokens));
+console.log('      first tokens:', JSON.stringify(tokens));
+const staticBlocks = await ev(`document.querySelectorAll('.theory pre code.language-clojure span[class*="cm-"]').length`);
+check('code blocks in the lesson text are coloured too', staticBlocks > 50, String(staticBlocks));
+check('and their text is unchanged', await ev(`document.querySelector('.theory pre code.language-clojure').textContent.trim() === '(println "Hello, world!")       ; Say hi.'`));
+
+// --- bracket matching
+await ev(`(() => { const cm = ${CM(0)}; cm.setValue('(a [b] c)'); cm.focus(); cm.setCursor({line: 0, ch: 0}); })()`); await sleep(150);
+check('matching brackets are highlighted: ( and its )', (await ev(`document.querySelectorAll('.CodeMirror-matchingbracket').length`)) === 2);
+await ev(`${CM(0)}.setCursor({line: 0, ch: 3})`); await sleep(150);
+check('the pair [ ] next to the cursor is highlighted', (await ev(`[...document.querySelectorAll('.CodeMirror-matchingbracket')].map(e => e.textContent).join('')`)) === '[]');
+await ev(`${CM(0)}.setValue('(a ]'); ${CM(0)}.setCursor({line: 0, ch: 0})`); await sleep(150);
+check('an unmatched bracket is flagged', (await ev(`document.querySelectorAll('.CodeMirror-nonmatchingbracket').length`)) >= 1);
+
+// --- typing with brackets that close themselves
+await focus(0); await typeText('(foo [1 2])');
+check('typing ( [ ] ) gives balanced brackets, with no doubled closers', (await value(0)) === '(foo [1 2])', JSON.stringify(await value(0)));
+await focus(0); await typeText('(str "hi")');
+check('a " closes itself and typing the closing " goes over it', (await value(0)) === '(str "hi")', JSON.stringify(await value(0)));
+await focus(0); await typeText("'(1 2)");
+check("the quote character ' does not pair up (it is Clojure's quote)", (await value(0)) === "'(1 2)", JSON.stringify(await value(0)));
+
+// --- keys
+await focus(0); await key('Tab', { code: 'Tab', windowsVirtualKeyCode: 9 });
+check('Tab inserts two spaces', (await value(0)) === '  ', JSON.stringify(await value(0)));
+await focus(0); await typeText('(defn f [x]'); await key('Enter', { code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' });
+check('Enter indents the next line', (await ev(`${CM(0)}.getLine(1)`)).startsWith('  '), JSON.stringify(await value(0)));
+
+// --- run, check, ctrl+enter, shift+enter against the real server
+const solution = async (path) => (await fetch(`${BASE}/api/solution/${path}`)).text();
+await ev(`window.confirm = () => true`);
+const s1 = await solution('clojure/01-hello-clojure/01-average');
+await ev(`${CM(0)}.setValue(${JSON.stringify(s1)})`);
+await ev(`document.querySelectorAll('section.exercise')[0].querySelector('button.check').click()`);
+check('the Check button sends the editor text and shows PASS', await waitFor(`!!document.querySelectorAll('section.exercise')[0].querySelector('.output .pass')`));
+check('and marks the exercise solved', await ev(`!document.querySelectorAll('section.exercise')[0].querySelector('.badge').hidden`));
+
+const s2 = await solution('clojure/01-hello-clojure/02-whole-hours');
+await focus(1, s2);
+await key('Enter', { code: 'Enter', windowsVirtualKeyCode: 13, modifiers: 2 });
+check('Ctrl+Enter checks the exercise', await waitFor(`!!document.querySelectorAll('section.exercise')[1].querySelector('.output .pass')`));
+
+await focus(2, '(+ 1 2)');
+await key('Enter', { code: 'Enter', windowsVirtualKeyCode: 13, modifiers: 8 });
+check('Shift+Enter runs the code', await waitFor(`document.querySelectorAll('section.exercise')[2].querySelector('.output')?.textContent.includes('=> 3')`));
+
+await focus(3, '(defn greeting [name] nil)');
+await ev(`document.querySelectorAll('section.exercise')[3].querySelector('button.check').click()`);
+check('a wrong answer shows "Not yet" with the reason', await waitFor(`document.querySelectorAll('section.exercise')[3].querySelector('.output .fail')?.textContent.includes('expected')`));
+
+// --- hints and solutions are coloured
+await ev(`document.querySelectorAll('section.exercise')[0].querySelector('button.solution').click()`);
+check('the solution is shown, coloured, with its text intact',
+  await waitFor(`document.querySelectorAll('section.exercise')[0].querySelectorAll('.solution-box pre code span[class*="cm-"]').length > 3`)
+  && (await ev(`document.querySelectorAll('section.exercise')[0].querySelector('.solution-box code').textContent.trim()`)) === s1.trim());
+await ev(`document.querySelectorAll('section.exercise')[0].querySelector('button.hint').click()`);
+check('a hint appears', await waitFor(`document.querySelectorAll('section.exercise')[0].querySelectorAll('.hint-list li').length === 1`));
+
+// --- reset, and drafts that survive a reload
+await ev(`document.querySelectorAll('section.exercise')[0].querySelector('button.reset').click()`); await sleep(200);
+const starter0 = await ev(`document.querySelectorAll('section.exercise')[0].querySelector('textarea.code').dataset.starter`);
+check('Reset restores the starter code', (await value(0)) === starter0);
+await ev(`${CM(3)}.setValue('(def draft-test 123)')`); await sleep(100);
+await load('/lesson/clojure/01-hello-clojure');
+check('a draft survives a reload', (await value(3)) === '(def draft-test 123)', JSON.stringify(await value(3)));
+
+// --- the other kinds of pages load without errors
+const noErrors = () => events.filter((e) => e.method === 'Runtime.exceptionThrown'
+  || (e.method === 'Runtime.consoleAPICalled' && e.params.type === 'error')
+  || (e.method === 'Log.entryAdded' && e.params.entry.level === 'error'));
+await load('/');
+check('the contents page loads cleanly', noErrors().length === 0, JSON.stringify(noErrors().map((e) => e.params).slice(0, 1)).slice(0, 200));
+await load('/lesson/clojure/core-async');
+check('the core.async page has 18 editors and loads cleanly',
+  (await ev(`document.querySelectorAll('.CodeMirror').length`)) === 18 && noErrors().length === 0,
+  String(await ev(`document.querySelectorAll('.CodeMirror').length`)));
+check('its explanations are coloured', (await ev(`document.querySelectorAll('.explanation pre code span[class*="cm-"]').length`)) > 100);
+await load('/lesson/clojure/21-conclusion');
+check('the Conclusion (no exercises) loads cleanly', noErrors().length === 0 && (await ev(`document.querySelectorAll('.CodeMirror').length`)) === 0);
+await load('/lesson/clojure/16-interoperating-with-java');
+check('a lesson with Java code blocks keeps them uncoloured and loads cleanly',
+  noErrors().length === 0 && (await ev(`document.querySelectorAll('pre code.language-java span[class*="cm-"]').length`)) === 0);
+
+// --- a picture
+await ev(`(() => { const cm = ${CM(0)}; cm.setValue(${JSON.stringify(s1)}); cm.focus(); cm.setCursor({line: 1, ch: 2}); document.querySelectorAll('section.exercise')[0].scrollIntoView(); })()`);
+await sleep(300);
+if (SHOT) {
+  const shot = await send('Page.captureScreenshot', { format: 'png' });
+  fs.writeFileSync(SHOT, Buffer.from(shot.data, 'base64'));
+}
+
+console.log(`\n${passed} passed, ${failed} failed`);
+ws.close(); chrome.kill(); fs.rmSync(PROFILE, { recursive: true, force: true });
+process.exit(failed ? 1 : 0);

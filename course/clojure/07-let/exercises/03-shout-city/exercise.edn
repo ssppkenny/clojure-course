@@ -1,0 +1,12 @@
+{:id :clojure/shout-city
+ :title "Exercise 3: if-let"
+ :checks
+ [{:name "a person with a city"
+   :expect "OSLO"
+   :actual (shout-city {:name "Ana" :city "Oslo"})}
+  {:name "a person without one"
+   :expect "NOWHERE"
+   :actual (shout-city {:name "Bo"})}
+  {:name "a :city that is nil counts as no city"
+   :expect "NOWHERE"
+   :actual (shout-city {:name "Cy" :city nil})}]}

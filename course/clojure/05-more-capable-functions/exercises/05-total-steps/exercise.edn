@@ -1,0 +1,14 @@
+{:id :clojure/total-steps
+ :title "Exercise 5: recursion that does not overflow"
+ :checks
+ [{:name "a few days"
+   :expect 25000
+   :actual (total-steps [{:day "Mon" :steps 8000}
+                         {:day "Tue" :steps 10000}
+                         {:day "Wed" :steps 7000}])}
+  {:name "no days"
+   :expect 0
+   :actual (total-steps [])}
+  {:name "100,000 days do not overflow the stack"
+   :expect 100000
+   :actual (total-steps (vec (repeat 100000 {:steps 1})))}]}

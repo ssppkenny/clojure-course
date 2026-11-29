@@ -1,0 +1,12 @@
+{:id :clojure/thread-mood
+ :title "Exercise 6: bindings stay in their thread"
+ :timeout-ms 5000
+ :checks
+ [{:name "each thread sees its own binding, and the main thread keeps the root value"
+   :expect [:happy :sad :calm]
+   :actual [(mood-in-thread :happy) (mood-in-thread :sad) *mood*]}
+  {:name "two threads at the same time do not interfere"
+   :expect [:a :b]
+   :actual (let [a (future (mood-in-thread :a))
+                 b (future (mood-in-thread :b))]
+             [@a @b])}]}

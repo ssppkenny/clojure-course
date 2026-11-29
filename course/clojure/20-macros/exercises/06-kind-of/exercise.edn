@@ -1,0 +1,9 @@
+{:id :clojure/kind-of
+ :title "Exercise 6: when a function is better"
+ :checks
+ [{:name "it works with map"
+   :expect [:a-map :a-set :a-string :no-idea]
+   :actual (vec (map kind-of [{} #{1} "x" 7]))}
+  {:name "and when called directly"
+   :expect :a-string
+   :actual (kind-of "tea")}]}

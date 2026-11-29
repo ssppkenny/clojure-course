@@ -1,0 +1,9 @@
+{:id :clojure/announce-arrival
+ :title "Exercise 3: announce an arrival"
+ :checks
+ [{:name "prints the line for Oslo"
+   :expect "Arriving at Oslo\n"
+   :actual (with-out-str (announce-arrival "Oslo"))}
+  {:name "prints the line for another place"
+   :expect "Arriving at Lisbon Airport\n"
+   :actual (with-out-str (announce-arrival "Lisbon Airport"))}]}

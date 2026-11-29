@@ -1,0 +1,12 @@
+{:id :clojure/as-vector
+ :title "Exercise 7: if as a value"
+ :checks
+ [{:name "a vector stays as it is"
+   :expect [1 2 3]
+   :actual (as-vector [1 2 3])}
+  {:name "other values are wrapped"
+   :expect [[:a] ["x"] [nil]]
+   :actual [(as-vector :a) (as-vector "x") (as-vector nil)]}
+  {:name "a list is not a vector, so it is wrapped"
+   :expect ['(1 2)]
+   :actual (as-vector '(1 2))}]}

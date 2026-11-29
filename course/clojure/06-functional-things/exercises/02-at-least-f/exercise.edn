@@ -1,0 +1,14 @@
+{:id :clojure/at-least-f
+ :title "Exercise 2: a function that makes functions"
+ :checks
+ [{:name "a high enough score returns the player"
+   :expect {:name "Ana" :score 70}
+   :actual ((at-least-f 50) {:name "Ana" :score 70})}
+  {:name "a too low score gives nil"
+   :expect nil
+   :actual ((at-least-f 90) {:name "Ana" :score 70})}
+  {:name "each function remembers its own limit"
+   :expect [{:score 60} nil]
+   :actual (let [easy (at-least-f 50)
+                 hard (at-least-f 80)]
+             [(easy {:score 60}) (hard {:score 60})])}]}

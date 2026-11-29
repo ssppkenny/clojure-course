@@ -1,0 +1,12 @@
+{:id :clojure/knows
+ :title "Exercise 6: exploring a namespace"
+ :checks
+ [{:name "units knows inches-per-foot"
+   :expect true
+   :actual (inspector/knows? 'units 'inches-per-foot)}
+  {:name "units doesn't know about nothing-here"
+   :expect false
+   :actual (inspector/knows? 'units 'nothing-here)}
+  {:name "every namespace also knows clojure.core, so units knows str"
+   :expect true
+   :actual (inspector/knows? 'units 'str)}]}

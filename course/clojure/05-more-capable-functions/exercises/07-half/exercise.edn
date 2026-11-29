@@ -1,0 +1,12 @@
+{:id :clojure/half
+ :title "Exercise 7: a pre-condition"
+ :checks
+ [{:name "an even number is halved"
+   :expect [5 21]
+   :actual [(half 10) (half 42)]}
+  {:name "an odd number is rejected"
+   :expect :rejected
+   :actual (try (half 7) (catch AssertionError e :rejected))}
+  {:name "something that is not a number is rejected"
+   :expect :rejected
+   :actual (try (half "ten") (catch AssertionError e :rejected))}]}

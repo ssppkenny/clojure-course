@@ -1,0 +1,9 @@
+{:id :clojure/bare
+ :title "Exercise 4: leave out the details"
+ :checks
+ [{:name "removes the light and the pot"
+   :expect {:name "Fern" :height 40}
+   :actual (bare {:name "Fern" :light "shade" :pot "clay" :height 40})}
+  {:name "missing keys are fine"
+   :expect {:name "Moss"}
+   :actual (bare {:name "Moss"})}]}

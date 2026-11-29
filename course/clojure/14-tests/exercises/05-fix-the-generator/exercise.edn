@@ -1,0 +1,9 @@
+{:id :clojure/fix-the-generator
+ :title "Exercise 5: a generator that finds a bug"
+ :timeout-ms 10000
+ :setup "(require '[clojure.test.check :as tc] '[clojure.test.check.generators :as gen] '[clojure.test.check.properties :as prop])"
+ :checks
+ [{:name "the property now holds"
+   :expect [true 200]
+   :actual (let [r (check-division-identity)]
+             [(:pass? r) (:num-tests r)])}]}

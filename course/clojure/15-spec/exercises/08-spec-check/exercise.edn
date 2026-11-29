@@ -1,0 +1,13 @@
+{:id :clojure/spec-check
+ :title "Exercise 8: a spec-driven test"
+ :timeout-ms 15000
+ :setup "(require '[clojure.spec.alpha :as s] '[clojure.spec.test.alpha :as st])"
+ :checks
+ [{:name "the label has the name and the price"
+   :expect "Tea costs 4"
+   :actual (item-label {:name "Tea" :price 4})}
+  {:name "the generative check finds no failing case"
+   :expect true
+   :actual (let [results (st/check (symbol (str *ns*) "item-label")
+                                   {:clojure.spec.test.check/opts {:num-tests 100}})]
+             (boolean (and (seq results) (every? #(nil? (:failure %)) results))))}]}

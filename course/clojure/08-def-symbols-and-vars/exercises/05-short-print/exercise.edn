@@ -1,0 +1,12 @@
+{:id :clojure/short-print
+ :title "Exercise 5: a dynamic var from Clojure itself"
+ :checks
+ [{:name "a long vector is cut after two items"
+   :expect "[1 2 ...]"
+   :actual (short-print [1 2 3 4])}
+  {:name "a short collection is printed in full"
+   :expect "[1 2]"
+   :actual (short-print [1 2])}
+  {:name "the setting does not stick afterwards"
+   :expect "[1 2 3 4]"
+   :actual (do (short-print [1 2 3 4]) (pr-str [1 2 3 4]))}]}

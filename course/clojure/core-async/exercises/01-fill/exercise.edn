@@ -1,0 +1,14 @@
+{:id :core-async/fill
+ :title "1. Channels"
+ :setup "(require '[clojure.core.async :as a :refer [chan close! timeout offer! poll! alts! <! >! go go-loop]]) (require '[clojure-course.worker :refer [takes-within]])"
+ :timeout-ms 3000
+ :checks
+ [{:name "a full channel rejects the tail"
+   :expect [3 4]
+   :actual (fill (chan 2) [1 2 3 4])}
+  {:name "nothing is rejected when there is room"
+   :expect []
+   :actual (fill (chan 9) [1 2])}
+  {:name "the accepted items are really on the channel"
+   :expect [1 2]
+   :actual (let [c (chan 2)] (fill c [1 2 3]) [(poll! c) (poll! c)])}]}

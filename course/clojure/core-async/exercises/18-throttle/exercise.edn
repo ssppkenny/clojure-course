@@ -1,0 +1,14 @@
+{:id :core-async/throttle
+ :title "18. Capstone: a rate limiter"
+ :setup "(require '[clojure.core.async :as a :refer [chan close! timeout offer! poll! alts! <! >! go go-loop]]) (require '[clojure-course.worker :refer [takes-within]])"
+ :timeout-ms 5000
+ :checks
+ [{:name "all values arrive in order, and the output closes"
+   :expect [1 2 3 4]
+   :actual (takes-within (a/into [] (throttle (a/to-chan! [1 2 3 4]) 20)) 3000)}
+  {:name "values are spaced out (4 values, 100 ms apart, at least 250 ms in total)"
+   :expect true
+   :actual (let [t0 (System/nanoTime)
+                 r (takes-within (a/into [] (throttle (a/to-chan! [1 2 3 4]) 100)) 3000)
+                 ms (/ (- (System/nanoTime) t0) 1e6)]
+             (and (= r [1 2 3 4]) (>= ms 250)))}]}

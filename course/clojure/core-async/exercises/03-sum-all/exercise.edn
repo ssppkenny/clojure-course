@@ -1,0 +1,18 @@
+{:id :core-async/sum-all
+ :title "3. Closing"
+ :setup "(require '[clojure.core.async :as a :refer [chan close! timeout offer! poll! alts! <! >! go go-loop]]) (require '[clojure-course.worker :refer [takes-within]])"
+ :timeout-ms 3000
+ :checks
+ [{:name "sums 1 2 3"
+   :expect 6
+   :actual (let [c (chan 3)
+                 result (sum-all c)]
+             (offer! c 1) (offer! c 2) (offer! c 3)
+             (close! c)
+             (takes-within result))}
+  {:name "an empty closed channel sums to 0"
+   :expect 0
+   :actual (let [c (chan)
+                 result (sum-all c)]
+             (close! c)
+             (takes-within result))}]}

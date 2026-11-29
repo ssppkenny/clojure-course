@@ -1,0 +1,20 @@
+{:id :clojure/are
+ :title "Exercise 3: a table of cases with are"
+ :setup "(require '[clojure.test :refer :all])"
+ :checks
+ [{:name "your tests pass against the real code, with at least four assertions"
+   :expect [true true]
+   :actual (let [{:keys [pass fail error]} (clojure-course.worker/run-learner-tests)]
+             [(zero? (+ fail error)) (>= pass 4)])}
+  {:name "your tests fail when clamp does nothing"
+   :expect true
+   :actual (with-redefs [clamp (fn [lo hi x] x)]
+             (pos? (:fail (clojure-course.worker/run-learner-tests))))}
+  {:name "your tests fail when clamp forgets the lower limit"
+   :expect true
+   :actual (with-redefs [clamp (fn [lo hi x] (min hi x))]
+             (pos? (:fail (clojure-course.worker/run-learner-tests))))}
+  {:name "your tests fail when clamp forgets the upper limit"
+   :expect true
+   :actual (with-redefs [clamp (fn [lo hi x] (max lo x))]
+             (pos? (:fail (clojure-course.worker/run-learner-tests))))}]}

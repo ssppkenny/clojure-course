@@ -1,0 +1,12 @@
+{:id :clojure/filter-and-some
+ :title "Exercise 3: filter and some"
+ :checks
+ [{:name "warm-days keeps the warm temperatures"
+   :expect [22 30]
+   :actual (vec (warm-days [15 22 30 8]))}
+  {:name "any-warm? is true when there is a warm day"
+   :expect true
+   :actual (any-warm? [10 25])}
+  {:name "any-warm? is nil (what some returns) when there is none"
+   :expect nil
+   :actual (any-warm? [10 12])}]}

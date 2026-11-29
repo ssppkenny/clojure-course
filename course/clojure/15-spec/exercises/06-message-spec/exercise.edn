@@ -1,0 +1,18 @@
+{:id :clojure/message-spec
+ :title "Exercise 6: optional keys and ranges"
+ :setup "(require '[clojure.spec.alpha :as s])"
+ :checks
+ [{:name "a message with and without a priority is valid"
+   :expect [true true]
+   :actual [(s/valid? :mail/message {:to "ana@example.org" :subject "Hi"})
+            (s/valid? :mail/message {:to "ana@example.org" :subject "Hi" :priority 2})]}
+  {:name "the recipient and the subject are required"
+   :expect [false false]
+   :actual [(s/valid? :mail/message {:subject "Hi"})
+            (s/valid? :mail/message {:to "ana@example.org"})]}
+  {:name "the priority must be in range"
+   :expect [false false true true]
+   :actual (mapv #(s/valid? :mail/message {:to "a" :subject "b" :priority %}) [0 6 1 5])}
+  {:name "a priority that is present is checked too"
+   :expect false
+   :actual (s/valid? :mail/message {:to "a" :subject "b" :priority "urgent"})}]}

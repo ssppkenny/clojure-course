@@ -1,0 +1,19 @@
+{:id :clojure/by-sign
+ :title "Exercise 1: your first macro, built by hand"
+ :checks
+ [{:name "it chooses the branch"
+   :expect [:below :none :above]
+   :actual [(by-sign -5 :below :none :above)
+            (by-sign 0 :below :none :above)
+            (by-sign 5 :below :none :above)]}
+  {:name "only the chosen branch is evaluated (a function would run all three)"
+   :expect [:neg]
+   :actual (let [log (atom [])]
+             (by-sign -1
+                      (swap! log conj :neg)
+                      (swap! log conj :zero)
+                      (swap! log conj :pos))
+             @log)}
+  {:name "it really is a macro"
+   :expect true
+   :actual (boolean (:macro (meta (var by-sign))))}]}

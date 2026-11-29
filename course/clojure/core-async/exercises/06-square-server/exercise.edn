@@ -1,0 +1,17 @@
+{:id :core-async/square-server
+ :title "6. Request and reply"
+ :setup "(require '[clojure.core.async :as a :refer [chan close! timeout offer! poll! alts! <! >! go go-loop]]) (require '[clojure-course.worker :refer [takes-within]])"
+ :timeout-ms 3000
+ :checks
+ [{:name "5 squared is 25"
+   :expect 25
+   :actual (let [requests (chan 1) reply (chan 1)]
+             (square-server requests)
+             (offer! requests {:n 5 :reply reply})
+             (takes-within reply))}
+  {:name "answers on the reply channel of each request"
+   :expect 81
+   :actual (let [requests (chan 1) reply (chan 1)]
+             (square-server requests)
+             (offer! requests {:n 9 :reply reply})
+             (takes-within reply))}]}

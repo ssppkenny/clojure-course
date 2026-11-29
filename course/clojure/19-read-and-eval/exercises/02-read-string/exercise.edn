@@ -1,0 +1,9 @@
+{:id :clojure/read-string
+ :title "Exercise 2: from text to data"
+ :checks
+ [{:name "a list stays unevaluated data"
+   :expect '(+ 1 2)
+   :actual (parse "(+ 1 2)")}
+  {:name "vectors, maps and numbers"
+   :expect [[1 :a "b"] {:a 1} 42]
+   :actual [(parse "[1 :a \"b\"]") (parse "{:a 1}") (parse "42")]}]}

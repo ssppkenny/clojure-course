@@ -1,0 +1,14 @@
+{:id :clojure/constants
+ :title "Exercise 1: constants with def"
+ :checks
+ [{:name "the constants"
+   :expect [8 64]
+   :actual [MIN-PASSWORD MAX-PASSWORD]}
+  {:name "8 to 64 characters are valid"
+   :expect [true true]
+   :actual [(valid-password-length? "12345678")
+            (valid-password-length? (apply str (repeat 64 "a")))]}
+  {:name "other lengths are not"
+   :expect [false false]
+   :actual [(valid-password-length? "short")
+            (valid-password-length? (apply str (repeat 65 "a")))]}]}

@@ -1,0 +1,14 @@
+{:id :clojure/needs-escort
+ :title "Exercise 4: who needs an escort"
+ :checks
+ [{:name "adults never need an escort"
+   :expect [false false]
+   :actual [(needs-escort? true 40 175) (needs-escort? true 5 100)]}
+  {:name "young or short visitors do"
+   :expect [true true true]
+   :actual [(needs-escort? false 6 130)
+            (needs-escort? false 10 100)
+            (needs-escort? false 6 100)]}
+  {:name "older and tall enough visitors do not"
+   :expect false
+   :actual (needs-escort? false 10 130)}]}

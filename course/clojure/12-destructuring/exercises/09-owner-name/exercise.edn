@@ -1,0 +1,9 @@
+{:id :clojure/owner-name
+ :title "Exercise 9: destructuring and def"
+ :checks
+ [{:name "owner-name is the name"
+   :expect "Ana"
+   :actual owner-name}
+  {:name "the owner map is untouched"
+   :expect {:name "Ana" :city "Oslo"}
+   :actual owner}]}

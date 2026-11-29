@@ -1,0 +1,9 @@
+{:id :clojure/string-methods
+ :title "Exercise 2: calling methods"
+ :checks
+ [{:name "a title that starts with The"
+   :expect ["THE HOBBIT" 10 true]
+   :actual (describe-title "The Hobbit")}
+  {:name "a title that does not"
+   :expect ["DUNE" 4 false]
+   :actual (describe-title "Dune")}]}

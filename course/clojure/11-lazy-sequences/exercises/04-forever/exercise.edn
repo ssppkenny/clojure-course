@@ -1,0 +1,12 @@
+{:id :clojure/forever
+ :title "Exercise 4: your own lazy sequence"
+ :checks
+ [{:name "the first items"
+   :expect [:a :a :a]
+   :actual (vec (take 3 (forever :a)))}
+  {:name "far into the sequence, with no stack overflow"
+   :expect "x"
+   :actual (nth (forever "x") 100000)}
+  {:name "the result is a sequence"
+   :expect true
+   :actual (let [s (forever 1)] (instance? clojure.lang.ISeq s))}]}

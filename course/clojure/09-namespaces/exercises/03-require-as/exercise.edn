@@ -1,0 +1,9 @@
+{:id :clojure/require-as
+ :title "Exercise 3: require and :as"
+ :checks
+ [{:name "hi"
+   :expect "HI!"
+   :actual (shout "hi")}
+  {:name "a longer text"
+   :expect "HELLO, WORLD!"
+   :actual (shout "Hello, world")}]}

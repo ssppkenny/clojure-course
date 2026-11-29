@@ -1,0 +1,15 @@
+{:id :clojure/parking-fee
+ :title "Exercise 3: parking fees"
+ :checks
+ [{:name "members park free"
+   :expect 0.0
+   :actual (parking-fee true 10.0)}
+  {:name "short stays pay 3.0"
+   :expect 3.0
+   :actual (parking-fee false 1.0)}
+  {:name "medium stays pay 8.0, including exactly 2 hours"
+   :expect [8.0 8.0]
+   :actual [(parking-fee false 4.0) (parking-fee false 2.0)]}
+  {:name "long stays pay 2.5 an hour (not nil!)"
+   :expect [15.0 20.0]
+   :actual [(parking-fee false 6.0) (parking-fee false 8.0)]}]}

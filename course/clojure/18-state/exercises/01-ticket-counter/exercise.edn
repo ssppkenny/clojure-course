@@ -1,0 +1,16 @@
+{:id :clojure/ticket-counter
+ :title "Exercise 1: a ticket counter"
+ :timeout-ms 6000
+ :checks
+ [{:name "sales are counted"
+   :expect 3
+   :actual (do (reset! tickets 0) (sell!) (sell!) (sell!) @tickets)}
+  {:name "sell! returns the new count"
+   :expect 11
+   :actual (do (reset! tickets 10) (sell!))}
+  {:name "ten threads of a hundred sales lose none"
+   :expect 1000
+   :actual (do (reset! tickets 0)
+               (let [fs (doall (repeatedly 10 #(future (dotimes [_ 100] (sell!)))))]
+                 (run! deref fs))
+               @tickets)}]}

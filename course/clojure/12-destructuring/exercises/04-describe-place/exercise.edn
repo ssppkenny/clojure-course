@@ -1,0 +1,9 @@
+{:id :clojure/describe-place
+ :title "Exercise 4: destructuring a map"
+ :checks
+ [{:name "a city and a country"
+   :expect "Oslo, Norway"
+   :actual (describe-place {:city "Oslo" :country "Norway"})}
+  {:name "the order of the keys in the map does not matter"
+   :expect "Lima, Peru"
+   :actual (describe-place {:country "Peru" :city "Lima"})}]}

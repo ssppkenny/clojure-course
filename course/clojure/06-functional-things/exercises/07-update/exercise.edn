@@ -1,0 +1,14 @@
+{:id :clojure/update
+ :title "Exercise 7: update and update-in"
+ :checks
+ [{:name "bump-count"
+   :expect {:name "visitors" :count 101}
+   :actual (bump-count {:name "visitors" :count 100})}
+  {:name "bump-visits"
+   :expect {:name "Cafe" :stats {:visits 101}}
+   :actual (bump-visits {:name "Cafe" :stats {:visits 100}})}
+  {:name "the original map is unchanged"
+   :expect {:name "visitors" :count 100}
+   :actual (let [s {:name "visitors" :count 100}]
+             (bump-count s)
+             s)}]}

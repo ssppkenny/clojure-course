@@ -1,0 +1,12 @@
+{:id :clojure/describable
+ :title "Exercise 3: implementing a protocol"
+ :checks
+ [{:name "label"
+   :expect "Dog: Rex"
+   :actual (label (->Dog "Rex" ["sit" "roll"]))}
+  {:name "summary"
+   :expect "Rex knows 2 tricks"
+   :actual (summary (->Dog "Rex" ["sit" "roll"]))}
+  {:name "the same functions still work on the other record type"
+   :expect "Cat: Tom"
+   :actual (label (->Cat "Tom" 9))}]}

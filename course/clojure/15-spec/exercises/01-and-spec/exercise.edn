@@ -1,0 +1,13 @@
+{:id :clojure/and-spec
+ :title "Exercise 1: combining predicates"
+ :setup "(require '[clojure.spec.alpha :as s])"
+ :checks
+ [{:name "numbers in the range are valid"
+   :expect [true true true]
+   :actual (mapv #(s/valid? between-10-and-100 %) [11 50 99])}
+  {:name "the limits themselves are not"
+   :expect [false false]
+   :actual (mapv #(s/valid? between-10-and-100 %) [10 100])}
+  {:name "other things are not valid, and they don't blow up"
+   :expect [false false false]
+   :actual (mapv #(s/valid? between-10-and-100 %) ["50" nil :fifty])}]}

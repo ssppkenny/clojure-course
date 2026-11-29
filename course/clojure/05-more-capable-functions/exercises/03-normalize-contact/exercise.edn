@@ -1,0 +1,12 @@
+{:id :clojure/normalize-contact
+ :title "Exercise 3: a multimethod"
+ :checks
+ [{:name "a pair"
+   :expect {:name "Ana" :email "ana@example.org"}
+   :actual (normalize-contact ["Ana" "ana@example.org"])}
+  {:name "a standard map stays as it is"
+   :expect {:name "Bo" :email "bo@example.org"}
+   :actual (normalize-contact {:name "Bo" :email "bo@example.org"})}
+  {:name "an alternative map"
+   :expect {:name "Cy" :email "cy@example.org"}
+   :actual (normalize-contact {:full-name "Cy" :mail "cy@example.org"})}]}

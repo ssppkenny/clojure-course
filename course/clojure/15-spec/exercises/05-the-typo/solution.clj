@@ -1,0 +1,5 @@
+(s/def :shop.item/name string?)
+(s/def :shop.item/price pos-int?)
+
+(s/def :shop/item
+  (s/keys :req-un [:shop.item/name :shop.item/price]))

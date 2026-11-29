@@ -1,0 +1,19 @@
+{:id :clojure/registry
+ :title "Exercise 2: a registry in an atom"
+ :checks
+ [{:name "adding, removing and finding"
+   :expect [{:name "Moss" :height 3} nil]
+   :actual (do (reset! plants {})
+               (add-plant {:name "Fern" :height 40})
+               (add-plant {:name "Moss" :height 3})
+               (remove-plant "Fern")
+               [(find-plant "Moss") (find-plant "Fern")])}
+  {:name "adding a plant again replaces it"
+   :expect {:name "Moss" :height 5}
+   :actual (do (reset! plants {})
+               (add-plant {:name "Moss" :height 3})
+               (add-plant {:name "Moss" :height 5})
+               (find-plant "Moss"))}
+  {:name "the state is an atom holding a map"
+   :expect [true true]
+   :actual [(instance? clojure.lang.Atom plants) (map? @plants)]}]}

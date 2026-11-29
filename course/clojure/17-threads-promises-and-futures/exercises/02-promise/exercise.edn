@@ -1,0 +1,16 @@
+{:id :clojure/promise
+ :title "Exercise 2: a result through a promise"
+ :checks
+ [{:name "the promise holds the result"
+   :expect 42
+   :actual (deref (compute-in-thread (fn [] 42)) 2000 :timed-out)}
+  {:name "it returns at once, and deref waits for a slow f"
+   :expect [true 7]
+   :actual (let [t0 (System/nanoTime)
+                 p (compute-in-thread (fn [] (Thread/sleep 400) 7))
+                 returned-ms (/ (- (System/nanoTime) t0) 1e6)]
+             [(< returned-ms 200) (deref p 2000 :timed-out)])}
+  {:name "it is a promise, not a future"
+   :expect [false true]
+   :actual (let [p (compute-in-thread (fn [] 1))]
+             [(future? p) (instance? clojure.lang.IPending p)])}]}

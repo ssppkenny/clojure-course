@@ -1,0 +1,11 @@
+{:id :core-async/take-or-late
+ :title "5. Timeouts"
+ :setup "(require '[clojure.core.async :as a :refer [chan close! timeout offer! poll! alts! <! >! go go-loop]]) (require '[clojure-course.worker :refer [takes-within]])"
+ :timeout-ms 4000
+ :checks
+ [{:name "an empty channel is late"
+   :expect :late
+   :actual (takes-within (take-or-late (chan) 100))}
+  {:name "a ready value arrives"
+   :expect 7
+   :actual (takes-within (take-or-late (a/to-chan! [7]) 100))}]}

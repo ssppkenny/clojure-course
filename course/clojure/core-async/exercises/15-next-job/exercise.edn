@@ -1,0 +1,18 @@
+{:id :core-async/next-job
+ :title "15. Choosing with priority and default"
+ :setup "(require '[clojure.core.async :as a :refer [chan close! timeout offer! poll! alts! <! >! go go-loop]]) (require '[clojure-course.worker :refer [takes-within]])"
+ :timeout-ms 3000
+ :checks
+ [{:name "high wins when both are ready"
+   :expect [:high 1]
+   :actual (let [h (chan 1) l (chan 1)]
+             (offer! l 2) (offer! h 1)
+             (takes-within (next-job h l)))}
+  {:name "low is used when high is empty"
+   :expect [:low 2]
+   :actual (let [h (chan 1) l (chan 1)]
+             (offer! l 2)
+             (takes-within (next-job h l)))}
+  {:name "nothing ready gives :none at once"
+   :expect :none
+   :actual (takes-within (next-job (chan 1) (chan 1)))}]}

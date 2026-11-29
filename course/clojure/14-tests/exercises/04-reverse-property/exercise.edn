@@ -1,0 +1,9 @@
+{:id :clojure/reverse-property
+ :title "Exercise 4: a property"
+ :timeout-ms 10000
+ :setup "(require '[clojure.test.check :as tc] '[clojure.test.check.generators :as gen] '[clojure.test.check.properties :as prop])"
+ :checks
+ [{:name "the property holds for 100 cases"
+   :expect [true 100]
+   :actual (let [r (check-reverse-twice)]
+             [(:pass? r) (:num-tests r)])}]}

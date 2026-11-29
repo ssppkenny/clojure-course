@@ -1,0 +1,14 @@
+{:id :core-async/try-take
+ :title "13. Errors in go blocks"
+ :setup "(require '[clojure.core.async :as a :refer [chan close! timeout offer! poll! alts! <! >! go go-loop]]) (require '[clojure-course.worker :refer [takes-within]])"
+ :timeout-ms 3000
+ :checks
+ [{:name "a good value gives :ok"
+   :expect {:ok 6}
+   :actual (takes-within (try-take (a/to-chan! [5]) inc))}
+  {:name "an exception gives :error with its message"
+   :expect {:error "Divide by zero"}
+   :actual (takes-within (try-take (a/to-chan! [0]) (fn [x] (/ 1 x))))}
+  {:name "a custom exception message comes through"
+   :expect {:error "boom"}
+   :actual (takes-within (try-take (a/to-chan! [1]) (fn [_] (throw (ex-info "boom" {})))))}]}

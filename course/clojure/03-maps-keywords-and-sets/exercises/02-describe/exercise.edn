@@ -1,0 +1,9 @@
+{:id :clojure/describe
+ :title "Exercise 2: describe a plant"
+ :checks
+ [{:name "the fern"
+   :expect "Fern: shade"
+   :actual (describe {:name "Fern" :light "shade" :height 40})}
+  {:name "another plant"
+   :expect "Cactus: sun"
+   :actual (describe {:name "Cactus" :light "sun"})}]}

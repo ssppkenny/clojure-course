@@ -1,0 +1,12 @@
+{:id :clojure/data-diff
+ :title "Exercise 4: loading a namespace first"
+ :checks
+ [{:name "fruits only in the first vector"
+   :expect ["apple" "pear"]
+   :actual (only-in-first ["apple" "pear" "plum"] ["fig" "kiwi" "plum"])}
+  {:name "two vectors with nothing in common"
+   :expect ["a" "b"]
+   :actual (only-in-first ["a" "b"] ["c" "d"])}
+  {:name "identical vectors have nothing only in the first"
+   :expect nil
+   :actual (only-in-first [1 2] [1 2])}]}

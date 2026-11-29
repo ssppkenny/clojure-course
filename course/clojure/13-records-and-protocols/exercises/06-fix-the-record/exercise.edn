@@ -1,0 +1,9 @@
+{:id :clojure/fix-the-record
+ :title "Exercise 6: the field that missed"
+ :checks
+ [{:name "the three fields are set"
+   :expect ["Mint" "part-shade" 25]
+   :actual [(:name mint) (:light mint) (:height mint)]}
+  {:name "and there are no extra entries"
+   :expect 3
+   :actual (count mint)}]}

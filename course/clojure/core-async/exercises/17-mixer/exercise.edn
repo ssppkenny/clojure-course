@@ -1,0 +1,20 @@
+{:id :core-async/mixer
+ :title "17. Mixing inputs"
+ :setup "(require '[clojure.core.async :as a :refer [chan close! timeout offer! poll! alts! <! >! go go-loop]]) (require '[clojure-course.worker :refer [takes-within]])"
+ :timeout-ms 5000
+ :checks
+ [{:name "all inputs are heard when nothing is muted"
+   :expect [1 2 3]
+   :actual (let [a1 (chan 5) b1 (chan 5) c1 (chan 5)
+                 out (mixer [a1 b1 c1] [])]
+             (offer! a1 1) (offer! b1 2) (offer! c1 3)
+             (vec (sort (remove #{:timed-out} (repeatedly 3 #(takes-within out 1000))))))}
+  {:name "a muted input is not heard"
+   :expect [[1 3] :timed-out]
+   :actual (let [a1 (chan 5) b1 (chan 5) c1 (chan 5)
+                 out (mixer [a1 b1 c1] [b1])]
+             ;; toggle is applied by the mix's own process: give it a moment
+             (Thread/sleep 300)
+             (offer! a1 1) (offer! b1 2) (offer! c1 3)
+             [(vec (sort (remove #{:timed-out} (repeatedly 2 #(takes-within out 1000)))))
+              (takes-within out 300)])}]}

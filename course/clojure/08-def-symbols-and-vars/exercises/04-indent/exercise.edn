@@ -1,0 +1,13 @@
+{:id :clojure/indent
+ :title "Exercise 4: a dynamic var"
+ :checks
+ [{:name "by default there is no indentation"
+   :expect "hi\n"
+   :actual (with-out-str (show "hi"))}
+  {:name "inside binding the text is indented"
+   :expect "  hi\n"
+   :actual (with-out-str (binding [*indent* 2] (show "hi")))}
+  {:name "after binding it is back to normal"
+   :expect "hi\n"
+   :actual (do (binding [*indent* 4] (show "x"))
+               (with-out-str (show "hi")))}]}

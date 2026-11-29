@@ -1,0 +1,12 @@
+{:id :clojure/apply-twice
+ :title "Exercise 1: passing a function"
+ :checks
+ [{:name "twice inc"
+   :expect 7
+   :actual (apply-twice inc 5)}
+  {:name "twice a function literal"
+   :expect 12
+   :actual (apply-twice #(* 2 %) 3)}
+  {:name "twice rest"
+   :expect '(3)
+   :actual (apply-twice rest [1 2 3])}]}

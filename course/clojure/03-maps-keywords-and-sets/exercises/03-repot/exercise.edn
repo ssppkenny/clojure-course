@@ -1,0 +1,11 @@
+{:id :clojure/repot
+ :title "Exercise 3: repot a plant"
+ :checks
+ [{:name "height replaced and pot added"
+   :expect {:name "Fern" :light "shade" :height 55 :pot "clay"}
+   :actual (repot {:name "Fern" :light "shade" :height 40} 55 "clay")}
+  {:name "the original is unchanged"
+   :expect {:name "Cactus" :height 10}
+   :actual (let [p {:name "Cactus" :height 10}]
+             (repot p 12 "plastic")
+             p)}]}

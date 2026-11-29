@@ -1,0 +1,12 @@
+{:id :clojure/records-are-maps
+ :title "Exercise 2: records are maps"
+ :checks
+ [{:name "taller has the new height and is still a record"
+   :expect [55 true]
+   :actual [(:height taller) (instance? Plant taller)]}
+  {:name "with-pot has four entries and is still a record"
+   :expect [4 "clay" true]
+   :actual [(count with-pot) (:pot with-pot) (instance? Plant with-pot)]}
+  {:name "fern itself is unchanged"
+   :expect [40 3]
+   :actual [(:height fern) (count fern)]}]}

@@ -1,0 +1,9 @@
+{:id :clojure/plant
+ :title "Exercise 1: a plant as a map"
+ :checks
+ [{:name "the whole map"
+   :expect {:name "Fern" :light "shade" :height 40}
+   :actual plant}
+  {:name "the keys are keywords"
+   :expect #{:name :light :height}
+   :actual (set (keys plant))}]}

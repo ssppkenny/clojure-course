@@ -1,0 +1,12 @@
+{:id :clojure/sized
+ :title "Exercise 4: a protocol added after the fact"
+ :checks
+ [{:name "a plant"
+   :expect 40
+   :actual (size (->Plant "Fern" "shade" 40))}
+  {:name "a string"
+   :expect 5
+   :actual (size "hello")}
+  {:name "a number"
+   :expect 7
+   :actual (size 7)}]}

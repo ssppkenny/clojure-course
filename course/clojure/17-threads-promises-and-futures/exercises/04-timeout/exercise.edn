@@ -1,0 +1,17 @@
+{:id :clojure/timeout
+ :title "Exercise 4: never wait forever"
+ :checks
+ [{:name "a promise that is never delivered gives :gave-up"
+   :expect :gave-up
+   :actual (wait-for (promise) 100)}
+  {:name "a promise with a value gives the value"
+   :expect 7
+   :actual (let [p (promise)]
+             (deliver p 7)
+             (wait-for p 100))}
+  {:name "it does not wait much longer than asked"
+   :expect true
+   :actual (let [t0 (System/nanoTime)
+                 _ (wait-for (promise) 200)
+                 ms (/ (- (System/nanoTime) t0) 1e6)]
+             (< 150 ms 1500))}]}

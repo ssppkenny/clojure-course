@@ -1,0 +1,17 @@
+{:id :clojure/heal-the-agent
+ :title "Exercise 6: an agent that failed"
+ :timeout-ms 6000
+ :checks
+ [{:name "a failed agent works again, with the new value"
+   :expect "restored again"
+   :actual (do (Thread/sleep 300)
+               (heal! score-agent "restored")
+               (send score-agent #(str % " again"))
+               (await score-agent)
+               @score-agent)}
+  {:name "a healthy agent is left alone"
+   :expect "fine"
+   :actual (let [a (agent "fine")]
+             (heal! a "new value")
+             (await a)
+             @a)}]}

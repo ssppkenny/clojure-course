@@ -1,0 +1,9 @@
+{:id :clojure/fix-the-scope
+ :title "Exercise 5: fix the scope"
+ :checks
+ [{:name "the fern"
+   :expect "Fern, 40 cm"
+   :actual (label {:name "Fern" :height 40})}
+  {:name "another plant"
+   :expect "Cactus, 12 cm"
+   :actual (label {:name "Cactus" :height 12})}]}

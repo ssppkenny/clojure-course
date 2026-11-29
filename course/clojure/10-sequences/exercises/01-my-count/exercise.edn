@@ -1,0 +1,15 @@
+{:id :clojure/my-count
+ :title "Exercise 1: count, from scratch"
+ :checks
+ [{:name "a vector and a list"
+   :expect [3 3]
+   :actual [(my-count [1 2 3]) (my-count '(:a :b :c))]}
+  {:name "a map, a set and a string"
+   :expect [2 3 5]
+   :actual [(my-count {:a 1 :b 2}) (my-count #{1 2 3}) (my-count "hello")]}
+  {:name "empty collections"
+   :expect [0 0 0]
+   :actual [(my-count []) (my-count '()) (my-count {})]}
+  {:name "nils are items too"
+   :expect 3
+   :actual (my-count [nil nil nil])}]}

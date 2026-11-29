@@ -1,0 +1,9 @@
+{:id :clojure/first-and-last
+ :title "Exercise 1: skipping with underscores"
+ :checks
+ [{:name "first and fourth of a vector"
+   :expect ["red" "pink"]
+   :actual (first-and-last ["red" "green" "blue" "pink"])}
+  {:name "it works on a list too"
+   :expect [1 4]
+   :actual (first-and-last '(1 2 3 4))}]}

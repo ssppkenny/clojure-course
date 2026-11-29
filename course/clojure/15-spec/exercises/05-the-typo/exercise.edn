@@ -1,0 +1,13 @@
+{:id :clojure/the-typo
+ :title "Exercise 5: the misspelled spec"
+ :setup "(require '[clojure.spec.alpha :as s])"
+ :checks
+ [{:name "a good item is valid"
+   :expect true
+   :actual (s/valid? :shop/item {:name "Tea" :price 4})}
+  {:name "a string price is rejected"
+   :expect false
+   :actual (s/valid? :shop/item {:name "Tea" :price "cheap"})}
+  {:name "a negative price is rejected"
+   :expect false
+   :actual (s/valid? :shop/item {:name "Tea" :price -3})}]}

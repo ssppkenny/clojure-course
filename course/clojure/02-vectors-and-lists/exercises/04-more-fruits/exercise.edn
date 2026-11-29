@@ -1,0 +1,9 @@
+{:id :clojure/more-fruits
+ :title "Exercise 4: the vector that vanished"
+ :checks
+ [{:name "more-fruits has four fruits"
+   :expect ["apple" "pear" "plum" "fig"]
+   :actual more-fruits}
+  {:name "fruits still has three"
+   :expect ["apple" "pear" "plum"]
+   :actual fruits}]}

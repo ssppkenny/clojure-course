@@ -1,0 +1,12 @@
+{:id :clojure/dimension
+ :title "Exercise 1: an object and its fields"
+ :checks
+ [{:name "the dimension's fields"
+   :expect [10 20]
+   :actual [(.-width size) (.-height size)]}
+  {:name "the area of size"
+   :expect 200
+   :actual (area size)}
+  {:name "area works for any dimension"
+   :expect 12
+   :actual (area (java.awt.Dimension. 3 4))}]}

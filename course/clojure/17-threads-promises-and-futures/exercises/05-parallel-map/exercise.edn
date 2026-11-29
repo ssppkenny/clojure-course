@@ -1,0 +1,13 @@
+{:id :clojure/parallel-map
+ :title "Exercise 5: your own parallel map"
+ :timeout-ms 6000
+ :checks
+ [{:name "the results come back in order"
+   :expect [1 4 9]
+   :actual (vec (parallel-map #(* % %) [1 2 3]))}
+  {:name "the work happens in parallel: 8 jobs of 200 ms take well under 1.6 s"
+   :expect true
+   :actual (let [t0 (System/nanoTime)
+                 r (vec (parallel-map (fn [x] (Thread/sleep 200) (* x x)) (apply list (range 8))))
+                 ms (/ (- (System/nanoTime) t0) 1e6)]
+             (and (= r (mapv #(* % %) (range 8))) (< ms 900)))}]}

@@ -1,0 +1,14 @@
+{:id :clojure/plant-gen
+ :title "Exercise 6: building a generator"
+ :timeout-ms 10000
+ :setup "(require '[clojure.test.check :as tc] '[clojure.test.check.generators :as gen] '[clojure.test.check.properties :as prop])"
+ :checks
+ [{:name "the generated maps have exactly the three keys"
+   :expect true
+   :actual (every? #(= #{:name :light :height} (set (keys %))) (gen/sample plant-gen 50))}
+  {:name "names are non-empty strings, the light is one of the three, heights are positive"
+   :expect true
+   :actual (every? #(and (string? (:name %)) (seq (:name %))
+                         (#{"sun" "shade" "part-shade"} (:light %))
+                         (pos? (:height %)))
+                   (gen/sample plant-gen 50))}]}

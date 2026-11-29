@@ -1,0 +1,10 @@
+{:id :clojure/code-you-build
+ :title "Exercise 1: code is a list"
+ :checks
+ [{:name "it returns the code, as a list, and does not compute"
+   :expect [true true]
+   :actual [(= '(+ 1 2) (make-add-code 1 2))
+            (list? (make-add-code 1 2))]}
+  {:name "evaluating that code gives the sum"
+   :expect 42
+   :actual (eval (make-add-code 40 2))}]}

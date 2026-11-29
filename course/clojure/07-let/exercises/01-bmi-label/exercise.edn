@@ -1,0 +1,17 @@
+{:id :clojure/bmi-label
+ :title "Exercise 1: name the intermediate values"
+ :checks
+ [{:name "a low index"
+   :expect "under"
+   :actual (bmi-label 50 175)}
+  {:name "a normal index"
+   :expect "normal"
+   :actual (bmi-label 70 175)}
+  {:name "a high index"
+   :expect "over"
+   :actual (bmi-label 90 175)}
+  {:name "no global var leaks out of the function"
+   :expect true
+   :actual (do (bmi-label 70 175)
+               (and (nil? (resolve 'metres))
+                    (nil? (resolve 'index))))}]}

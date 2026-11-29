@@ -1,0 +1,12 @@
+{:id :clojure/the-var
+ :title "Exercise 3: bindings are things too"
+ :checks
+ [{:name "the-var is a var"
+   :expect true
+   :actual (var? the-var)}
+  {:name "it is the var of colour"
+   :expect true
+   :actual (identical? the-var (var colour))}
+  {:name "the-value is what the var holds"
+   :expect "teal"
+   :actual the-value}]}

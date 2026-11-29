@@ -1,0 +1,9 @@
+{:id :clojure/qualified-names
+ :title "Exercise 2: using another namespace"
+ :checks
+ [{:name "a description of three feet"
+   :expect "3 ft = 36 in"
+   :actual (report/describe-length 3)}
+  {:name "another length"
+   :expect "10 ft = 120 in"
+   :actual (report/describe-length 10)}]}

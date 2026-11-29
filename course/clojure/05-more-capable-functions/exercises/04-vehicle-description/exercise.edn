@@ -1,0 +1,16 @@
+{:id :clojure/vehicle-description
+ :title "Exercise 4: dispatch on a keyword"
+ :checks
+ [{:name ":bike"
+   :expect "A bike with 21 gears"
+   :actual (vehicle-description {:kind :bike :gears 21})}
+  {:name ":car"
+   :expect "A car with 4 doors"
+   :actual (vehicle-description {:kind :car :doors 4})}
+  {:name ":electric-car"
+   :expect "A quiet electric car with 2 doors"
+   :actual (vehicle-description {:kind :electric-car :doors 2})}
+  {:name "any other kind uses :default"
+   :expect ["Some vehicle" "Some vehicle"]
+   :actual [(vehicle-description {:kind :boat})
+            (vehicle-description {})]}]}

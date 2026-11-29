@@ -1,0 +1,13 @@
+{:id :clojure/combine-predicates
+ :title "Exercise 5: complement and every-pred"
+ :checks
+ [{:name "not-rainy?"
+   :expect [true false]
+   :actual [(not-rainy? {:sky :sun}) (not-rainy? {:sky :rain})]}
+  {:name "nice-day? accepts a sunny, warm day"
+   :expect true
+   :actual (nice-day? {:sky :sun :temp 25})}
+  {:name "nice-day? rejects a cold day and a rainy day"
+   :expect [false false]
+   :actual [(nice-day? {:sky :sun :temp 10})
+            (nice-day? {:sky :rain :temp 25})]}]}

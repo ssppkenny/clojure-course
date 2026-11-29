@@ -1,0 +1,12 @@
+{:id :clojure/literals
+ :title "Exercise 6: function literals"
+ :checks
+ [{:name "double-it"
+   :expect 42
+   :actual (double-it 21)}
+  {:name "add3"
+   :expect 6
+   :actual (add3 1 2 3)}
+  {:name "they are values that other functions can use"
+   :expect [[2 4 6] 15]
+   :actual [(mapv double-it [1 2 3]) (apply add3 [4 5 6])]}]}

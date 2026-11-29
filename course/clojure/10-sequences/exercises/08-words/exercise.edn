@@ -1,0 +1,9 @@
+{:id :clojure/words
+ :title "Exercise 8: a sequence from a string"
+ :checks
+ [{:name "words of a shopping list"
+   :expect ["tea" "milk" "sugar"]
+   :actual (vec (words "tea, milk & sugar"))}
+  {:name "punctuation is not a word"
+   :expect ["Hello" "world"]
+   :actual (vec (words "Hello, world!"))}]}

@@ -1,0 +1,23 @@
+{:id :clojure/audit-agent
+ :title "Exercise 4: an agent for side effects"
+ :timeout-ms 6000
+ :checks
+ [{:name "the entry is added (once the queued update has run)"
+   :expect {"rent" 500}
+   :actual (do (send ledger (constantly {}))
+               (await ledger)
+               (add-entry "rent" 500)
+               (await ledger)
+               @ledger)}
+  {:name "each addition is audited exactly once, in order"
+   :expect [[:add "rent"] [:add "food"]]
+   :actual (do (send ledger (constantly {}))
+               (await ledger)
+               (reset! audit [])
+               (add-entry "rent" 500)
+               (add-entry "food" 120)
+               (await ledger)
+               @audit)}
+  {:name "the state is an agent"
+   :expect true
+   :actual (instance? clojure.lang.Agent ledger)}]}

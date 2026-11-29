@@ -1,0 +1,12 @@
+{:id :clojure/whole-hours
+ :title "Exercise 2: whole hours"
+ :checks
+ [{:name "150 minutes is 2 whole hours"
+   :expect 2
+   :actual (whole-hours 150)}
+  {:name "59 minutes is no whole hour"
+   :expect 0
+   :actual (whole-hours 59)}
+  {:name "120 minutes is exactly 2 hours, an integer"
+   :expect true
+   :actual (integer? (whole-hours 120))}]}

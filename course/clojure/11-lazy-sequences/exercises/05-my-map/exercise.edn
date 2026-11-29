@@ -1,0 +1,17 @@
+{:id :clojure/my-map
+ :title "Exercise 5: a lazy map that ends"
+ :checks
+ [{:name "it maps a finite collection"
+   :expect [2 3 4]
+   :actual (vec (my-map inc [1 2 3]))}
+  {:name "it ends when the input ends"
+   :expect true
+   :actual (empty? (my-map inc []))}
+  {:name "it works on an infinite collection, because it is lazy"
+   :expect [1 2 3 4 5]
+   :actual (vec (take 5 (my-map inc (iterate inc 0))))}
+  {:name "it does not run through the whole input up front"
+   :expect true
+   :actual (let [calls (atom 0)]
+             (my-map (fn [x] (swap! calls inc) x) (iterate inc 0))
+             (<= @calls 1))}]}

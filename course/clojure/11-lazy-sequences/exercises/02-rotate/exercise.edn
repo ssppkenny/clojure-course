@@ -1,0 +1,9 @@
+{:id :clojure/rotate
+ :title "Exercise 2: cycle"
+ :checks
+ [{:name "seven items from three"
+   :expect [1 2 3 1 2 3 1]
+   :actual (vec (rotate 7 [1 2 3]))}
+  {:name "fewer items than the collection has"
+   :expect ["a" "b"]
+   :actual (vec (rotate 2 ["a" "b" "c"]))}]}

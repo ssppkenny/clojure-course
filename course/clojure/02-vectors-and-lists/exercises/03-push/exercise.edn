@@ -1,0 +1,12 @@
+{:id :clojure/push
+ :title "Exercise 3: push onto a stack"
+ :checks
+ [{:name "the item goes on the front"
+   :expect '(0 1 2)
+   :actual (push '(1 2) 0)}
+  {:name "the result is a list"
+   :expect true
+   :actual (list? (push '(1 2) 0))}
+  {:name "works on an empty stack"
+   :expect 5
+   :actual (first (push '() 5))}]}

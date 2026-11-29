@@ -1,0 +1,9 @@
+{:id :clojure/powers-of-two
+ :title "Exercise 3: an unbounded sequence as a value"
+ :checks
+ [{:name "the first powers"
+   :expect [1 2 4 8 16 32]
+   :actual (vec (take 6 powers-of-two))}
+  {:name "the 21st is 2 to the 20th"
+   :expect 1048576
+   :actual (nth powers-of-two 20)}]}

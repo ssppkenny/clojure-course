@@ -1,0 +1,9 @@
+{:id :clojure/memfn
+ :title "Exercise 5: methods are not functions"
+ :checks
+ [{:name "upcases every string"
+   :expect ["A" "BC" "D E"]
+   :actual (vec (upcase-all ["a" "bc" "d e"]))}
+  {:name "no strings"
+   :expect []
+   :actual (vec (upcase-all []))}]}

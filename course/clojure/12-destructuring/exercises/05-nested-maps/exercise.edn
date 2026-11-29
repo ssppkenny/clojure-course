@@ -1,0 +1,13 @@
+{:id :clojure/nested-maps
+ :title "Exercise 5: nested maps"
+ :checks
+ [{:name "Oslo"
+   :expect "Oslo (NO), population 700000"
+   :actual (city-summary {:name "Oslo"
+                          :country {:name "Norway" :code "NO"}
+                          :stats {:population 700000}})}
+  {:name "another city"
+   :expect "Lima (PE), population 9700000"
+   :actual (city-summary {:name "Lima"
+                          :country {:name "Peru" :code "PE"}
+                          :stats {:population 9700000}})}]}

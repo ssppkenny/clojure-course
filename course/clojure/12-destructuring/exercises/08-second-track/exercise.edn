@@ -1,0 +1,12 @@
+{:id :clojure/second-track
+ :title "Exercise 8: a vector inside a map"
+ :checks
+ [{:name "Blue"
+   :expect "Blue: Sunrise"
+   :actual (second-track {:album "Blue"
+                          :tracks [{:title "Intro" :secs 90}
+                                   {:title "Sunrise" :secs 210}]})}
+  {:name "with three tracks"
+   :expect "Echoes: Harbor"
+   :actual (second-track {:album "Echoes"
+                          :tracks [{:title "Dawn"} {:title "Harbor"} {:title "Dusk"}]})}]}

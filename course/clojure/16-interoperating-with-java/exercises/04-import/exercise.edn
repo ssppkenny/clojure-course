@@ -1,0 +1,12 @@
+{:id :clojure/import
+ :title "Exercise 4: import"
+ :checks
+ [{:name "the name of a file in a directory"
+   :expect "todo.txt"
+   :actual (file-name "notes/todo.txt")}
+  {:name "a plain file name"
+   :expect "readme.md"
+   :actual (file-name "readme.md")}
+  {:name "File was imported into this namespace"
+   :expect true
+   :actual (contains? (ns-imports *ns*) 'File)}]}

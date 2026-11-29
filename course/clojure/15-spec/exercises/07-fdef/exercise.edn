@@ -1,0 +1,18 @@
+{:id :clojure/fdef
+ :title "Exercise 7: a function spec, instrumented"
+ :timeout-ms 10000
+ :setup "(require '[clojure.spec.alpha :as s] '[clojure.spec.test.alpha :as st])"
+ :checks
+ [{:name "a good call still works"
+   :expect {:name "Tea" :price 4}
+   :actual (find-item "Tea" [{:name "Cake" :price 6} {:name "Tea" :price 4}])}
+  {:name "a list of strings is rejected"
+   :expect :rejected
+   :actual (try (find-item "Tea" ["Tea" "Cake" "Pie"])
+                :accepted
+                (catch clojure.lang.ExceptionInfo e :rejected))}
+  {:name "a name that is not a string is rejected"
+   :expect :rejected
+   :actual (try (find-item 42 [])
+                :accepted
+                (catch clojure.lang.ExceptionInfo e :rejected))}]}

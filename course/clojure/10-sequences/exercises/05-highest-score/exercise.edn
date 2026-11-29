@@ -1,0 +1,12 @@
+{:id :clojure/highest-score
+ :title "Exercise 5: reduce"
+ :checks
+ [{:name "the highest of several scores"
+   :expect 95
+   :actual (highest-score [{:score 60} {:score 95} {:score 71} {:score 88}])}
+  {:name "a single player"
+   :expect 42
+   :actual (highest-score [{:score 42}])}
+  {:name "no players"
+   :expect 0
+   :actual (highest-score [])}]}

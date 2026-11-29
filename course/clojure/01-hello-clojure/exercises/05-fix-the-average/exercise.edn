@@ -1,0 +1,9 @@
+{:id :clojure/average-of-three
+ :title "Exercise 5: fix the average"
+ :checks
+ [{:name "1 2 3 averages 2.0"
+   :expect 2.0
+   :actual (average-of-three 1 2 3)}
+  {:name "10 20 60 averages 30.0"
+   :expect 30.0
+   :actual (average-of-three 10 20 60)}]}

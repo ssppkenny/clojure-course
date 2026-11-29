@@ -1,0 +1,12 @@
+{:id :clojure/city-initial
+ :title "Exercise 4: when-let"
+ :checks
+ [{:name "the initial of the city"
+   :expect "L"
+   :actual (city-initial {:city "Lisbon"})}
+  {:name "a string, not a character"
+   :expect true
+   :actual (string? (city-initial {:city "Lisbon"}))}
+  {:name "no city gives nil"
+   :expect nil
+   :actual (city-initial {:name "Anonymous"})}]}

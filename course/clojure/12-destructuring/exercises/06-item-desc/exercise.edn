@@ -1,0 +1,9 @@
+{:id :clojure/item-desc
+ :title "Exercise 6: :keys"
+ :checks
+ [{:name "flour"
+   :expect "Flour: 2 kg"
+   :actual (item-desc {:name "Flour" :qty 2 :unit "kg"})}
+  {:name "milk"
+   :expect "Milk: 1 l"
+   :actual (item-desc {:name "Milk" :qty 1 :unit "l"})}]}

@@ -1,0 +1,16 @@
+{:id :core-async/start-once
+ :title "16. One answer for everyone"
+ :setup "(require '[clojure.core.async :as a :refer [chan close! timeout offer! poll! alts! <! >! go go-loop]]) (require '[clojure-course.worker :refer [takes-within]])"
+ :timeout-ms 4000
+ :checks
+ [{:name "two takers get the same result, and f ran once"
+   :expect [:ready :ready 1]
+   :actual (let [calls (atom 0)
+                 p (start-once (fn [] (swap! calls inc) :ready))]
+             [(takes-within p 2000) (takes-within p 2000) @calls])}
+  {:name "returns at once, even when f is slow"
+   :expect true
+   :actual (let [t0 (System/nanoTime)
+                 p (start-once (fn [] (Thread/sleep 500) 42))
+                 returned-ms (/ (- (System/nanoTime) t0) 1e6)]
+             (and (< returned-ms 300) (= 42 (takes-within p 3000))))}]}

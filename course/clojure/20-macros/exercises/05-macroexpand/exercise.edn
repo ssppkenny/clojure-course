@@ -1,0 +1,9 @@
+{:id :clojure/macroexpand
+ :title "Exercise 5: looking at an expansion"
+ :checks
+ [{:name "expanded is the code the macro produces"
+   :expect '(clojure.core/when (clojure.core/not (> 1 2)) :ok)
+   :actual expanded}
+  {:name "and that code, run, gives the answer"
+   :expect :ok
+   :actual (eval expanded)}]}

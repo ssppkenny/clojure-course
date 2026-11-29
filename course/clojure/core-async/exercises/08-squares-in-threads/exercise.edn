@@ -1,0 +1,14 @@
+{:id :core-async/squares-in-threads
+ :title "8. Threads and blocking"
+ :setup "(require '[clojure.core.async :as a :refer [chan close! timeout offer! poll! alts! <! >! go go-loop]]) (require '[clojure-course.worker :refer [takes-within]])"
+ :timeout-ms 5000
+ :checks
+ [{:name "squares 1 2 3 in order"
+   :expect [1 4 9]
+   :actual (takes-within (squares-in-threads [1 2 3]) 3000)}
+  {:name "all the work happens at once (8 items in well under 8 x 200 ms)"
+   :expect true
+   :actual (let [t0 (System/nanoTime)
+                 r (takes-within (squares-in-threads (range 8)) 3000)
+                 ms (/ (- (System/nanoTime) t0) 1e6)]
+             (and (= r (mapv #(* % %) (range 8))) (< ms 1000)))}]}

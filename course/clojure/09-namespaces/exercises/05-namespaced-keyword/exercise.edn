@@ -1,0 +1,12 @@
+{:id :clojure/namespaced-keyword
+ :title "Exercise 5: a keyword with a namespace"
+ :checks
+ [{:name "the name part is colour"
+   :expect "colour"
+   :actual (name my-key)}
+  {:name "the keyword carries the current namespace"
+   :expect (str (ns-name *ns*))
+   :actual (namespace my-key)}
+  {:name "it is not the plain :colour"
+   :expect false
+   :actual (= my-key :colour)}]}

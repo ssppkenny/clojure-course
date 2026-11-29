@@ -1,0 +1,12 @@
+{:id :clojure/badge-colour
+ :title "Exercise 5: a colour for each level"
+ :checks
+ [{:name ":gold"
+   :expect "yellow"
+   :actual (badge-colour :gold)}
+  {:name ":silver"
+   :expect "grey"
+   :actual (badge-colour :silver)}
+  {:name "anything else gets the default, instead of an error"
+   :expect ["white" "white"]
+   :actual [(badge-colour :bronze) (badge-colour nil)]}]}

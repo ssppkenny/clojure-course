@@ -1,0 +1,12 @@
+{:id :clojure/greeting
+ :title "Exercise 4: greeting"
+ :checks
+ [{:name "returns the greeting"
+   :expect "Hello, Mia!"
+   :actual (greeting "Mia")}
+  {:name "works for another name"
+   :expect "Hello, Sam!"
+   :actual (greeting "Sam")}
+  {:name "returns the string instead of printing it"
+   :expect ""
+   :actual (with-out-str (greeting "Mia"))}]}

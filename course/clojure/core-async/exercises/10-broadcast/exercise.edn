@@ -1,0 +1,15 @@
+{:id :core-async/broadcast
+ :title "10. Broadcasting with mult"
+ :setup "(require '[clojure.core.async :as a :refer [chan close! timeout offer! poll! alts! <! >! go go-loop]]) (require '[clojure-course.worker :refer [takes-within]])"
+ :timeout-ms 4000
+ :checks
+ [{:name "three consumers each get both values"
+   :expect [[1 2] [1 2] [1 2]]
+   :actual (let [in (chan 10)
+                 outs (broadcast in 3)]
+             (offer! in 1) (offer! in 2)
+             (close! in)
+             (mapv #(takes-within (a/into [] %) 2000) outs))}
+  {:name "returns exactly n channels"
+   :expect 5
+   :actual (count (broadcast (chan 1) 5))}]}

@@ -1,0 +1,9 @@
+{:id :clojure/announce-all
+ :title "Exercise 6: laziness and side effects"
+ :checks
+ [{:name "each item is printed on its own line"
+   :expect "1\n2\n3\n"
+   :actual (with-out-str (announce-all [1 2 3]))}
+  {:name "nothing to print for an empty collection"
+   :expect ""
+   :actual (with-out-str (announce-all []))}]}

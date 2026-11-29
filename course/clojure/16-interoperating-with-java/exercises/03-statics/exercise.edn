@@ -1,0 +1,12 @@
+{:id :clojure/statics
+ :title "Exercise 3: static methods and fields"
+ :checks
+ [{:name "hypotenuse"
+   :expect [5.0 13.0]
+   :actual [(hypotenuse 3 4) (hypotenuse 5 12)]}
+  {:name "biggest-int"
+   :expect 2147483647
+   :actual biggest-int}
+  {:name "join-path uses the separator of this system"
+   :expect (str "docs" java.io.File/separator "authors.txt")
+   :actual (join-path "docs" "authors.txt")}]}

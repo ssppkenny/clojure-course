@@ -1,0 +1,12 @@
+{:id :clojure/units-namespace
+ :title "Exercise 1: a namespace of your own"
+ :checks
+ [{:name "the namespace exists"
+   :expect true
+   :actual (some? (find-ns 'units))}
+  {:name "units/inches-per-foot"
+   :expect 12
+   :actual units/inches-per-foot}
+  {:name "units/feet->inches"
+   :expect [36 120]
+   :actual [(units/feet->inches 3) (units/feet->inches 10)]}]}

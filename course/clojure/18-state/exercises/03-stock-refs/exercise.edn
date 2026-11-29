@@ -1,0 +1,30 @@
+{:id :clojure/stock-refs
+ :title "Exercise 3: two refs, one transaction"
+ :timeout-ms 8000
+ :checks
+ [{:name "the item and the total are both updated"
+   :expect [{"tea" 100 "milk" 25} 125]
+   :actual (do (dosync (ref-set stock {}) (ref-set total-qty 0))
+               (receive "tea" 100)
+               (receive "milk" 25)
+               [@stock @total-qty])}
+  {:name "fifty receives from fifty threads are all counted"
+   :expect [50 50]
+   :actual (do (dosync (ref-set stock {}) (ref-set total-qty 0))
+               (let [fs (doall (map (fn [i] (future (receive (str "item" i) 1))) (range 50)))]
+                 (run! deref fs))
+               [@total-qty (count @stock)])}
+  {:name "an observer never sees the two refs out of step"
+   :expect 0
+   :actual (do (dosync (ref-set stock {}) (ref-set total-qty 0))
+               (let [stop (atom false)
+                     bad (atom 0)
+                     observer (future
+                                (while (not @stop)
+                                  (let [[total summed] (dosync [@total-qty (reduce + 0 (vals @stock))])]
+                                    (when (not= total summed) (swap! bad inc)))))
+                     writers (doall (map (fn [i] (future (receive (str "item" i) 1))) (range 100)))]
+                 (run! deref writers)
+                 (reset! stop true)
+                 @observer
+                 @bad))}]}

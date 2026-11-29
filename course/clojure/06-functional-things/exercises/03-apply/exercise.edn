@@ -1,0 +1,12 @@
+{:id :clojure/apply
+ :title "Exercise 3: apply"
+ :checks
+ [{:name "sum-all adds up a vector"
+   :expect 10
+   :actual (sum-all [1 2 3 4])}
+  {:name "sum-all of nothing is 0"
+   :expect 0
+   :actual (sum-all [])}
+  {:name "glue joins mixed values into a string"
+   :expect "Total: 3 items!"
+   :actual (glue ["Total: " 3 " items" "!"])}]}

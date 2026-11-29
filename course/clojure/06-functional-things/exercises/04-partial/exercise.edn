@@ -1,0 +1,12 @@
+{:id :clojure/partial
+ :title "Exercise 4: partial"
+ :checks
+ [{:name "add-ten"
+   :expect [15 10]
+   :actual [(add-ten 5) (add-ten 0)]}
+  {:name "short? accepts a short text"
+   :expect true
+   :actual (short? "tea")}
+  {:name "short? rejects a longer one"
+   :expect false
+   :actual (short? "coffee")}]}

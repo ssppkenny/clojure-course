@@ -1,0 +1,12 @@
+{:id :clojure/defn-lite
+ :title "Exercise 4: fix the macro"
+ :checks
+ [{:name "the function it defines works"
+   :expect 4
+   :actual (plus2 2 2)}
+  {:name "a body with several forms works too"
+   :expect 12
+   :actual (eval '(do (defn-lite times3 [x] (println "tripling") (* x 3)) (times3 4)))}
+  {:name "the expansion has no extra parentheses"
+   :expect '(def plus2 (clojure.core/fn [a b] (+ a b)))
+   :actual (macroexpand-1 '(defn-lite plus2 [a b] (+ a b)))}]}

@@ -1,0 +1,12 @@
+{:id :clojure/truthiness
+ :title "Exercise 1: truthy or falsy"
+ :checks
+ [{:name "nil and false are falsy"
+   :expect [:falsy :falsy]
+   :actual (mapv truthiness [nil false])}
+  {:name "numbers and strings are truthy, even 0, \"\" and \"false\""
+   :expect [:truthy :truthy :truthy :truthy :truthy]
+   :actual (mapv truthiness [0 "" "false" "nil" :a])}
+  {:name "all collections are truthy, even the empty ones"
+   :expect [:truthy :truthy :truthy :truthy]
+   :actual (mapv truthiness [[] {} () #{}])}]}

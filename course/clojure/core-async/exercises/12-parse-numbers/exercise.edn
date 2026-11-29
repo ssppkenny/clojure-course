@@ -1,0 +1,14 @@
+{:id :core-async/parse-numbers
+ :title "12. Blocking pipelines"
+ :setup "(require '[clojure.core.async :as a :refer [chan close! timeout offer! poll! alts! <! >! go go-loop]]) (require '[clojure-course.worker :refer [takes-within]])"
+ :timeout-ms 5000
+ :checks
+ [{:name "drops what does not parse, keeps the order"
+   :expect [1 3]
+   :actual (takes-within (parse-numbers ["1" "x" "3"]) 3000)}
+  {:name "runs four at a time (8 items in well under 8 x 200 ms)"
+   :expect true
+   :actual (let [t0 (System/nanoTime)
+                 r (takes-within (parse-numbers (mapv str (range 8))) 3000)
+                 ms (/ (- (System/nanoTime) t0) 1e6)]
+             (and (= r (vec (range 8))) (< ms 1000)))}]}

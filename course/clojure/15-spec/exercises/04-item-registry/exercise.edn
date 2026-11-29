@@ -1,0 +1,16 @@
+{:id :clojure/item-registry
+ :title "Exercise 4: registering specs"
+ :setup "(require '[clojure.spec.alpha :as s])"
+ :checks
+ [{:name "a good item is valid, and extras are fine"
+   :expect [true true]
+   :actual [(s/valid? :shop/item {:name "Tea" :price 4})
+            (s/valid? :shop/item {:name "Cake" :price 6 :vegan true})]}
+  {:name "a missing key makes an item invalid"
+   :expect false
+   :actual (s/valid? :shop/item {:name "Tea"})}
+  {:name "the values are checked too"
+   :expect [false false false]
+   :actual [(s/valid? :shop/item {:name 42 :price 4})
+            (s/valid? :shop/item {:name "Tea" :price "cheap"})
+            (s/valid? :shop/item {:name "Tea" :price -1})]}]}

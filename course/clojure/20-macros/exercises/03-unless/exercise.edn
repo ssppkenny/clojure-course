@@ -1,0 +1,17 @@
+{:id :clojure/unless
+ :title "Exercise 3: splicing a body"
+ :checks
+ [{:name "the body runs when the test is falsy, and gives its last value"
+   :expect [:ran nil]
+   :actual [(unless false :ran) (unless true :ran)]}
+  {:name "several body forms all run, in order"
+   :expect [:one :two :last]
+   :actual (let [log (atom [])]
+             (unless false (swap! log conj :one) (swap! log conj :two))
+             (conj @log (unless false :last)))}
+  {:name "the test is evaluated once, and the body not at all when the test is truthy"
+   :expect [1 0]
+   :actual (let [tests (atom 0) bodies (atom 0)]
+             (unless (do (swap! tests inc) false) :x)
+             (unless true (swap! bodies inc))
+             [@tests @bodies])}]}

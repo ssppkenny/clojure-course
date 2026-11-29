@@ -1,0 +1,12 @@
+{:id :clojure/switch
+ :title "Exercise 5: a one-off implementation"
+ :checks
+ [{:name "lamp turns on and off"
+   :expect [:on :off]
+   :actual [(turn-on lamp) (turn-off lamp)]}
+  {:name "jammed turns on"
+   :expect :on
+   :actual (turn-on jammed)}
+  {:name "but calling turn-off on jammed fails"
+   :expect :threw
+   :actual (try (turn-off jammed) :no-error (catch Throwable t :threw))}]}
