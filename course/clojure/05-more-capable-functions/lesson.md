@@ -143,3 +143,16 @@ A failed condition throws an `AssertionError`. It is a cheap way to catch misuse
 
 Multiple arities give optional arguments, `&` gives variable argument lists, multimethods choose an implementation
 by the arguments, `loop`/`recur` loops without growing the stack, docstrings document, and `:pre`/`:post` check.
+
+## New since the first edition: keyword arguments and maps
+
+A function whose parameters end with `& {:keys [...]}` takes options as `:key value` pairs. Since Clojure 1.11 the caller
+may pass those options as one **map** instead, which is handy when you already have the options in a map:
+
+```clojure
+(defn connect [host & {:keys [port timeout] :or {port 80 timeout 1000}}]
+  [host port timeout])
+
+(connect "example.org" :port 8080)       ; => ["example.org" 8080 1000]
+(connect "example.org" {:port 8080})     ; => ["example.org" 8080 1000]
+```

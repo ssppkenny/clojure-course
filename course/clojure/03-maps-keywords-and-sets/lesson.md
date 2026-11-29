@@ -115,3 +115,14 @@ no longer look things up by key. A later lesson comes back to this.
 - `assoc` and `dissoc` return new maps. Nothing is modified.
 - A set `#{...}` stores each value once; `contains?` tests membership and returns exactly `true` or `false`.
 - Use `contains?`, not a `nil` check, when you need to know whether a key is there.
+
+## New since the first edition: update-vals and update-keys
+
+Clojure 1.11 added two functions for changing every value, or every key, of a map in one go:
+
+```clojure
+(update-vals {:tea 3 :milk 5} inc)       ; => {:tea 4, :milk 6}
+(update-keys {:tea 3 :milk 5} name)      ; => {"tea" 3, "milk" 5}
+```
+
+Before they existed, people wrote this with `reduce-kv` or `into {}` and `map`. You will still meet that older style.

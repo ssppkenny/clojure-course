@@ -145,3 +145,27 @@ above.
 `(Class. args)` makes an object, `(.method obj args)` calls a method, `(.-field obj)` reads a field, `Class/name`
 reaches static members, and `import` shortens class names. Methods are not functions: wrap them with `#(...)` or
 `memfn`. Convert mutable Java objects to Clojure data (`vec`) as soon as you can.
+
+## New since the first edition
+
+**Method values (Clojure 1.12).** A Java method can now be used as a function without wrapping it in `fn` or `memfn`.
+Write `Class/method` for a static method, or `Class/.method` for an instance method:
+
+```clojure
+(map String/valueOf [1 2])               ; => ("1" "2")
+(mapv String/.length ["ab" "cde"])       ; => [2 3]
+```
+
+**Running other programs (Clojure 1.12).** The `clojure.java.process` namespace starts operating-system processes:
+
+```clojure
+(require '[clojure.java.process :as proc])
+(proc/exec "echo" "hello")               ; => "hello\n"
+```
+
+**Reading errors (Clojure 1.10).** `ex-message` returns the message of an exception, and `ex-data` returns the data map of
+an `ex-info`, so you rarely need to call `.getMessage` yourself:
+
+```clojure
+(try (Integer/parseInt "x") (catch Exception e (ex-message e)))   ; => "For input string: \"x\""
+```

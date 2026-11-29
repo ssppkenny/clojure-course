@@ -58,3 +58,16 @@ the alias `a`, for example `a/thread`, `a/into` or `a/<!!`.
 [13. Errors in go blocks](#13-try-take), [14. A worker pool](#14-run-pool),
 [15. Choosing with priority and default](#15-next-job), [16. One answer for everyone](#16-start-once),
 [17. Mixing inputs](#17-mixer), [18. Capstone: a rate limiter](#18-throttle).
+
+## New since the first edition: io-thread
+
+Since core.async 1.8, `io-thread` runs a body of code on a thread meant for blocking work, and returns a channel with the
+result, like `go` does:
+
+```clojure
+(a/<!! (a/io-thread (Thread/sleep 10) :done))      ; => :done
+```
+
+Use it for blocking calls (files, network, `Thread/sleep`) in place of a `go` block. Inside, you use the blocking
+operations `<!!` and `>!!`. Virtual-thread support is still being developed in alpha releases of core.async, so this course
+does not depend on it.

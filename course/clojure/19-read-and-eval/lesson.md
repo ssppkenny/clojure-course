@@ -163,3 +163,19 @@ notation) and refuses the dangerous syntax:
 Code and data share one representation, so `read` can turn text into data, `eval` can turn data into action, and you
 can build programs out of lists with ordinary functions. Metadata attaches extra information to values without changing
 them. Reserve `eval` for tools, and use the EDN reader for untrusted data.
+
+## New since the first edition: parsing text safely
+
+To turn text into a number, `read-string` is the wrong tool: it runs the Clojure reader on whatever it is given. Clojure 1.11
+added small parsers that return `nil` when the text is not valid, instead of throwing:
+
+```clojure
+(parse-long "42")          ; => 42
+(parse-long "4x2")         ; => nil
+(parse-double "2.5")       ; => 2.5
+(parse-boolean "true")     ; => true
+(parse-uuid "nope")        ; => nil
+```
+
+Clojure 1.10 also added `requiring-resolve`, which loads a namespace if needed and then looks up a symbol in it:
+`((requiring-resolve 'clojure.string/upper-case) "dune")`.
