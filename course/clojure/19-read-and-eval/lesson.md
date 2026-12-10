@@ -158,6 +158,26 @@ notation) and refuses the dangerous syntax:
 (edn/read-string "{:a [1 2]}")        ; => {:a [1 2]}
 ```
 
+## Tagged literals
+
+EDN can be extended with **tags**: a `#` and a name in front of an ordinary value says what the value means. Two tags are built
+in. `#inst` is a moment in time and `#uuid` is a unique id:
+
+```clojure
+(clojure.edn/read-string "#inst \"2024-05-01T10:00:00Z\"")   ; => #inst "2024-05-01T10:00:00.000-00:00"
+```
+
+For your own tags, give `clojure.edn/read-string` a map of `:readers`, from tag symbol to the function that turns the plain
+value into what you want. Tags without a namespace are reserved for Clojure, so give yours one:
+
+```clojure
+(clojure.edn/read-string {:readers {'shop/money (fn [cents] {:cents cents})}}
+                         "[#shop/money 250 #shop/money 99]")   ; => [{:cents 250} {:cents 99}]
+```
+
+For tags in source code, rather than in data you read, a file called `data_readers.clj` on the classpath maps tags to
+functions for the Clojure reader itself.
+
 ## Summary
 
 Code and data share one representation, so `read` can turn text into data, `eval` can turn data into action, and you

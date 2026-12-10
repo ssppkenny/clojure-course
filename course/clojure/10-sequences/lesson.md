@@ -148,6 +148,48 @@ expression literal `#"..."` with `re-seq` returns every match in a string:
 - **`conj` is different:** it returns the *same kind* of collection it was given, adding in the cheapest place.
   `cons` always returns a sequence. When you need to stay a vector or a map, use `conj` (or `into`, or `vec`).
 
+## Regular expressions, more closely
+
+`re-find` returns the first match anywhere in a string. `re-matches` only succeeds if the pattern matches the **whole**
+string. When the pattern has groups in parentheses, both return a vector: the whole match first, then each group:
+
+```clojure
+(re-find #"\d+" "order 66 shipped")         ; => "66"
+(re-matches #"\d+" "order 66")              ; => nil
+(re-matches #"(\d+):(\d+)" "12:30")         ; => ["12:30" "12" "30"]
+```
+
+## More threading macros
+
+`->` and `->>` thread a value through every step. Three relatives handle the cases they can't. `cond->` applies a step only
+when its test is true, which is handy for building a value bit by bit:
+
+```clojure
+(def order {:total 120 :member true})
+
+(cond-> order
+  (> (:total order) 100) (assoc :free-shipping true)
+  (:member order)        (update :total - 10)
+  (:coupon order)        (assoc :coupon-used true))   ; => {:total 110, :member true, :free-shipping true}
+```
+
+The tests look at the original `order`, not at the value being built. `some->` stops as soon as a step returns `nil`, instead
+of passing `nil` on to the next step:
+
+```clojure
+(some-> {:address {:city "oslo"}} :address :city clojure.string/upper-case)   ; => "OSLO"
+(some-> {:name "Bo"} :address :city clojure.string/upper-case)                ; => nil
+```
+
+`as->` gives the threaded value a name, so that each step can put it wherever it needs to go:
+
+```clojure
+(as-> "a,b,c" s
+  (clojure.string/split s #",")
+  (count s)
+  (str "items: " s))           ; => "items: 3"
+```
+
 ## Summary
 
 Any collection can be read as a sequence with `first`, `rest` and `cons`. The library (`filter`, `map`, `reduce`,

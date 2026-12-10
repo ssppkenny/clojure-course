@@ -1,0 +1,12 @@
+{:id :clojure/coin-type
+ :title "Exercise 7: a type, not a record"
+ :checks
+ [{:name "the protocol still works"
+    :expect ["2.50" "0.07" "12.00"]
+    :actual (mapv #(amount-text (->Coin %)) [250 7 1200])}
+   {:name "a coin is not a map"
+    :expect [false nil]
+    :actual [(map? (->Coin 1)) (:cents (->Coin 1))]}
+   {:name "its field is read with .-"
+    :expect 7
+    :actual (.-cents (->Coin 7))}]}

@@ -1,0 +1,12 @@
+{:id :clojure/guarded-balance
+ :title "Exercise 7: a validator"
+ :checks
+ [{:name "an ordinary withdrawal"
+    :expect [70 70]
+    :actual (do (reset! account 100) [(withdraw! 30) @account])}
+   {:name "too much is refused and the balance is unchanged"
+    :expect [:refused 70]
+    :actual (do (reset! account 70) [(withdraw! 500) @account])}
+   {:name "the atom has a validator"
+    :expect true
+    :actual (some? (get-validator account))}]}

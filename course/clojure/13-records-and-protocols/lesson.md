@@ -135,6 +135,23 @@ substantial Clojure programs use neither.
 - **`deftype`** is a more primitive sibling of `defrecord` with none of the map behaviour: you implement everything.
   You may never need it.
 
+## deftype: a type that is not a map
+
+`deftype` defines a type with fields, like `defrecord`, but the result is **not** a map: there is no keyword lookup, no
+`assoc` and no map-style equality. You read its fields with `.-` and you implement protocols in the same way:
+
+```clojure
+(deftype Coin [cents])
+(def c (->Coin 250))
+(.-cents c)       ; => 250
+(:cents c)        ; => nil
+(map? c)          ; => false
+```
+
+Use `defrecord` for data about your domain, where acting like a map is a gift. Use `deftype` for low-level building blocks, such
+as a new kind of collection, where map behaviour would get in the way. A `deftype` field may even be declared mutable, for the
+rare case where you need it. `definterface` declares a plain Java interface, for when Java code has to call your type.
+
 ## Summary
 
 `defrecord` gives a map a name and a fixed set of fields, and it stays a map. `defprotocol` names operations that

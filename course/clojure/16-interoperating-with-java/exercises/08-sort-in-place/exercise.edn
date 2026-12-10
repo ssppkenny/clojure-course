@@ -1,0 +1,11 @@
+{:id :clojure/sort-in-place
+ :title "Exercise 8: a function as a Comparator"
+ :checks
+ [{:name "the list itself is sorted"
+    :expect ["a" "bb" "ccc" "dddd"]
+    :actual (let [l (java.util.ArrayList. ["ccc" "a" "dddd" "bb"])]
+              (sort-by-length! l)
+              (vec l))}
+   {:name "it returns the same list"
+    :expect true
+    :actual (let [l (java.util.ArrayList. ["bb" "a"])] (identical? l (sort-by-length! l)))}]}

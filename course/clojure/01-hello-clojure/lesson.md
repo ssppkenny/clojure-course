@@ -153,6 +153,33 @@ from the bottom up: small helpers first, the main entry last. (When two function
 `declare` announces a name ahead of time.) Also remember that `def` and `defn` write into the same table of
 names: define `price` twice and the second definition simply replaces the first.
 
+## Numbers that don't fit
+
+Whole numbers are `long`s: 64 bits, which goes up to about nine quintillion. If a result goes past that, Clojure throws an
+error instead of quietly giving you a wrong answer:
+
+```clojure
+(* 9000000000 9000000000)     ; throws ArithmeticException: integer overflow
+(*' 9000000000 9000000000)    ; => 81000000000000000000N
+```
+
+The versions with a quote, `+'`, `-'`, `*'`, `inc'` and `dec'`, switch to a big integer (shown with an `N` on the end) when
+they need to. You can also write a big integer directly, as `9000000000N`.
+
+Dividing whole numbers gives an exact **ratio**. Numbers with a decimal point are floating-point numbers, which are fast but
+not exact, because most decimal fractions can't be stored exactly in binary:
+
+```clojure
+(/ 10 4)              ; => 5/2
+(+ 1/3 1/3 1/3)       ; => 1N
+(+ 0.1 0.2)           ; => 0.30000000000000004
+(= 0.3 (+ 0.1 0.2))   ; => false
+(double 1/3)          ; => 0.3333333333333333
+(+ 0.1M 0.2M)         ; => 0.3M
+```
+
+The `M` makes a `BigDecimal`, an exact decimal. For money, count whole cents or use `M` numbers, never doubles.
+
 ## What you can do now
 
 You can call functions, write numbers, strings and booleans, do arithmetic, name values with `def`, and write

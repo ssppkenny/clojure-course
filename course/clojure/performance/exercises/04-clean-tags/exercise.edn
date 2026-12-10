@@ -1,0 +1,9 @@
+{:id :clojure/clean-tags
+ :title "Exercise 4: into with a transducer"
+ :checks
+ [{:name "trimmed, lower-cased, no duplicates"
+    :expect #{"clojure" "lisp" "jvm"}
+    :actual (clean-tags [" Clojure" "LISP " "clojure" "JVM"])}
+   {:name "blank tags are dropped"
+    :expect #{"tea"}
+    :actual (clean-tags ["" "   " "Tea"])}]}

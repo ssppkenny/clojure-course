@@ -1,0 +1,14 @@
+{:id :clojure/change-log
+ :title "Exercise 8: a watch"
+ :checks
+ [{:name "changes are recorded, and a non-change is not"
+    :expect [[20 21] [21 23]]
+    :actual (do (reset! temperature 20)
+                (reset! changes [])
+                (reset! temperature 21)
+                (reset! temperature 21)
+                (swap! temperature + 2)
+                @changes)}
+   {:name "the watch has the key :recorder"
+    :expect true
+    :actual (contains? (.getWatches temperature) :recorder)}]}

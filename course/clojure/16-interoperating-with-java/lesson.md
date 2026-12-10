@@ -140,6 +140,55 @@ Libraries written in Java are used the same way as the standard one. You add the
 file (the syntax is the same for Java and Clojure libraries), then import its classes and call them with the syntax
 above.
 
+## More interop tools
+
+`doto` calls several methods on the same object and returns the object, which suits Java's setter-heavy style. `..` chains
+method calls, each on the result of the one before:
+
+```clojure
+(doto (java.util.ArrayList.) (.add "b") (.add "a"))   ; => ["b" "a"]
+(.. "  hello " trim toUpperCase)                     ; => "HELLO"
+```
+
+**Arrays.** Java arrays are mutable and have a fixed size. `int-array`, `double-array` and `object-array` make them,
+`into-array` turns a collection into one, and `aget`, `aset` and `alength` work on them:
+
+```clojure
+(def a (int-array [1 2 3]))
+(aset a 0 10)
+(vec a)          ; => [10 2 3]
+(alength a)      ; => 3
+```
+
+**Functions are Java objects too.** Every Clojure function implements `java.util.Comparator`, `Runnable` and `Callable`, so
+you can pass one straight to a Java method that expects any of them:
+
+```clojure
+(let [names (java.util.ArrayList. ["ccc" "a" "bb"])]
+  (java.util.Collections/sort names (fn [x y] (compare (count x) (count y))))
+  names)                                  ; => ["a" "bb" "ccc"]
+```
+
+**proxy** creates an object that extends a Java class, which `reify` can't do. Here is a read-only list of squares made by
+filling in the two methods that `AbstractList` leaves open:
+
+```clojure
+(def squares (proxy [java.util.AbstractList] []
+               (get [i] (* i i))
+               (size [] 4)))
+(vec squares)    ; => [0 1 4 9]
+```
+
+**Exceptions.** `try` can have several `catch` clauses, picked by class, and a `finally` that runs no matter what. For your
+own errors, `ex-info` creates an exception that carries a map of data, and `ex-data` gets it back:
+
+```clojure
+(try
+  (throw (ex-info "out of stock" {:item "tea"}))
+  (catch clojure.lang.ExceptionInfo e (ex-data e))
+  (finally (println "checked the stock")))     ; => {:item "tea"}
+```
+
 ## Summary
 
 `(Class. args)` makes an object, `(.method obj args)` calls a method, `(.-field obj)` reads a field, `Class/name`

@@ -1,0 +1,10 @@
+{:id :clojure/withdraw
+ :title "Exercise 9: an exception with data"
+ :checks
+ [{:name "enough money"
+    :expect [70 0]
+    :actual [(withdraw 100 30) (withdraw 50 50)]}
+   {:name "not enough money"
+    :expect ["insufficient funds" {:short-by 20}]
+    :actual (try (withdraw 10 30)
+                 (catch clojure.lang.ExceptionInfo e [(ex-message e) (ex-data e)]))}]}

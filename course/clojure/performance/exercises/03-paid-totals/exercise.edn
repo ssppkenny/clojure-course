@@ -1,0 +1,12 @@
+{:id :clojure/paid-totals
+ :title "Exercise 3: a transducer"
+ :checks
+ [{:name "the transducer on its own"
+    :expect [10 30]
+    :actual (into [] paid-totals [{:total 10 :paid true} {:total 20 :paid false} {:total 30 :paid true}])}
+   {:name "the sum of the paid totals"
+    :expect 40
+    :actual (paid-sum [{:total 10 :paid true} {:total 20 :paid false} {:total 30 :paid true}])}
+   {:name "no orders"
+    :expect 0
+    :actual (paid-sum [])}]}

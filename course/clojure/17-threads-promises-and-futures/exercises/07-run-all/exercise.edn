@@ -1,0 +1,13 @@
+{:id :clojure/run-all
+ :title "Exercise 7: run them all at once"
+ :timeout-ms 6000
+ :checks
+ [{:name "the results come back in order"
+    :expect [:a :b :c]
+    :actual (run-all [(fn [] :a) (fn [] :b) (fn [] :c)])}
+   {:name "four jobs of 300 ms run in parallel"
+    :expect [[0 1 2 3] true]
+    :actual (let [t0 (System/nanoTime)
+                  r (run-all (map (fn [i] (fn [] (Thread/sleep 300) i)) (range 4)))
+                  ms (/ (- (System/nanoTime) t0) 1e6)]
+              [r (< ms 900)])}]}

@@ -1,0 +1,9 @@
+{:id :clojure/nanoseconds
+ :title "Exercise 6: too big for a long"
+ :checks
+ [{:name "one year"
+    :expect 31536000000000000
+    :actual (nanos-in-years 1)}
+   {:name "a thousand years, beyond the range of a long"
+    :expect 31536000000000000000N
+    :actual (nanos-in-years 1000)}]}

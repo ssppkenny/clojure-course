@@ -130,6 +130,27 @@ off when each item takes real time to compute.
   (`(.setDaemon t true)`) is stopped without warning when the main thread finishes.
 - `Thread/sleep` pauses for *at least* the time you ask. Do not depend on exact timing.
 
+## Parallel shortcuts
+
+`pvalues` evaluates several expressions in parallel, and `pcalls` does the same for several functions of no arguments. Both
+return the results in order:
+
+```clojure
+(pvalues (+ 1 2) (* 3 4))         ; => (3 12)
+(pcalls (fn [] :a) (fn [] :b))    ; => (:a :b)
+```
+
+For a large computation over a vector, the reducers library splits the work into chunks, reduces the chunks in parallel and
+combines the results:
+
+```clojure
+(require '[clojure.core.reducers :as r])
+(r/fold + (r/map inc (vec (range 1000))))   ; => 500500
+```
+
+`fold` only runs in parallel on vectors and maps, and the function must be safe to apply in any grouping, as `+` is. Like
+`pmap`, all of these only pay off when each piece of work is big enough to be worth a thread.
+
 ## Summary
 
 Threads let a program do several things at once, and shared changing data makes that dangerous. Immutable values and

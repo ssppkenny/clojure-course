@@ -1,0 +1,12 @@
+{:id :clojure/fair-share
+ :title "Exercise 7: keep it exact"
+ :checks
+ [{:name "a third of 10 is a ratio"
+    :expect 10/3
+    :actual (share 10 3)}
+   {:name "the shares add back up exactly"
+    :expect [1 10]
+    :actual [(reduce + (repeat 10 (share 1 10))) (reduce + (repeat 3 (share 10 3)))]}
+   {:name "an even split is a whole number"
+    :expect 5
+    :actual (share 10 2)}]}

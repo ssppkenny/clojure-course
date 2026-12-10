@@ -1,0 +1,9 @@
+{:id :clojure/parse-time
+ :title "Exercise 9: matching a whole string"
+ :checks
+ [{:name "times"
+    :expect [[12 30] [7 5] [0 0]]
+    :actual [(parse-time "12:30") (parse-time "7:05") (parse-time "00:00")]}
+   {:name "not quite times"
+    :expect [nil nil nil]
+    :actual [(parse-time "12:3") (parse-time "at 12:30") (parse-time "12:30pm")]}]}

@@ -1,0 +1,15 @@
+{:id :clojure/filtering
+ :title "Exercise 5: a transducer by hand"
+ :checks
+ [{:name "with into"
+    :expect [0 2 4 6 8]
+    :actual (into [] (filtering even?) (range 10))}
+   {:name "with transduce"
+    :expect 25
+    :actual (transduce (filtering odd?) + (range 10))}
+   {:name "combined with other transducers"
+    :expect [2 4 6]
+    :actual (into [] (comp (filtering odd?) (map inc)) (range 6))}
+   {:name "with sequence"
+    :expect ["bb" "dd"]
+    :actual (vec (sequence (filtering #(= 2 (count %))) ["a" "bb" "ccc" "dd"]))}]}

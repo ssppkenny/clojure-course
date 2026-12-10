@@ -1,0 +1,9 @@
+{:id :clojure/money-tag
+ :title "Exercise 8: a tag of your own"
+ :checks
+ [{:name "a map of prices"
+    :expect {:tea {:cents 400} :cake {:cents 1250}}
+    :actual (parse-prices "{:tea #shop/money 400 :cake #shop/money 1250}")}
+   {:name "a vector, and untagged values are left alone"
+    :expect [{:cents 99} 3 "x"]
+    :actual (parse-prices "[#shop/money 99 3 \"x\"]")}]}

@@ -1,0 +1,14 @@
+{:id :clojure/fold
+ :title "Exercise 8: a parallel fold"
+ :timeout-ms 8000
+ :setup "(require '[clojure.core.reducers :as r])"
+ :checks
+ [{:name "a small vector"
+    :expect 14
+    :actual (sum-of-squares [1 2 3])}
+   {:name "a large vector, which fold splits into chunks"
+    :expect 333332833333500000
+    :actual (sum-of-squares (vec (range 1000000)))}
+   {:name "an empty vector"
+    :expect 0
+    :actual (sum-of-squares [])}]}

@@ -117,6 +117,31 @@ of the results. It suits calls whose result changes, such as reading the next me
 (take 3 (repeatedly #(rand-int 10)))     ; three random digits
 ```
 
+## Delaying a single value
+
+A lazy sequence postpones work item by item. `delay` does the same for a single value. The body runs the first time someone
+asks for the value with `@` (or `force`), and the result is kept for every later request:
+
+```clojure
+(def answer (delay (println "computing...") 42))
+(realized? answer)    ; => false
+@answer               ; => 42 (and prints computing... the first time only)
+@answer               ; => 42
+(realized? answer)    ; => true
+```
+
+A delay is a good home for something that is expensive to set up and might not be needed at all, such as a connection or a
+large configuration file.
+
+## Holding on to the head
+
+A lazy sequence only uses memory for the items that are still referenced. If you walk through a huge sequence once,
+the items you have passed can be thrown away as you go. But if something still holds the **start** of the sequence, every item
+realized since then has to be kept. With `(let [nums (range 100000000)] (println (count nums)) (first nums))`, the `first`
+at the end keeps `nums` alive while `count` walks the whole sequence, so all hundred million numbers end up in memory at
+once. Without the `first`, the same `count` runs in constant memory. When a program runs out of memory on a sequence it only
+reads once, look for a name that still refers to the head.
+
 ## Summary
 
 - A lazy sequence computes its items when they are asked for. Infinite ones (`repeat`, `cycle`, `iterate`,

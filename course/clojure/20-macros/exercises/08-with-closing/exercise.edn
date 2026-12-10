@@ -1,0 +1,20 @@
+{:id :clojure/with-closing
+ :title "Exercise 8: always clean up"
+ :checks
+ [{:name "the body's value is returned and the resource is closed"
+    :expect [:result [:used :closed]]
+    :actual (let [log (atom [])
+                  res (reify java.io.Closeable (close [_] (swap! log conj :closed)))]
+              [(with-closing [r res] (swap! log conj :used) :result) @log])}
+   {:name "the resource is closed even when the body throws"
+    :expect [:caught [:closed]]
+    :actual (let [log (atom [])
+                  res (reify java.io.Closeable (close [_] (swap! log conj :closed)))]
+              [(try (with-closing [r res] (throw (Exception. "boom")))
+                    (catch Exception _ :caught))
+               @log])}
+   {:name "the resource expression runs once"
+    :expect 1
+    :actual (let [opens (atom 0)]
+              (with-closing [r (do (swap! opens inc) (reify java.io.Closeable (close [_])))] :ok)
+              @opens)}]}

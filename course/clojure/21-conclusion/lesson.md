@@ -3,7 +3,7 @@ id: clojure/conclusion
 title: Conclusion
 source: original
 kind: reading
-requires: [clojure/macros]
+requires: [clojure/performance]
 ---
 You have come a long way, from printing a greeting to writing code that writes code. This last page is a look back at
 what you covered, and a few suggestions for what to do with it.
@@ -15,15 +15,15 @@ keywords, vectors, lists, maps and sets, and how to define functions with `defn`
 `case`, exceptions), the many ways a function can accept arguments, functions as values and closures, local names
 with `let`, vars and symbols, and namespaces.
 
-**Intermediate Clojure.** You learned the sequence abstraction and its library, then laziness, then destructuring, to
-take data apart by its shape. You used records and protocols for polymorphism, wrote example-based and generative
-tests, and described data with spec.
+**Intermediate Clojure.** You learned the sequence abstraction and its library, the collections in depth (stacks,
+queues, sets, sorted maps), laziness, recursion, and destructuring, to take data apart by its shape. You used records,
+protocols and multimethods for polymorphism, wrote example-based and generative tests, and described data with spec.
 
 **The wider world.** You called Java, ran code on several threads, and managed change with atoms, refs and agents.
 You then built programs from independent processes that communicate over channels with core.async.
 
 **The language itself.** Finally you saw that Clojure code is Clojure data, which is what makes `read`, `eval` and macros
-possible.
+possible, and how to make code fast when it needs to be: type hints, transients and transducers.
 
 ## The ideas that matter most
 

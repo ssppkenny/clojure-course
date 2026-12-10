@@ -1,0 +1,12 @@
+{:id :clojure/fix-transient
+ :title "Exercise 2: the lost entries"
+ :checks
+ [{:name "a few items"
+    :expect {1 {:id 1 :name "a"} 2 {:id 2 :name "b"}}
+    :actual (index-by-id [{:id 1 :name "a"} {:id 2 :name "b"}])}
+   {:name "twenty items, none lost"
+    :expect 20
+    :actual (count (index-by-id (map (fn [i] {:id i}) (range 20))))}
+   {:name "the result is an ordinary map"
+    :expect true
+    :actual (map? (assoc (index-by-id [{:id 1}]) :x 1))}]}

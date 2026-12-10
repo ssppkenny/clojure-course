@@ -146,6 +146,34 @@ So the rule is: **if a function can do the job, write a function.** Reach for a 
 evaluation (when, how often or whether code runs), or when you keep repeating boilerplate that nothing else can
 remove. And if you find you have to turn data into code at run time, there is always `eval`.
 
+## Macros that look after resources
+
+`with-open` is a macro from `clojure.core`. It binds a resource, runs the body, and closes the resource afterwards, even if the
+body throws:
+
+```clojure
+(with-open [r (java.io.StringReader. "hello")]
+  (.read r))                   ; => 104
+```
+
+That "set up, run the body, always clean up" shape is one of the most common reasons to write a macro, because a function can't
+take a body to run in the middle of its own code. The heart of such a macro is `try` with `finally`. A timing macro has the same
+shape:
+
+```clojure
+(defmacro with-timing [label & body]
+  `(let [start# (System/nanoTime)
+         result# (do ~@body)]
+     (println ~label (/ (- (System/nanoTime) start#) 1e6) "ms")
+     result#))
+
+(with-timing "sum" (reduce + (range 1000)))   ; => 499500
+```
+
+The `start#` and `result#` names get a unique suffix, so they can't clash with names in the caller's code. Within one
+syntax-quoted template, every `start#` is the same name. If you need the same generated name in two separate templates, call
+`(gensym "start")` yourself and insert the result with `~` in both.
+
 ## Summary
 
 A function sees the values of its arguments; a macro sees their **code**, and returns code to compile in its place.

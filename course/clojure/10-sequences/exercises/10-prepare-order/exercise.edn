@@ -1,0 +1,15 @@
+{:id :clojure/prepare-order
+ :title "Exercise 10: cond->"
+ :checks
+ [{:name "a plain small order is unchanged"
+    :expect {:total 40}
+    :actual (prepare {:total 40})}
+   {:name "a large express order"
+    :expect {:total 115 :express true :free-shipping true}
+    :actual (prepare {:total 100 :express true})}
+   {:name "free shipping depends on the original total, not the one after the express fee"
+    :expect {:total 105 :express true}
+    :actual (prepare {:total 90 :express true})}
+   {:name "a note"
+    :expect {:total 120 :free-shipping true :note "ring twice" :needs-review true}
+    :actual (prepare {:total 120 :note "ring twice"})}]}

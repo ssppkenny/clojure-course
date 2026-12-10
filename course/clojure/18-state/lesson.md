@@ -138,6 +138,45 @@ pure functions: a remembered answer for a function that reads the clock would be
 `(def counter (atom 0))` creates **two** containers: a var named `counter`, and inside it an atom, which holds
 the number. `swap!` changes what is in the atom. The var is untouched and keeps pointing at the same atom.
 
+## Guarding and watching
+
+A **validator** is a function that every new value must pass. If it returns false, the change is refused with an exception
+and the old value stays:
+
+```clojure
+(def balance (atom 100 :validator (fn [n] (>= n 0))))
+(swap! balance - 30)      ; => 70
+(swap! balance - 500)     ; throws IllegalStateException: Invalid reference state
+@balance                  ; => 70
+```
+
+A **watch** is a function that is called after every change, with the old and the new value, which suits logging and
+keeping other things up to date:
+
+```clojure
+(def changes (atom []))
+(add-watch balance :log (fn [key ref old new] (swap! changes conj [old new])))
+(swap! balance + 5)       ; => 75
+@changes                  ; => [[70 75]]
+```
+
+Validators and watches work on atoms, refs, agents and vars alike. `remove-watch` takes a watch away again.
+
+## Three more tools
+
+- `commute` is like `alter` for changes whose order doesn't matter, such as counting. The transaction is retried less often,
+  which helps when many threads update the same ref: `(dosync (commute visits inc))`.
+- `send-off` is `send` for actions that block, such as writing a file or calling a server. It uses a pool of threads that
+  grows as needed, while `send` uses a fixed pool meant for computation.
+- `locking` takes a Java lock on an object for the length of its body. It is for protecting a **mutable Java object** that
+  several threads share. For Clojure's own values, the reference types above are the better tool.
+
+```clojure
+(def text (StringBuilder.))
+(locking text (.append text "safe"))
+(str text)                ; => "safe"
+```
+
 ## Summary
 
 Keep values immutable and change them through containers. **Atoms** are for single independent values (`swap!` may

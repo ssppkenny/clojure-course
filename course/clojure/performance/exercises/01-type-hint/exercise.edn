@@ -1,0 +1,11 @@
+{:id :clojure/type-hint
+ :title "Exercise 1: a type hint"
+ :checks
+ [{:name "it adds up the lengths"
+    :expect [9 0]
+    :actual [(total-length ["tea" "milk" "on"]) (total-length [])]}
+   {:name "the hint is there: a StringBuilder is refused"
+    :expect :hinted
+    :actual (try (total-length [(StringBuilder. "abc")])
+                 :reflected
+                 (catch ClassCastException _ :hinted))}]}

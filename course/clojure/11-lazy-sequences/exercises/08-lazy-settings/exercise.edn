@@ -1,0 +1,9 @@
+{:id :clojure/lazy-settings
+ :title "Exercise 8: load it when it is needed"
+ :checks
+ [{:name "nothing is loaded until it is needed"
+    :expect [0 false]
+    :actual [@loads (realized? settings)]}
+   {:name "the theme is read, and the settings are loaded only once"
+    :expect [:dark :dark :dark 1 true]
+    :actual [(theme) (theme) (theme) @loads (realized? settings)]}]}

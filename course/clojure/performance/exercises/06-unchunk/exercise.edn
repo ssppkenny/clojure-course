@@ -1,0 +1,14 @@
+{:id :clojure/unchunk
+ :title "Exercise 6: one at a time"
+ :checks
+ [{:name "the same items"
+    :expect [[0 1 2 3 4] []]
+    :actual [(vec (unchunk (range 5))) (vec (unchunk []))]}
+   {:name "asking for the first result runs the function once"
+    :expect [0 1]
+    :actual (let [calls (atom 0)
+                  x (first (map (fn [x] (swap! calls inc) x) (unchunk (range 100))))]
+              [x @calls])}
+   {:name "it works on an infinite sequence"
+    :expect [0 1 2]
+    :actual (vec (take 3 (unchunk (range))))}]}

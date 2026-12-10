@@ -1,0 +1,9 @@
+{:id :clojure/squares-array
+ :title "Exercise 7: a Java array"
+ :checks
+ [{:name "the squares"
+    :expect [0 1 4 9 16]
+    :actual (vec (squares-array 5))}
+   {:name "it is an int array of the right length"
+    :expect [true 1000]
+    :actual (let [a (squares-array 1000)] [(= (class a) (class (int-array 0))) (alength a)])}]}

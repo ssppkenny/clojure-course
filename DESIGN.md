@@ -1,6 +1,6 @@
 # Clojure Course Server: Design
 
-Status: built and working. The server, worker, editor, 25 lessons and 171 checked exercises exist (see the milestones
+Status: built and working. The server, worker, editor, 26 lessons and 192 checked exercises exist (see the milestones
 below and sections 4.2a and 6). Decisions made: JVM Clojure instead of Klipse; localhost-only v1; Markdown + EDN content;
 original lesson text (section 6).
 
@@ -308,10 +308,13 @@ between tracks A and B, and a good candidate for moving earlier.
 
 
 **Additions beyond the original outline.** A gap check against the table of contents of *The Joy of Clojure* (2nd ed.)
-led to three more original lessons in Part II: *Collections in Depth* (stacks, queues, sets, sorted collections, map
-tools, grouping), *Recursion* (`recur`, tail position, big numbers, trees, `trampoline`, breadth-first search) and
-*Multimethods and Hierarchies*. Still open from that check: performance and transducers, and extra exercises for numbers,
-`delay`, `deftype`, Java arrays and `proxy`, `commute`/`send-off`/`locking`, tagged literals and resource macros.
+led to four more original lessons: *Collections in Depth*, *Recursion* and *Multimethods and Hierarchies* in Part II, and
+*Performance and Transducers* in Part IV (type hints, transients, chunked sequences, transducers). It also added sections
+and exercises to existing lessons: number overflow and ratios (1), `re-matches` and `cond->`/`some->`/`as->` (10), `delay`
+and head retention (11), `deftype` (13), `doto`, arrays, functions as `Comparator`s, `proxy` and `ex-info` (16), `pcalls`
+and reducers `fold` (17), validators, watches, `commute`, `send-off` and `locking` (18), tagged literals (19), and
+resource macros (20). Left out on purpose: ClojureScript (needs a JavaScript toolchain), `gen-class` (needs AOT
+compilation) and core.logic.
 
 ## 8. Project layout (Leiningen)
 
