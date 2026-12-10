@@ -1,0 +1,16 @@
+{:id :clojure/route
+ :title "Exercise 7: messages by topic"
+ :timeout-ms 6000
+ :setup "(require '[clojure.core.async :as a])"
+ :checks
+ [{:name "each channel gets its own type, and unknown types are dropped"
+    :expect [[{:type :paid :id 1} {:type :paid :id 3}] [{:type :shipped :id 2}]]
+    :actual (let [bus (a/chan 10)
+                  paid (a/chan 10)
+                  shipped (a/chan 10)]
+              (route bus {:paid paid :shipped shipped})
+              (doseq [m [{:type :paid :id 1} {:type :shipped :id 2} {:type :refund :id 9} {:type :paid :id 3}]]
+                (a/>!! bus m))
+              (a/close! bus)
+              [(first (a/alts!! [(a/into [] paid) (a/timeout 1000)]))
+               (first (a/alts!! [(a/into [] shipped) (a/timeout 1000)]))])}]}

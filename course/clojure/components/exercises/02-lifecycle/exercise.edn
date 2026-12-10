@@ -1,0 +1,16 @@
+{:id :clojure/lifecycle
+ :title "Exercise 2: start and stop"
+ :checks
+ [{:name "a new counter is not running"
+    :expect false
+    :actual (running? (map->Counter {:name "home"}))}
+   {:name "a started counter counts"
+    :expect [true 1 2]
+    :actual (let [c (start (map->Counter {:name "home"}))] [(running? c) (hit! c) (hit! c)])}
+   {:name "stop, and start again from zero"
+    :expect [false 1 "home"]
+    :actual (let [c (start (map->Counter {:name "home"}))
+                  _ (hit! c)
+                  stopped (stop c)
+                  again (start stopped)]
+              [(running? stopped) (hit! again) (:name again)])}]}

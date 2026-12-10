@@ -151,6 +151,36 @@ combines the results:
 `fold` only runs in parallel on vectors and maps, and the function must be safe to apply in any grouping, as `+` is. Like
 `pmap`, all of these only pay off when each piece of work is big enough to be worth a thread.
 
+## Queues and workers
+
+Many programs are a stream of jobs and a pool of workers that take them. A persistent queue in an atom looks like the
+answer but isn't: `swap!` gives back the new queue, not the item you popped, so two workers can't safely take turns. And it
+has no way to make a worker **wait** for the next job. Java's concurrent queues do both. `.take` on a
+`LinkedBlockingQueue` blocks until there is an item, and `.poll` with a timeout gives up after a while:
+
+```clojure
+(def jobs (java.util.concurrent.LinkedBlockingQueue.))
+(.put jobs :wash)
+(.put jobs :dry)
+(.take jobs)                                                        ; => :wash
+(.poll jobs 100 java.util.concurrent.TimeUnit/MILLISECONDS)         ; => :dry
+(.poll jobs 100 java.util.concurrent.TimeUnit/MILLISECONDS)         ; => nil
+```
+
+An **executor** is a ready-made pool of threads. You hand it functions with `.submit`, because every Clojure function is a
+`Callable`, and get back a Java future to `deref` or `.get`:
+
+```clojure
+(def pool (java.util.concurrent.Executors/newFixedThreadPool 4))
+(def job (.submit pool ^Callable (fn [] (* 6 7))))
+(.get job)            ; => 42
+(.shutdown pool)
+```
+
+The `^Callable` hint picks the right one of `submit`'s overloads. Call `.shutdown` when you are done, or the pool's threads
+keep the program alive. Together, a blocking queue and a fixed pool give you a worker pool whose size you control.
+core.async's channels and `pipeline` do the same job with less code, and the core.async lesson builds one.
+
 ## Summary
 
 Threads let a program do several things at once, and shared changing data makes that dangerous. Immutable values and

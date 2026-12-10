@@ -1,0 +1,16 @@
+{:id :clojure/worker-pool
+ :title "Exercise 9: a queue and a pool of workers"
+ :timeout-ms 8000
+ :checks
+ [{:name "every job is done once"
+    :expect {1 1, 2 4, 3 9, 4 16, 5 25}
+    :actual (process-all #(* % %) [1 2 3 4 5] 2)}
+   {:name "four workers share eight jobs of 200 ms"
+    :expect [8 true]
+    :actual (let [t0 (System/nanoTime)
+                  r (process-all (fn [j] (Thread/sleep 200) j) (range 8) 4)
+                  ms (/ (- (System/nanoTime) t0) 1e6)]
+              [(count r) (< ms 1200)])}
+   {:name "no jobs"
+    :expect {}
+    :actual (process-all inc [] 3)}]}

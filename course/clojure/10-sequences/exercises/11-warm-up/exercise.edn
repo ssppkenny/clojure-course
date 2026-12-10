@@ -1,0 +1,12 @@
+{:id :clojure/warm-up
+ :title "Exercise 11: cutting by a condition"
+ :checks
+ [{:name "warm-up dropped, repeats in a row dropped"
+    :expect [18 19 18]
+    :actual (settled [3 9 14 18 18 19 19 18])}
+   {:name "a later low reading is kept"
+    :expect [16 12 16]
+    :actual (settled [2 16 16 12 16])}
+   {:name "only warm-up readings"
+    :expect []
+    :actual (settled [1 2 3])}]}

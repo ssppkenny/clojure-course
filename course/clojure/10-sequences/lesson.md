@@ -148,6 +148,73 @@ expression literal `#"..."` with `re-seq` returns every match in a string:
 - **`conj` is different:** it returns the *same kind* of collection it was given, adding in the cheapest place.
   `cons` always returns a sequence. When you need to stay a vector or a map, use `conj` (or `into`, or `vec`).
 
+## More ways to cut a sequence
+
+`take` and `drop` count items. Their relatives decide by looking at the items:
+
+```clojure
+(take-while pos? [3 2 0 4 5])     ; => (3 2)
+(drop-while pos? [3 2 0 4 5])     ; => (0 4 5)
+(split-with pos? [3 2 0 4 5])     ; => [(3 2) (0 4 5)]
+(split-at 2 [:a :b :c])           ; => [(:a :b) (:c)]
+```
+
+`partition-by` starts a new group every time a function's result changes, which finds runs of similar items:
+
+```clojure
+(partition-by even? [1 3 2 4 5])  ; => ((1 3) (2 4) (5))
+```
+
+`distinct` drops every repeat, wherever it is. `dedupe` only drops a repeat that comes **straight after** the same value,
+which is what you want for readings that only matter when they change:
+
+```clojure
+(distinct [1 2 1 3 2])            ; => (1 2 3)
+(dedupe [:on :on :off :off :on])  ; => (:on :off :on)
+```
+
+`keep` is `map` that throws away `nil` results, and `reduce-kv` reduces over a map's keys and values without taking
+the entries apart yourself:
+
+```clojure
+(keep #(when (odd? %) (* % 10)) [1 2 3])               ; => (10 30)
+(reduce-kv (fn [m k v] (assoc m v k)) {} {:a 1 :b 2})   ; => {1 :a, 2 :b}
+```
+
+## Sorting your way
+
+`sort-by` takes an optional comparison function. To sort largest first, swap the arguments of `compare`. To sort by
+several keys, sort by a vector made with `juxt`, because vectors compare item by item:
+
+```clojure
+(sort-by :age #(compare %2 %1) [{:age 1} {:age 3} {:age 2}])   ; => ({:age 3} {:age 2} {:age 1})
+
+(sort-by (juxt :city :name)
+         [{:name "Bo" :city "Rome"} {:name "Ana" :city "Rome"} {:name "Cy" :city "Oslo"}])
+;; => ({:name "Cy", :city "Oslo"} {:name "Ana", :city "Rome"} {:name "Bo", :city "Rome"})
+```
+
+The same comparison functions work with `sorted-set-by` and `sorted-map-by`. A comparator that says two items are equal
+makes the sorted set keep only one of them, so include a tie-breaker:
+
+```clojure
+(sorted-set-by (fn [a b] (compare [(count a) a] [(count b) b])) "ccc" "a" "bb" "aa")
+;; => #{"a" "aa" "bb" "ccc"}
+```
+
+## Three ways to look something up
+
+```clojure
+(def planet {:name "Mars" :moons 2})
+(get planet :name)     ; => "Mars"
+(planet :name)         ; => "Mars"
+(:name planet)         ; => "Mars"
+```
+
+All three work. Clojure programmers use the keyword form, `(:name planet)`, for entities: it reads well and passes nicely
+to `map` and `sort-by`. Calling the map itself, `(planet :name)`, suits a fixed lookup table, but it throws if the map is
+`nil`. When the key is not a keyword, or the collection might be `nil`, use `get`, which never throws.
+
 ## Regular expressions, more closely
 
 `re-find` returns the first match anywhere in a string. `re-matches` only succeeds if the pattern matches the **whole**

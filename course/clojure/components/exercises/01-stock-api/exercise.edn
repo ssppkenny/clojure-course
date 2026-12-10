@@ -1,0 +1,18 @@
+{:id :clojure/stock-api
+ :title "Exercise 1: a component API"
+ :timeout-ms 8000
+ :checks
+ [{:name "adding and taking"
+    :expect [:ok :not-enough {"tea" 3}]
+    :actual (let [s (make-stock)]
+              (add-stock! s "tea" 5)
+              [(take-stock! s "tea" 2) (take-stock! s "tea" 4) (stock s)])}
+   {:name "unknown items are not enough"
+    :expect :not-enough
+    :actual (take-stock! (make-stock) "cake" 1)}
+   {:name "two hundred buyers, fifty items: exactly fifty succeed"
+    :expect [50 0]
+    :actual (let [s (make-stock)]
+              (add-stock! s "tea" 50)
+              (let [results (doall (map deref (doall (repeatedly 200 #(future (take-stock! s "tea" 1))))))]
+                [(count (filter #{:ok} results)) (get (stock s) "tea")]))}]}

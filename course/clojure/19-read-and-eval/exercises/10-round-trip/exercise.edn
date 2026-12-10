@@ -1,0 +1,12 @@
+{:id :clojure/round-trip
+ :title "Exercise 10: a round trip through JSON"
+ :setup "(require '[clojure.data.json :as json])"
+ :checks
+ [{:name "the round trip gives back the same event"
+    :expect true
+    :actual (let [e {:kind :login :tags #{"web" "eu"} :at (java.time.Instant/parse "2024-05-01T10:00:00Z")}]
+              (= e (json->event (event->json e))))}
+   {:name "the types are restored"
+    :expect [true true true]
+    :actual (let [e (json->event (event->json {:kind :logout :tags #{} :at (java.time.Instant/ofEpochSecond 0)}))]
+              [(keyword? (:kind e)) (set? (:tags e)) (instance? java.time.Instant (:at e))])}]}

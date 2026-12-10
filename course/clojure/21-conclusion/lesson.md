@@ -17,10 +17,12 @@ with `let`, vars and symbols, and namespaces.
 
 **Intermediate Clojure.** You learned the sequence abstraction and its library, the collections in depth (stacks,
 queues, sets, sorted maps), laziness, recursion, and destructuring, to take data apart by its shape. You used records,
-protocols and multimethods for polymorphism, wrote example-based and generative tests, and described data with spec.
+protocols and multimethods for polymorphism, wrote example-based and generative tests, described data with spec, and put
+all of these together to model a domain.
 
 **The wider world.** You called Java, ran code on several threads, and managed change with atoms, refs and agents.
-You then built programs from independent processes that communicate over channels with core.async.
+You then built programs from independent processes that communicate over channels with core.async, and assembled larger
+programs from components with a lifecycle, connected by function calls and channels and configured with data.
 
 **The language itself.** Finally you saw that Clojure code is Clojure data, which is what makes `read`, `eval` and macros
 possible, and how to make code fast when it needs to be: type hints, transients and transducers.

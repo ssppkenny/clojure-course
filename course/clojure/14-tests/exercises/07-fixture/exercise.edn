@@ -1,0 +1,12 @@
+{:id :clojure/fixture
+ :title "Exercise 7: a fixture"
+ :setup "(require '[clojure.test :refer :all])"
+ :checks
+ [{:name "both tests pass when run together"
+    :expect [2 0 0]
+    :actual (let [{:keys [pass fail error]} (clojure-course.worker/run-learner-tests)] [pass fail error])}
+   {:name "the basket is empty again afterwards"
+    :expect []
+    :actual (do (swap! basket conj :leftover)
+                (clojure-course.worker/run-learner-tests)
+                @basket)}]}

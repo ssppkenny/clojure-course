@@ -1,0 +1,13 @@
+{:id :clojure/rental-report
+ :title "Exercise 2: following identifiers"
+ :checks
+ [{:name "two rentals"
+    :expect [{:name "Ana" :model :city :minutes 25} {:name "Bo" :model :cargo :minutes 40}]
+    :actual (rental-report {"r1" {:id "r1" :name "Ana"} "r2" {:id "r2" :name "Bo"}}
+                           {"b1" {:id "b1" :model :city} "b2" {:id "b2" :model :cargo}}
+                           [{:rider "r1" :bike "b1" :minutes 25} {:rider "r2" :bike "b2" :minutes 40}])}
+   {:name "a rename in the index shows up everywhere"
+    :expect ["Anna" "Anna"]
+    :actual (mapv :name (rental-report {"r1" {:id "r1" :name "Anna"}}
+                                       {"b1" {:id "b1" :model :city}}
+                                       [{:rider "r1" :bike "b1" :minutes 5} {:rider "r1" :bike "b1" :minutes 9}]))}]}

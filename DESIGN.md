@@ -1,6 +1,6 @@
 # Clojure Course Server: Design
 
-Status: built and working. The server, worker, editor, 26 lessons and 192 checked exercises exist (see the milestones
+Status: built and working. The server, worker, editor, 28 lessons and 215 checked exercises exist (see the milestones
 below and sections 4.2a and 6). Decisions made: JVM Clojure instead of Klipse; localhost-only v1; Markdown + EDN content;
 original lesson text (section 6).
 
@@ -315,6 +315,15 @@ and head retention (11), `deftype` (13), `doto`, arrays, functions as `Comparato
 and reducers `fold` (17), validators, watches, `commute`, `send-off` and `locking` (18), tagged literals (19), and
 resource macros (20). Left out on purpose: ClojureScript (needs a JavaScript toolchain), `gen-class` (needs AOT
 compilation) and core.logic.
+
+A second gap check, against *Clojure Applied* (Vandgrift and Miller), added two more lessons: *Modeling a Domain* (end
+of Part II: constructor functions, relationships by nesting or by id, `Comparable` values, validation with spec,
+domain operations) and *Building an Application from Components* (Part III, after core.async: component APIs, state
+granularity, a `Lifecycle` protocol, starting a system in dependency order, `mult`/`tap` and `pub`/`sub`, layered
+configuration with a deep merge). It also added sections and exercises on sequence tools and sorting (10), custom
+collection types (Collections in Depth), fixtures (14), Java work queues and executors (17), three details of state (18)
+and JSON (19, using `org.clojure/data.json`). The book's library choices from 2015 (Prismatic Schema, expectations,
+environ, Heroku) were deliberately not followed: spec, clojure.test and plain data cover the same ideas.
 
 ## 8. Project layout (Leiningen)
 

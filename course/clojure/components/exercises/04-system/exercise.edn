@@ -1,0 +1,20 @@
+{:id :clojure/system
+ :title "Exercise 4: starting and stopping a system"
+ :checks
+ [{:name "every component starts, after its dependencies"
+    :expect [[:start :db] [:start :orders] [:start :web]]
+    :actual (do (reset! log [])
+                (start-system {:db (->Part :db) :orders (->Part :orders) :web (->Part :web)}
+                              {:web [:orders] :orders [:db] :db []})
+                @log)}
+   {:name "dependencies are passed in, already started"
+    :expect [true true]
+    :actual (let [sys (start-system {:db (->Part :db) :orders (->Part :orders)} {:orders [:db] :db []})]
+              [(:started (:orders sys)) (:started (:db (:orders sys)))])}
+   {:name "stopping goes backwards"
+    :expect [[:stop :web] [:stop :orders] [:stop :db]]
+    :actual (let [deps {:web [:orders] :orders [:db] :db []}
+                  sys (start-system {:db (->Part :db) :orders (->Part :orders) :web (->Part :web)} deps)]
+              (reset! log [])
+              (stop-system sys deps)
+              @log)}]}

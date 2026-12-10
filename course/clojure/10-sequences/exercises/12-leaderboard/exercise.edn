@@ -1,0 +1,10 @@
+{:id :clojure/leaderboard
+ :title "Exercise 12: sorting by two keys"
+ :checks
+ [{:name "by points, then by name"
+    :expect ["Eve" "Ana" "Cy" "Bo"]
+    :actual (leaderboard [{:name "Cy" :points 7} {:name "Bo" :points 3}
+                          {:name "Eve" :points 9} {:name "Ana" :points 7}])}
+   {:name "all equal"
+    :expect ["A" "B" "C"]
+    :actual (leaderboard [{:name "C" :points 1} {:name "A" :points 1} {:name "B" :points 1}])}]}

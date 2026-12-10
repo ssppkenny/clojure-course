@@ -157,6 +157,54 @@ Group first, then summarize each group. `update-vals` (Clojure 1.11) is made for
 (update-vals (group-by :customer orders) count)   ; => {"Ana" 2, "Bo" 1}
 ```
 
+## Your own collection type
+
+Clojure's collection functions don't care about concrete types. They work through a small set of Java interfaces, and a type
+of your own that implements them works with the same functions. A few predicates ask which of these abilities a
+collection has:
+
+```clojure
+(counted? [1 2])            ; => true
+(counted? (map inc [1 2]))  ; => false
+(associative? [1 2])        ; => true
+(associative? '(1 2))       ; => false
+(reversible? [1 2])         ; => true
+(sorted? (sorted-map))      ; => true
+```
+
+`counted?` means that `count` is instant. A lazy sequence has to be walked to be counted, so it isn't. The interfaces
+behind the most common functions are:
+
+| Function | Interface | Method |
+|---|---|---|
+| `count` | `clojure.lang.Counted` | `count` |
+| `nth` | `clojure.lang.Indexed` | `nth`, with and without a default |
+| `get`, keyword lookup | `clojure.lang.ILookup` | `valAt`, with and without a default |
+| `seq` (and so `map`, `filter`, `first`, ...) | `clojure.lang.Seqable` | `seq` |
+
+Here is a countdown that stores only its starting number, but looks like the sequence of numbers down to 1:
+
+```clojure
+(deftype Countdown [n]
+  clojure.lang.Counted
+  (count [_] n)
+  clojure.lang.Indexed
+  (nth [_ i] (if (< -1 i n) (- n i) (throw (IndexOutOfBoundsException.))))
+  (nth [_ i not-found] (if (< -1 i n) (- n i) not-found))
+  clojure.lang.Seqable
+  (seq [_] (seq (range n 0 -1))))
+
+(def c (->Countdown 3))
+(count c)            ; => 3
+(nth c 0)            ; => 3
+(seq c)              ; => (3 2 1)
+(map inc c)          ; => (4 3 2)
+(let [[a b] c] [a b])   ; => [3 2]
+```
+
+Destructuring works because it uses `nth`. Build a type like this only when the built-in collections really don't fit,
+for example when the values can be computed instead of stored.
+
 ## Summary
 
 Vectors double as stacks (`peek`, `pop`) and slice cheaply with `subvec`. Queues start from

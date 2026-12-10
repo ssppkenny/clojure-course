@@ -128,6 +128,31 @@ And finally, a single test is far better than none. Even a trivial test that cal
 namespace loads, the function exists, accepts those arguments, and does not always return `nil`. Start there, and
 add as you learn what can break.
 
+## Fixtures
+
+Tests that share a resource, such as a database or a temporary directory, need it set up before they run and cleaned up
+afterwards. A **fixture** is a function that receives the test (as a function of no arguments) and runs it in between:
+
+```clojure
+(def db (atom {}))
+
+(defn with-empty-db [run-test]
+  (reset! db {})          ; set up
+  (run-test)
+  (reset! db {}))         ; clean up
+```
+
+`(use-fixtures :each with-empty-db)` runs the fixture around **every** test in the namespace. `(use-fixtures :once ...)`
+runs it once around all of them together, which suits expensive setup such as starting a server. A fixture that has to
+clean up even when a test throws should put the cleanup in a `finally`.
+
+## Organizing tests
+
+By convention the tests for `myapp.orders` live in `myapp.orders-test`, in the file `test/myapp/orders_test.clj`, next to
+`src/myapp/orders.clj`. `lein test` runs every test namespace, `lein test myapp.orders-test` runs one, and in a REPL
+`(clojure.test/run-tests 'myapp.orders-test)` does the same without restarting anything. Keep each test independent of the
+others, because their order is not guaranteed, and fixtures are the usual way to make sure every test starts from a known state.
+
 ## Summary
 
 - `deftest` and `is` (plus `testing` and `are`) write example tests; `run-tests` runs them.

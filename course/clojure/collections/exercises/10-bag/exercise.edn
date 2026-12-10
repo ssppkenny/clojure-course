@@ -1,0 +1,15 @@
+{:id :clojure/bag
+ :title "Exercise 10: a collection of your own"
+ :checks
+ [{:name "count is the total"
+    :expect [3 0]
+    :actual [(count (->Bag {"apple" 2 "pear" 1})) (count (->Bag {}))]}
+   {:name "get is how many"
+    :expect [2 0 :none]
+    :actual (let [b (->Bag {"apple" 2 "pear" 1})] [(get b "apple") (get b "fig") (get b "fig" :none)])}
+   {:name "seq gives every item, so the sequence functions work"
+    :expect [{"apple" 2 "pear" 1} nil]
+    :actual [(frequencies (->Bag {"apple" 2 "pear" 1})) (seq (->Bag {}))]}
+   {:name "count is instant"
+    :expect true
+    :actual (counted? (->Bag {:a 1}))}]}

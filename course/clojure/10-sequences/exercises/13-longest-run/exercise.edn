@@ -1,0 +1,12 @@
+{:id :clojure/longest-run
+ :title "Exercise 13: finding runs"
+ :checks
+ [{:name "coin tosses"
+    :expect 3
+    :actual (longest-run [:h :t :t :t :h])}
+   {:name "the longest run at the end"
+    :expect 4
+    :actual (longest-run [1 2 2 3 3 3 3])}
+   {:name "edge cases"
+    :expect [0 1]
+    :actual [(longest-run []) (longest-run [:x])]}]}

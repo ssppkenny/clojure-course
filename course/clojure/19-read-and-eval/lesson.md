@@ -178,6 +178,29 @@ value into what you want. Tags without a namespace are reserved for Clojure, so 
 For tags in source code, rather than in data you read, a file called `data_readers.clj` on the classpath maps tags to
 functions for the Clojure reader itself.
 
+## JSON
+
+EDN is the natural format between Clojure programs, but most other programs speak JSON. The `clojure.data.json` library
+reads and writes it. Turn object keys into keywords as they are read with `:key-fn`:
+
+```clojure
+(require '[clojure.data.json :as json])
+(json/read-str "{\"name\":\"Ana\",\"tags\":[\"a\",\"b\"]}" :key-fn keyword)   ; => {:name "Ana", :tags ["a" "b"]}
+(json/write-str {:name "Ana" :age 3})                                        ; => "{\"name\":\"Ana\",\"age\":3}"
+```
+
+JSON has fewer kinds of value than Clojure, so a round trip loses information. Keywords become strings, sets become arrays,
+and dates become strings:
+
+```clojure
+(json/read-str (json/write-str {:status :open :tags #{"x"} :at (java.util.Date. 0)}) :key-fn keyword)
+;; => {:status "open", :tags ["x"], :at "1970-01-01T00:00:00Z"}
+```
+
+So code that reads JSON usually has a small step that restores the types: keywords for statuses, a set for tags,
+`java.time.Instant/parse` for dates. EDN keeps all of them, and **Transit**, another format from the Clojure world, carries
+Clojure's types over JSON when you need both.
+
 ## Summary
 
 Code and data share one representation, so `read` can turn text into data, `eval` can turn data into action, and you

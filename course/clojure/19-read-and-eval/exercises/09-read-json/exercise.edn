@@ -1,0 +1,10 @@
+{:id :clojure/read-json
+ :title "Exercise 9: reading JSON"
+ :setup "(require '[clojure.data.json :as json])"
+ :checks
+ [{:name "an order"
+    :expect {:id 7 :status :shipped :items #{"tea" "cake"}}
+    :actual (read-order "{\"id\": 7, \"status\": \"shipped\", \"items\": [\"tea\", \"cake\"]}")}
+   {:name "an order with no items"
+    :expect {:id 8 :status :open :items #{}}
+    :actual (read-order "{\"id\": 8, \"status\": \"open\", \"items\": []}")}]}

@@ -1,0 +1,10 @@
+{:id :clojure/end-rental
+ :title "Exercise 6: a pure domain operation"
+ :checks
+ [{:name "a 23-minute ride"
+    :expect {:rental {:id "x1" :start 100 :end 123 :minutes 23}
+             :bike {:id "b1" :status :docked :battery 76}}
+    :actual (end-rental {:id "x1" :start 100} {:id "b1" :status :rented :battery 80} 123)}
+   {:name "the battery never goes below zero"
+    :expect 0
+    :actual (get-in (end-rental {:id "x2" :start 0} {:id "b2" :status :rented :battery 3} 60) [:bike :battery])}]}

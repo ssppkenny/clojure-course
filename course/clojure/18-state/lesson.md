@@ -177,6 +177,16 @@ Validators and watches work on atoms, refs, agents and vars alike. `remove-watch
 (str text)                ; => "safe"
 ```
 
+## Three details
+
+- **No side effects inside `swap!`.** When two threads update an atom at the same time, `swap!` may run your function more
+  than once. A `println` or a database write inside it can happen twice. Compute the new value in `swap!`, and act on the
+  result afterwards, or use an agent.
+- **`ensure`** in a transaction reads a ref and also protects it from changes by others until the transaction commits, for
+  when your decision depends on a ref that you don't change yourself: `(dosync (when (pos? (ensure stock)) (alter sold inc)))`.
+- **`set-validator!`** adds a validator to a reference that already exists, which is handy when the reference is created
+  in one place and the rules belong to another.
+
 ## Summary
 
 Keep values immutable and change them through containers. **Atoms** are for single independent values (`swap!` may

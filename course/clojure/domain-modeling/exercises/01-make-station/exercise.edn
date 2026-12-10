@@ -1,0 +1,15 @@
+{:id :clojure/make-station
+ :title "Exercise 1: a constructor function"
+ :checks
+ [{:name "the defaults"
+    :expect {:id "s1" :name "Central" :capacity 10 :bikes #{}}
+    :actual (into {} (make-station "s1" "Central"))}
+   {:name "options given, and it is a Station"
+    :expect [4 #{"b1" "b2"} true]
+    :actual (let [st (make-station "s2" "Harbour" :capacity 4 :bikes #{"b1" "b2"})]
+              [(:capacity st) (:bikes st) (instance? Station st)])}
+   {:name "too many bikes"
+    :expect "station over capacity"
+    :actual (try (make-station "s3" "Tiny" :capacity 1 :bikes #{"b1" "b2"})
+                 :no-error
+                 (catch clojure.lang.ExceptionInfo e (ex-message e)))}]}

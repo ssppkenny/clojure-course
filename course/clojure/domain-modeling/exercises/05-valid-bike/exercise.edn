@@ -1,0 +1,17 @@
+{:id :clojure/valid-bike
+ :title "Exercise 5: validating in the constructor"
+ :setup "(require '[clojure.spec.alpha :as s])"
+ :checks
+ [{:name "good bikes"
+    :expect [{:id "b1" :model :city :battery 100} {:id "b2" :model :e-bike :battery 0}]
+    :actual [(make-bike "b1" :city 100) (make-bike "b2" :e-bike 0)]}
+   {:name "bad bikes are refused"
+    :expect ["invalid bike" "invalid bike"]
+    :actual (vec (for [args [["b3" :tandem 50] ["b4" :city 101]]]
+                   (try (apply make-bike args) :accepted
+                        (catch clojure.lang.ExceptionInfo e (ex-message e)))))}
+   {:name "the exception says what is wrong"
+    :expect true
+    :actual (try (make-bike "b5" :city -1) false
+                 (catch clojure.lang.ExceptionInfo e
+                   (contains? (:problems (ex-data e)) :clojure.spec.alpha/problems)))}]}

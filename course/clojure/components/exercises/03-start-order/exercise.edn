@@ -1,0 +1,16 @@
+{:id :clojure/start-order
+ :title "Exercise 3: the order to start in"
+ :checks
+ [{:name "every component exactly once"
+    :expect #{:db :cache :orders :web}
+    :actual (let [o (start-order {:web [:orders] :orders [:db :cache] :db [] :cache []})]
+              (when (= (count o) 4) (set o)))}
+   {:name "dependencies come first"
+    :expect true
+    :actual (let [deps {:web [:orders :auth] :orders [:db :cache] :auth [:db] :db [] :cache []}
+                  o (start-order deps)
+                  pos (zipmap o (range))]
+              (every? (fn [[k ds]] (every? #(< (pos %) (pos k)) ds)) deps))}
+   {:name "a chain"
+    :expect [:a :b :c]
+    :actual (start-order {:c [:b] :b [:a] :a []})}]}

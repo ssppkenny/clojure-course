@@ -5,6 +5,7 @@
   :dependencies [[org.clojure/clojure "1.12.2"]
                  [org.clojure/core.async "1.8.741"]
                  [org.clojure/test.check "1.1.1"]
+                 [org.clojure/data.json "2.5.2"]
                  [http-kit "2.8.0"]
                  [metosin/reitit-ring "0.7.2"]
                  [hiccup "2.0.0-RC4"]

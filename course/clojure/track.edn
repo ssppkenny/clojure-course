@@ -10,9 +10,9 @@
              "07-let" "08-def-symbols-and-vars" "09-namespaces"]}
   {:title "Part II: Intermediate Clojure"
    :lessons ["10-sequences" "collections" "11-lazy-sequences" "recursion" "12-destructuring"
-             "13-records-and-protocols" "multimethods" "14-tests" "15-spec"]}
+             "13-records-and-protocols" "multimethods" "14-tests" "15-spec" "domain-modeling"]}
   {:title "Part III: Clojure and the wider world"
    :lessons ["16-interoperating-with-java" "17-threads-promises-and-futures" "18-state"
-             "core-async"]}
+             "core-async" "components"]}
   {:title "Part IV: The language itself"
    :lessons ["19-read-and-eval" "20-macros" "performance" "21-conclusion"]}]}

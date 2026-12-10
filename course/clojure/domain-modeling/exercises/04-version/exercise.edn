@@ -1,0 +1,13 @@
+{:id :clojure/version
+ :title "Exercise 4: a value with a natural order"
+ :checks
+ [{:name "1.10.0 comes after 1.9.3"
+    :expect [[1 2 0] [1 9 3] [1 10 0]]
+    :actual (mapv (juxt :major :minor :patch)
+                  (sort [(->Version 1 10 0) (->Version 1 2 0) (->Version 1 9 3)]))}
+   {:name "the latest version"
+    :expect [2 0 1]
+    :actual ((juxt :major :minor :patch) (latest [(->Version 1 10 0) (->Version 2 0 1) (->Version 2 0 0)]))}
+   {:name "compare works directly"
+    :expect [-1 0]
+    :actual [(compare (->Version 0 9 9) (->Version 1 0 0)) (compare (->Version 1 0 0) (->Version 1 0 0))]}]}

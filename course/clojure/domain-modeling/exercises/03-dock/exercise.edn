@@ -1,0 +1,16 @@
+{:id :clojure/dock
+ :title "Exercise 3: moving between related entities"
+ :checks
+ [{:name "the bike is docked at the station"
+    :expect [#{"b1" "b2"} {:id "b2" :status :docked :station "s1"}]
+    :actual (let [state {:stations {"s1" {:bikes #{"b1"}} "s2" {:bikes #{}}}
+                         :bikes {"b1" {:id "b1" :status :docked :station "s1"}
+                                 "b2" {:id "b2" :status :rented :station nil}}}
+                  after (dock state "b2" "s1")]
+              [(get-in after [:stations "s1" :bikes]) (get-in after [:bikes "b2"])])}
+   {:name "the rest of the state is unchanged, and the old state too"
+    :expect [#{} :rented]
+    :actual (let [state {:stations {"s1" {:bikes #{}} "s2" {:bikes #{}}}
+                         :bikes {"b2" {:id "b2" :status :rented :station nil}}}]
+              (dock state "b2" "s1")
+              [(get-in (dock state "b2" "s1") [:stations "s2" :bikes]) (get-in state [:bikes "b2" :status])])}]}

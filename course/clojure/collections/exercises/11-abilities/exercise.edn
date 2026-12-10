@@ -1,0 +1,12 @@
+{:id :clojure/abilities
+ :title "Exercise 11: what can this collection do?"
+ :checks
+ [{:name "a vector"
+    :expect #{:counted :associative :reversible}
+    :actual (abilities [1 2])}
+   {:name "a sorted map"
+    :expect #{:counted :associative :reversible :sorted}
+    :actual (abilities (sorted-map :a 1))}
+   {:name "a list, a set and a lazy sequence"
+    :expect [#{:counted} #{:counted} #{}]
+    :actual [(abilities '(1 2)) (abilities #{1}) (abilities (map inc [1]))]}]}

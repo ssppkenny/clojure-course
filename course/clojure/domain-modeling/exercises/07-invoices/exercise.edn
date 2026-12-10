@@ -1,0 +1,14 @@
+{:id :clojure/invoices
+ :title "Exercise 7: capstone, the monthly invoices"
+ :checks
+ [{:name "totals per rider"
+    :expect {"Ana" 700 "Bo" 1525}
+    :actual (invoices {"r1" {:name "Ana" :plan :member} "r2" {:name "Bo" :plan :casual}}
+                      {"b1" {:model :city} "b2" {:model :cargo}}
+                      [{:rider "r1" :bike "b1" :minutes 30}
+                       {:rider "r2" :bike "b1" :minutes 15}
+                       {:rider "r1" :bike "b1" :minutes 40}
+                       {:rider "r2" :bike "b2" :minutes 40}])}
+   {:name "no rentals, no invoices"
+    :expect {}
+    :actual (invoices {} {} [])}]}

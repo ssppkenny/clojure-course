@@ -1,0 +1,16 @@
+{:id :clojure/fan-out
+ :title "Exercise 6: every listener gets every event"
+ :timeout-ms 6000
+ :setup "(require '[clojure.core.async :as a])"
+ :checks
+ [{:name "three listeners each get all the events, then their channels close"
+    :expect [[:a :b] [:a :b] [:a :b]]
+    :actual (let [events (a/chan 10)
+                  outs (fan-out events 3)]
+              (a/>!! events :a)
+              (a/>!! events :b)
+              (a/close! events)
+              (mapv (fn [out] (first (a/alts!! [(a/into [] out) (a/timeout 1000)]))) outs))}
+   {:name "it returns a vector of n channels"
+    :expect [true 5]
+    :actual (let [outs (fan-out (a/chan) 5)] [(vector? outs) (count outs)])}]}
