@@ -174,6 +174,41 @@ The `start#` and `result#` names get a unique suffix, so they can't clash with n
 syntax-quoted template, every `start#` is the same name. If you need the same generated name in two separate templates, call
 `(gensym "start")` yourself and insert the result with `~` in both.
 
+## Capturing a name on purpose
+
+Syntax quote puts a namespace on every bare symbol, and that is usually what you want: a name in your template can't clash
+with a name in the caller's code. Sometimes, though, a macro is meant to **give** the caller a name. Such a macro is
+called *anaphoric*, after the word for a pronoun that points back to something said earlier. To put a bare symbol into the
+expansion, write `~'name`: quote the symbol, then unquote that quoted symbol, so it goes in exactly as written.
+
+```clojure
+(defmacro if-it [test then else]
+  `(let [~'it ~test]
+     (if ~'it ~then ~else)))
+
+(if-it (re-find #"\d+" "order 17") (parse-long it) :none)   ; => 17
+```
+
+Use this sparingly. A name that appears from nowhere surprises a reader, and it hides any `it` the caller already had. The
+standard library prefers to let the caller choose the name, as in `(if-let [n (re-find ...)] ...)`.
+
+## Doing the work at compile time
+
+A macro's own code runs while the program is compiled. Whatever it computes there ends up in the compiled code as a
+constant, so it costs nothing when the program runs. A macro doesn't have to return a list, either. If it returns a map,
+the map is compiled as a literal:
+
+```clojure
+(defmacro powers-of-two [n]
+  (vec (map #(bit-shift-left 1 %) (range n))))
+
+(macroexpand-1 '(powers-of-two 5))   ; => [1 2 4 8 16]
+```
+
+This only works for arguments that are known when the code is compiled, such as a literal number. `(powers-of-two k)`
+hands the macro the symbol `k`, not its value. For a single fixed table, a plain `def` is just as good, since it also
+runs only once. The macro pays off when each place that calls it needs its own table.
+
 ## Summary
 
 A function sees the values of its arguments; a macro sees their **code**, and returns code to compile in its place.

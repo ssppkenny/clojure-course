@@ -1,0 +1,19 @@
+{:id :clojure/when-it
+ :title "Exercise 9: a name captured on purpose"
+ :checks
+ [{:name "the body sees the test's value as it"
+    :expect 42
+    :actual (when-it (re-find #"\d+" "room 42") (parse-long it))}
+   {:name "a falsy test gives nil and skips the body"
+    :expect [nil 0]
+    :actual (let [ran (atom 0)]
+              [(when-it (re-find #"\d+" "no digits") (swap! ran inc) it) @ran])}
+   {:name "the test runs only once"
+    :expect [11 1]
+    :actual (let [calls (atom 0)]
+              [(when-it (do (swap! calls inc) 10) (inc it)) @calls])}
+   {:name "the body may have several forms"
+    :expect [:seen 5]
+    :actual (let [log (atom [])]
+              (when-it 5 (swap! log conj :seen) (swap! log conj it))
+              @log)}]}

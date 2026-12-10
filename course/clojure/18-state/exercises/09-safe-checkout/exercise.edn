@@ -1,0 +1,27 @@
+{:id :clojure/safe-checkout
+ :title "Exercise 9: side effects and transactions"
+ :timeout-ms 6000
+ :checks
+ [{:name "outside a transaction the card is charged"
+    :expect [25]
+    :actual (do (reset! charges []) (charge-card! 25) @charges)}
+   {:name "inside a transaction it throws, and nothing is charged"
+    :expect [:refused []]
+    :actual (do (reset! charges [])
+                [(try (dosync (charge-card! 25)) :charged
+                      (catch IllegalStateException _ :refused))
+                 @charges])}
+   {:name "a sale lowers the stock and reaches the agent"
+    :expect [7 [3]]
+    :actual (do (dosync (ref-set stock 10))
+                (send receipts (constantly [])) (await receipts)
+                (sell! 3) (await receipts)
+                [@stock @receipts])}
+   {:name "a sale in a failed transaction changes nothing and sends nothing"
+    :expect [10 []]
+    :actual (do (dosync (ref-set stock 10))
+                (send receipts (constantly [])) (await receipts)
+                (try (dosync (sell! 3) (throw (ex-info "card declined" {})))
+                     (catch clojure.lang.ExceptionInfo _ nil))
+                (await receipts)
+                [@stock @receipts])}]}

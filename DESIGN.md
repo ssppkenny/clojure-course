@@ -1,6 +1,6 @@
 # Clojure Course Server: Design
 
-Status: built and working. The server, worker, editor, 28 lessons and 215 checked exercises exist (see the milestones
+Status: built and working. The server, worker, editor, 28 lessons and 219 checked exercises exist (see the milestones
 below and sections 4.2a and 6). Decisions made: JVM Clojure instead of Klipse; localhost-only v1; Markdown + EDN content;
 original lesson text (section 6).
 
@@ -324,6 +324,11 @@ configuration with a deep merge). It also added sections and exercises on sequen
 collection types (Collections in Depth), fixtures (14), Java work queues and executors (17), three details of state (18)
 and JSON (19, using `org.clojure/data.json`). The book's library choices from 2015 (Prismatic Schema, expectations,
 environ, Heroku) were deliberately not followed: spec, clojure.test and plain data cover the same ideas.
+
+A third check, against *Clojure in Action* (Rathore and Avila, 2nd ed.), found most of that book already covered. It
+added sections and exercises on calling Clojure from Java with `clojure.java.api.Clojure` (16), `io!` and agents sent
+from transactions (18), and anaphoric macros and work done at compile time (20). Offered but not taken: REPL
+documentation tools, stubs and mocks with `with-redefs`, closures as objects, and a macro-built DSL.
 
 ## 8. Project layout (Leiningen)
 

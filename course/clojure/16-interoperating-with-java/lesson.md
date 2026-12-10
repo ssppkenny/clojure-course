@@ -189,6 +189,32 @@ own errors, `ex-info` creates an exception that carries a map of data, and `ex-d
   (finally (println "checked the stock")))     ; => {:item "tea"}
 ```
 
+## Calling Clojure from Java
+
+Interop works the other way too. Java code calls Clojure through the class `clojure.java.api.Clojure`. `Clojure.var`
+looks up a function by namespace and name and returns it as an `IFn`, which Java calls with `invoke`. Functions in any
+namespace other than `clojure.core` need that namespace loaded first, and you do that by calling `require` the same way:
+
+```java
+import clojure.java.api.Clojure;
+import clojure.lang.IFn;
+
+IFn require = Clojure.var("clojure.core", "require");
+require.invoke(Clojure.read("clojure.string"));
+
+IFn upper = Clojure.var("clojure.string", "upper-case");
+upper.invoke("hello");                    // "HELLO"
+```
+
+The same calls work from Clojure, which is handy for trying them out:
+
+```clojure
+((clojure.java.api.Clojure/var "clojure.core" "+") 1 2)   ; => 3
+```
+
+If Java needs a real class with its own name and methods, Clojure can generate one ahead of time with `gen-class`. That
+is a build-time matter that this course leaves out. For most needs, `Clojure.var` is enough.
+
 ## Summary
 
 `(Class. args)` makes an object, `(.method obj args)` calls a method, `(.-field obj)` reads a field, `Class/name`

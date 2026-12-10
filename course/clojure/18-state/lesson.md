@@ -187,6 +187,28 @@ Validators and watches work on atoms, refs, agents and vars alike. `remove-watch
 - **`set-validator!`** adds a validator to a reference that already exists, which is handy when the reference is created
   in one place and the rules belong to another.
 
+## Side effects and transactions
+
+A `dosync` transaction can be re-run, so anything it does to the outside world might happen twice, or happen for a
+transaction that never commits. Clojure offers two tools for this.
+
+- **`io!`** marks code as a side effect. Outside a transaction it simply runs its body. Inside one it throws an
+  `IllegalStateException`, so the mistake shows up at once, not as a rare double charge in production.
+- **Agents sent from a transaction wait for it.** A `send` inside `dosync` is held back until the transaction commits.
+  If the transaction is retried, the held sends are dropped and the next attempt sends again. If it fails, nothing is sent.
+  An agent is therefore the safe way to act on the result of a transaction.
+
+```clojure
+(defn save-to-disk! [data] (io! (spit "data.edn" (pr-str data))))
+
+(def stock (ref 5))
+(def mail (agent []))
+
+(dosync
+  (alter stock dec)
+  (send mail conj "stock changed"))   ; delivered only after the commit
+```
+
 ## Summary
 
 Keep values immutable and change them through containers. **Atoms** are for single independent values (`swap!` may

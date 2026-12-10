@@ -1,0 +1,16 @@
+{:id :clojure/shift-table
+ :title "Exercise 10: work done at compile time"
+ :checks
+ [{:name "the expansion is already a map"
+    :expect [true 26 \b \a]
+    :actual (let [m (macroexpand-1 '(shift-table 1))]
+              [(map? m) (count m) (get m \a) (get m \z)])}
+   {:name "rot13 encodes lowercase letters"
+    :expect "uryyb"
+    :actual (rot13 "hello")}
+   {:name "other characters are left alone"
+    :expect "Hryyb, jbeyq!"
+    :actual (rot13 "Hello, world!")}
+   {:name "applying rot13 twice gives the original back"
+    :expect "the quick brown fox"
+    :actual (rot13 (rot13 "the quick brown fox"))}]}

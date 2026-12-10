@@ -1,0 +1,15 @@
+{:id :clojure/call-by-name
+ :title "Exercise 10: calling Clojure the Java way"
+ :checks
+ [{:name "a function from clojure.string"
+    :expect "HI"
+    :actual (call-by-name "clojure.string" "upper-case" "hi")}
+   {:name "a core function with several arguments"
+    :expect 6
+    :actual (call-by-name "clojure.core" "+" 1 2 3)}
+   {:name "a function from clojure.set"
+    :expect #{1 2}
+    :actual (call-by-name "clojure.set" "union" #{1} #{2})}
+   {:name "a namespace that must be required first"
+    :expect {:a 1}
+    :actual (call-by-name "clojure.walk" "keywordize-keys" {"a" 1})}]}
