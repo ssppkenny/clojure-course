@@ -1,0 +1,9 @@
+{:id :clojure/advice
+ :title "Exercise 2: a computed dispatch value"
+ :checks
+ [{:name "each range"
+    :expect ["Wear a coat" "Take a jumper" "Drink water"]
+    :actual [(advice -5) (advice 12) (advice 31)]}
+   {:name "the edges"
+    :expect ["Take a jumper" "Take a jumper" "Drink water"]
+    :actual [(advice 0) (advice 19.9) (advice 20)]}]}

@@ -1,0 +1,9 @@
+{:id :clojure/deep-sum
+ :title "Exercise 4: recursion over nested data"
+ :checks
+ [{:name "nested vectors"
+    :expect 15
+    :actual (deep-sum [1 [2 [3 4]] 5])}
+   {:name "a plain number and an empty vector"
+    :expect [7 0 0]
+    :actual [(deep-sum 7) (deep-sum []) (deep-sum [[] [[]]])]}]}

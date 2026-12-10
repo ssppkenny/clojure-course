@@ -1,0 +1,16 @@
+{:id :clojure/shared-skills
+ :title "Exercise 4: set operations"
+ :setup "(require '[clojure.set :as set])"
+ :checks
+ [{:name "shared skills"
+    :expect #{:sql :git}
+    :actual (shared #{:clojure :sql :git} #{:sql :git :css})}
+   {:name "skills only the first has"
+    :expect #{:clojure}
+    :actual (only-first #{:clojure :sql :git} #{:sql :git :css})}
+   {:name "all skills"
+    :expect #{:clojure :sql :git :css}
+    :actual (all-skills #{:clojure :sql :git} #{:sql :git :css})}
+   {:name "no overlap"
+    :expect [#{} #{:a}]
+    :actual [(shared #{:a} #{:b}) (only-first #{:a} #{:b})]}]}

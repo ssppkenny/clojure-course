@@ -1,0 +1,12 @@
+{:id :clojure/merge-and-zip
+ :title "Exercise 8: building and combining maps"
+ :checks
+ [{:name "a price list"
+    :expect {"tea" 4 "milk" 2 "bread" 3}
+    :actual (price-list ["tea" "milk" "bread"] [4 2 3])}
+   {:name "two warehouses"
+    :expect {:tea 10 :milk 2 :jam 1}
+    :actual (combine-stock {:tea 4 :milk 2} {:tea 6 :jam 1})}
+   {:name "three warehouses"
+    :expect {:tea 7}
+    :actual (combine-stock {:tea 1} {:tea 2} {:tea 4})}]}

@@ -1,0 +1,18 @@
+{:id :clojure/timeline
+ :title "Exercise 5: a sorted map"
+ :checks
+ [{:name "years come out in order"
+    :expect [1998 2003 2010 2021]
+    :actual (vec (keys (timeline [{:year 2010 :what "park"} {:year 1998 :what "tower"}
+                                  {:year 2021 :what "library"} {:year 2003 :what "bridge"}])))}
+   {:name "it is a sorted map"
+    :expect true
+    :actual (sorted? (timeline [{:year 1 :what "a"}]))}
+   {:name "events since a year"
+    :expect ["bridge" "park" "library"]
+    :actual (since (timeline [{:year 2010 :what "park"} {:year 1998 :what "tower"}
+                              {:year 2021 :what "library"} {:year 2003 :what "bridge"}])
+                  2000)}
+   {:name "order still holds with more than eight entries"
+    :expect (vec (range 20))
+    :actual (vec (keys (timeline (map (fn [y] {:year y :what "x"}) (reverse (range 20))))))}]}

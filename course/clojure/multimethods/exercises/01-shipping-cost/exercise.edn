@@ -1,0 +1,11 @@
+{:id :clojure/shipping-cost
+ :title "Exercise 1: methods and a default"
+ :checks
+ [{:name "the three methods"
+    :expect [5 16 0]
+    :actual [(shipping-cost {:method :standard :kg 3})
+             (shipping-cost {:method :express :kg 3})
+             (shipping-cost {:method :pickup :kg 3})]}
+   {:name "an unknown method"
+    :expect :unknown-method
+    :actual (shipping-cost {:method :drone :kg 1})}]}

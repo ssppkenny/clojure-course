@@ -1,0 +1,9 @@
+{:id :clojure/contains
+ :title "Exercise 3: the contains? trap"
+ :checks
+ [{:name "allowed colours"
+    :expect [true true true]
+    :actual (mapv allowed-colour? ["red" "green" "blue"])}
+   {:name "other colours and positions are not allowed"
+    :expect [false false false]
+    :actual (mapv allowed-colour? ["pink" 1 0])}]}

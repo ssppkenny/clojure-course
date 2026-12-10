@@ -1,0 +1,15 @@
+{:id :clojure/covering
+ :title "Exercise 4: a method for a whole family"
+ :checks
+ [{:name "mammals have fur"
+    :expect [:fur :fur]
+    :actual [(covering {:kind :pet/cat}) (covering {:kind :pet/dog})]}
+   {:name "birds have feathers"
+    :expect :feathers
+    :actual (covering {:kind :pet/parrot})}
+   {:name "the hamster is a mammal"
+    :expect [true :fur]
+    :actual [(isa? animals :pet/hamster :pet/mammal) (covering {:kind :pet/hamster})]}
+   {:name "there are only two methods"
+    :expect 2
+    :actual (count (methods covering))}]}

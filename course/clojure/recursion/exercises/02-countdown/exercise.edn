@@ -1,0 +1,13 @@
+{:id :clojure/countdown
+ :title "Exercise 2: from recursion to loop"
+ :timeout-ms 8000
+ :checks
+ [{:name "small counts"
+    :expect [[3 2 1] [] [1]]
+    :actual [(countdown 3) (countdown 0) (countdown 1)]}
+   {:name "the result is a vector"
+    :expect true
+    :actual (vector? (countdown 5))}
+   {:name "a large count does not blow the stack"
+    :expect [200000 200000 1]
+    :actual (let [v (countdown 200000)] [(count v) (first v) (peek v)])}]}

@@ -1,0 +1,12 @@
+{:id :clojure/more-shapes
+ :title "Exercise 6: extending a multimethod"
+ :checks
+ [{:name "the new shapes"
+    :expect [6 9]
+    :actual [(area {:shape :triangle :base 4 :height 3}) (area {:shape :square :side 3})]}
+   {:name "the old shapes still work"
+    :expect 12
+    :actual (area {:shape :rect :w 3 :h 4})}
+   {:name "four methods in all"
+    :expect 4
+    :actual (count (methods area))}]}

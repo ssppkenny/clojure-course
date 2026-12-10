@@ -71,7 +71,7 @@ class.
 The dispatch function can be anything: a keyword as above, or a function that looks at the whole argument.
 Whatever it returns selects the method. A method for the dispatch value `:default` catches everything else; without
 one, an unknown value throws an exception. Methods can be added later, even from another file, which makes
-multimethods a good extension point.
+multimethods a good extension point. The lesson [Multimethods and Hierarchies](/lesson/clojure/multimethods) goes much further.
 
 ## Calling yourself, safely
 
@@ -98,7 +98,8 @@ a separate function, binding the starting values:
 ```
 
 `recur` is Clojure's general-purpose loop. Treat it as a **last resort**: before long you will know higher-level
-functions for most jobs, and they read better.
+functions for most jobs, and they read better. The lesson [Recursion](/lesson/clojure/recursion) covers `recur`, tail
+position and `trampoline` in depth.
 
 ## Documenting a function
 

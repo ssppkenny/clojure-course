@@ -1,0 +1,18 @@
+{:id :clojure/checkout-line
+ :title "Exercise 2: a checkout line"
+ :checks
+ [{:name "first come, first served"
+    :expect ["Ana" ["Bo" "Cy"]]
+    :actual (let [[who rest-line] (serve (-> empty-line (join "Ana") (join "Bo") (join "Cy")))]
+              [who (vec rest-line)])}
+   {:name "the line is still a queue after serving, so new customers go to the back"
+    :expect ["Bo" "Cy" "Dee"]
+    :actual (let [[_ l] (serve (-> empty-line (join "Ana") (join "Bo") (join "Cy")))]
+              (vec (join l "Dee")))}
+   {:name "it really is a queue"
+    :expect [true true]
+    :actual [(instance? clojure.lang.PersistentQueue empty-line)
+             (instance? clojure.lang.PersistentQueue (second (serve (join empty-line "Ana"))))]}
+   {:name "serving an empty line"
+    :expect nil
+    :actual (first (serve empty-line))}]}

@@ -1,0 +1,10 @@
+{:id :clojure/turnstile
+ :title "Exercise 6: a trampoline"
+ :timeout-ms 10000
+ :checks
+ [{:name "a few events"
+    :expect [:locked :unlocked :locked :unlocked]
+    :actual [(final-state []) (final-state [:coin]) (final-state [:coin :push]) (final-state [:push :coin :coin])]}
+   {:name "a million events do not blow the stack"
+    :expect :unlocked
+    :actual (final-state (take 1000001 (cycle [:coin :push])))}]}

@@ -1,0 +1,9 @@
+{:id :clojure/digit-sum
+ :title "Exercise 1: base case and step"
+ :checks
+ [{:name "single digits"
+    :expect [0 7]
+    :actual [(digit-sum 0) (digit-sum 7)]}
+   {:name "several digits"
+    :expect [10 45 1]
+    :actual [(digit-sum 1234) (digit-sum 99999) (digit-sum 1000000)]}]}

@@ -1,0 +1,16 @@
+{:id :clojure/undo
+ :title "Exercise 1: an undo stack"
+ :checks
+ [{:name "the newest action"
+    :expect [:save nil]
+    :actual [(last-action [:open :type :save]) (last-action [])]}
+   {:name "undo removes the newest action and keeps a vector"
+    :expect [[:open :type] true]
+    :actual (let [h (undo [:open :type :save])] [h (vector? h)])}
+   {:name "undo on an empty history"
+    :expect []
+    :actual (undo [])}
+   {:name "it is fast on a long history"
+    :expect [99998 99998]
+    :actual (let [h (vec (range 100000))]
+              [(last-action (undo h)) (count (undo (undo h)))])}]}

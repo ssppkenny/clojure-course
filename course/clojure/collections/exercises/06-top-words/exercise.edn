@@ -1,0 +1,12 @@
+{:id :clojure/top-words
+ :title "Exercise 6: counting with frequencies"
+ :checks
+ [{:name "the most common words"
+    :expect [["tea" 3] ["milk" 2]]
+    :actual (top-words "Tea and milk. More tea, more milk? Tea!" 2)}
+   {:name "case does not matter"
+    :expect [["the" 2]]
+    :actual (top-words "The cat and the hat" 1)}
+   {:name "the result is a vector of pairs"
+    :expect true
+    :actual (vector? (top-words "a b a" 2))}]}

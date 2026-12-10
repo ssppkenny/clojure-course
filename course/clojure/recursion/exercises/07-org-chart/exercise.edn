@@ -1,0 +1,11 @@
+{:id :clojure/org-chart
+ :title "Exercise 7: walking a tree of maps"
+ :checks
+ [{:name "a small organization, depth first"
+    :expect ["Ana" "Bo" "Dee" "Eli" "Cy"]
+    :actual (vec (all-names {:name "Ana"
+                             :reports [{:name "Bo" :reports [{:name "Dee"} {:name "Eli" :reports []}]}
+                                       {:name "Cy"}]}))}
+   {:name "one person"
+    :expect ["Solo"]
+    :actual (vec (all-names {:name "Solo"}))}]}

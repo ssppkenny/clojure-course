@@ -1,0 +1,9 @@
+{:id :clojure/depth
+ :title "Exercise 5: how deep is it?"
+ :checks
+ [{:name "flat things"
+    :expect [0 1 1]
+    :actual [(depth 5) (depth []) (depth [1 2])]}
+   {:name "nested things"
+    :expect [3 3 2]
+    :actual [(depth [1 [2 [3]]]) (depth [[[]] 1]) (depth [[1] [2] [3]])]}]}

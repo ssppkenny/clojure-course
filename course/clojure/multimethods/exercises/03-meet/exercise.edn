@@ -1,0 +1,9 @@
+{:id :clojure/meet
+ :title "Exercise 3: dispatching on two arguments"
+ :checks
+ [{:name "the order of the arguments matters"
+    :expect ["the cat hisses" "the dog chases the cat"]
+    :actual [(meet {:kind :cat} {:kind :dog}) (meet {:kind :dog} {:kind :cat})]}
+   {:name "two dogs, and the rest"
+    :expect ["the dogs play" "they ignore each other" "they ignore each other"]
+    :actual [(meet {:kind :dog} {:kind :dog}) (meet {:kind :cat} {:kind :cat}) (meet {:kind :fish} {:kind :dog})]}]}

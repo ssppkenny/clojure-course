@@ -1,0 +1,26 @@
+{:id :clojure/maze
+ :title "Exercise 8: capstone, the shortest way out"
+ :timeout-ms 10000
+ :checks
+ [{:name "a small maze"
+    :expect 4
+    :actual (shortest-path ["..#"
+                            ".##"
+                            "..."])}
+   {:name "the shortest of several ways"
+    :expect 8
+    :actual (shortest-path ["....."
+                            ".###."
+                            "....."
+                            ".###."
+                            "....."])}
+   {:name "no way through"
+    :expect nil
+    :actual (shortest-path [".#"
+                            "#."])}
+   {:name "a one-square maze"
+    :expect 0
+    :actual (shortest-path ["."])}
+   {:name "a large open field"
+    :expect 98
+    :actual (shortest-path (vec (repeat 50 (apply str (repeat 50 \.)))))}]}

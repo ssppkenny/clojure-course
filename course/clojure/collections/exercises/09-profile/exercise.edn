@@ -1,0 +1,9 @@
+{:id :clojure/profile
+ :title "Exercise 9: nested maps and select-keys"
+ :checks
+ [{:name "a full user"
+    :expect {:name "Ana" :email "ana@example.org"}
+    :actual (public-profile {:name "Ana" :password "x" :contact {:email "ana@example.org" :phone "123"}})}
+   {:name "no contact details at all"
+    :expect {:name "Bo" :email "none"}
+    :actual (public-profile {:name "Bo" :password "y"})}]}

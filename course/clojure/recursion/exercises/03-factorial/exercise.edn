@@ -1,0 +1,12 @@
+{:id :clojure/factorial
+ :title "Exercise 3: tail position"
+ :checks
+ [{:name "small factorials"
+    :expect [1 1 6 3628800]
+    :actual (mapv factorial [0 1 3 10])}
+   {:name "beyond the range of a long"
+    :expect 15511210043330985984000000N
+    :actual (factorial 25)}
+   {:name "1000! has 2568 digits"
+    :expect 2568
+    :actual (count (str (factorial 1000)))}]}

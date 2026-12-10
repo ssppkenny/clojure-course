@@ -1,0 +1,9 @@
+{:id :clojure/prefer
+ :title "Exercise 5: breaking a tie"
+ :checks
+ [{:name "the bat flies"
+    :expect :flies
+    :actual (moves {:kind :zoo/bat})}
+   {:name "the others are unchanged"
+    :expect [:walks :flies]
+    :actual [(moves {:kind :zoo/mole}) (moves {:kind :zoo/sparrow})]}]}

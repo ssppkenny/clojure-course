@@ -1,0 +1,10 @@
+{:id :clojure/by-customer
+ :title "Exercise 7: grouping"
+ :checks
+ [{:name "the largest order per customer"
+    :expect {"Ana" 12 "Bo" 30}
+    :actual (biggest-order [{:customer "Ana" :total 12} {:customer "Bo" :total 5}
+                            {:customer "Ana" :total 8} {:customer "Bo" :total 30}])}
+   {:name "no orders"
+    :expect {}
+    :actual (biggest-order [])}]}

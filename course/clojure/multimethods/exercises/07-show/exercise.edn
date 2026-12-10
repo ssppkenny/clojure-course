@@ -1,0 +1,15 @@
+{:id :clojure/show
+ :title "Exercise 7: dispatching on classes"
+ :checks
+ [{:name "numbers of every kind"
+    :expect ["#3" "#2.5" "#1/2"]
+    :actual [(show 3) (show 2.5) (show 1/2)]}
+   {:name "vectors, small and large"
+    :expect ["[2 items]" "[100 items]"]
+    :actual [(show [1 2]) (show (vec (range 100)))]}
+   {:name "the existing methods"
+    :expect ["\"hi\"" "?"]
+    :actual [(show "hi") (show :k)]}
+   {:name "one method per family"
+    :expect 4
+    :actual (count (methods show))}]}
