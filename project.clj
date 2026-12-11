@@ -9,7 +9,8 @@
                  [http-kit "2.8.0"]
                  [metosin/reitit-ring "0.7.2"]
                  [hiccup "2.0.0-RC4"]
-                 [org.commonmark/commonmark "0.24.0"]]
+                 [org.commonmark/commonmark "0.24.0"]
+                 [org.commonmark/commonmark-ext-gfm-tables "0.24.0"]]
   :main ^:skip-aot clojure-course.core
   :target-path "target/%s"
   :profiles {:uberjar {:aot :all

@@ -2,12 +2,16 @@
   (:require [clojure-course.progress :as progress]
             [hiccup2.core :as h]
             [hiccup.util :refer [raw-string]])
-  (:import (org.commonmark.parser Parser)
+  (:import (org.commonmark.ext.gfm.tables TablesExtension)
+           (org.commonmark.parser Parser)
            (org.commonmark.renderer.html HtmlRenderer)))
 
-(def ^:private parser (.build (Parser/builder)))
+;; GitHub-style tables (| a | b |) are part of the lesson format
+(def ^:private extensions [(TablesExtension/create)])
+
+(def ^:private parser (.build (doto (Parser/builder) (.extensions extensions))))
 ;; no raw HTML from content: escape it, so a lesson can never inject markup
-(def ^:private renderer (.build (doto (HtmlRenderer/builder) (.escapeHtml true))))
+(def ^:private renderer (.build (doto (HtmlRenderer/builder) (.escapeHtml true) (.extensions extensions))))
 
 (defn md [text]
   (raw-string (.render renderer (.parse parser text))))

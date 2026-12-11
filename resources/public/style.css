@@ -28,3 +28,8 @@ section.exercise { scroll-margin-top: 1rem; }
 .CodeMirror-matchingbracket { background: #c4e8c4; color: inherit !important; text-decoration: none; outline: 1px solid #6fb36f; }
 .CodeMirror-nonmatchingbracket { background: #f6c6c6; color: inherit !important; outline: 1px solid #d66; }
 pre code.language-clojure { background: transparent; }
+
+/* tables in lesson text */
+table { border-collapse: collapse; margin: 1rem 0; }
+th, td { border: 1px solid #ccc; padding: .3rem .7rem; text-align: left; vertical-align: top; }
+th { background: #f2f2f2; }
