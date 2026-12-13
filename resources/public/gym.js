@@ -43,6 +43,7 @@
         autoCloseBrackets: '()[]{}""',
         viewportMargin: Infinity,
       });
+      courseParinfer.attach(sec.editor);
     }
     const editor = sec.editor;
     editor.setValue('');

@@ -101,6 +101,7 @@
        [["/" {:get (fn [_] (html (render/index-page (course-fn))))}]
        ["/style.css" {:get (static "style.css" "text/css")}]
        ["/app.js" {:get (static "app.js" "text/javascript")}]
+       ["/parinfer-setup.js" {:get (static "parinfer-setup.js" "text/javascript")}]
        ["/vendor/*path" {:get vendor}]
        ["/lesson/:track/:lesson"
         {:get (with-lesson (fn [l _] (html (render/lesson-page (course-fn) l))))}]

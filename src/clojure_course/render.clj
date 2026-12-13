@@ -82,6 +82,15 @@
      [:p [:button.solution "Show solution"]]
      [:div.solution-box]]))
 
+(def ^:private editor-scripts
+  (concat (for [f ["codemirror.js" "clojure.js" "matchbrackets.js" "closebrackets.js" "runmode.js"]]
+            (str "/vendor/codemirror/" f))
+          ["/vendor/parinfer/parinfer.js" "/vendor/parinfer/parinfer-codemirror.js" "/parinfer-setup.js"]))
+
+(def ^:private parinfer-switch
+  [:label.parinfer {:title "Indent, and the closing brackets follow. Tab and Shift+Tab move code in and out."}
+   [:input {:type "checkbox" :id "parinfer"}] " Parinfer"])
+
 (defn lesson-page [course lesson]
   (let [{:keys [track slug title theory exercises]} lesson
         lessons (:lessons (first (filter #(= track (:slug %)) course)))
@@ -91,13 +100,14 @@
     (layout (str title " | Clojure course")
             [:p.nav [:a {:href "/"} "All lessons"]
              (when prev [:span " | " [:a {:href (str "/lesson/" track "/" (:slug prev))} "Previous"]])
-             (when next [:span " | " [:a {:href (str "/lesson/" track "/" (:slug next))} "Next"]])]
+             (when next [:span " | " [:a {:href (str "/lesson/" track "/" (:slug next))} "Next"]])
+             (when (seq exercises) [:span " | " parinfer-switch])]
             [:h1 title]
             [:div.theory (md theory)]
             (map-indexed (fn [i e] (exercise-section lesson i e)) exercises)
             ;; the editor (CodeMirror, bundled so that the course works offline), then our script
-            (for [f ["codemirror.js" "clojure.js" "matchbrackets.js" "closebrackets.js" "runmode.js"]]
-              [:script {:src (str "/vendor/codemirror/" f)}])
+            (for [f editor-scripts]
+              [:script {:src f}])
             [:script {:src "/app.js"}])))
 
 (defn check-fragment [{:keys [status error out results pass?]}]
@@ -128,8 +138,6 @@
        [:p.error error])])))
 
 ;; --- the Gym ----------------------------------------------------------------
-
-(def ^:private editor-files ["codemirror.js" "clojure.js" "matchbrackets.js" "closebrackets.js" "runmode.js"])
 
 (defn- deck-counts [deck now]
   (frequencies (map #(gym/status (progress/get-progress (:key %)) now) (:cards deck))))
@@ -174,7 +182,7 @@
   "One round: all cards are in the page, gym.js shows them one at a time."
   [title rule cards practice?]
   (layout (str title " | Gym")
-          [:p.nav [:a {:href "/gym"} "Gym"] " | " [:a {:href "/"} "All lessons"]]
+          [:p.nav [:a {:href "/gym"} "Gym"] " | " [:a {:href "/"} "All lessons"] " | " parinfer-switch]
           [:h1 title]
           (when rule [:div.rule (md rule)])
           (when practice?
@@ -185,8 +193,8 @@
            [:h2 "Round finished"]
            [:p.score]
            [:p [:a {:href ""} "Another round"] " | " [:a {:href "/gym"} "Back to the Gym"]]]
-          (for [f editor-files]
-            [:script {:src (str "/vendor/codemirror/" f)}])
+          (for [f editor-scripts]
+            [:script {:src f}])
           [:script {:src "/gym.js"}]))
 
 (defn gym-check-fragment [{:keys [verdict error got want]} sig]

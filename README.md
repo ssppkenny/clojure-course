@@ -24,8 +24,12 @@ time limit), ask for **hints** one at a time, and look at the **solution**. Your
 and your progress in `progress.edn` (not committed).
 
 The editor colours Clojure code and highlights the bracket next to the cursor and its partner (red when it has
-none); brackets and double quotes close themselves. **Shift+Enter** runs, **Ctrl+Enter** (or Cmd+Enter) checks, and
+none); double quotes close themselves. **Shift+Enter** runs, **Ctrl+Enter** (or Cmd+Enter) checks, and
 **Tab** indents. It is CodeMirror 5, bundled in `resources/public/vendor/` so that the course works offline.
+
+[Parinfer](https://shaunlebron.github.io/parinfer/) is on in every editor: you indent, and it places the closing
+brackets (shown dimmed). **Tab** and **Shift+Tab** move a line into or out of the form above it. The **Parinfer**
+checkbox at the top of a page turns it off, and brackets then close themselves as you type them.
 
 ## The Gym
 

@@ -37,3 +37,8 @@ th { background: #f2f2f2; }
 /* the Gym */
 section.card .task { font-size: 1.15em; }
 .decks td:not(:first-child) { text-align: right; }
+
+/* Parinfer: the brackets it manages are dimmed, a bracket it can't place is marked */
+.parinfer { cursor: pointer; }
+.parinfer-paren-trail { opacity: .45; }
+.parinfer-error { background: #f6c6c6; }

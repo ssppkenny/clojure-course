@@ -58,7 +58,7 @@ const errors = events.filter((e) => e.method === 'Runtime.exceptionThrown'
   || (e.method === 'Runtime.consoleAPICalled' && e.params.type === 'error')
   || (e.method === 'Log.entryAdded' && e.params.entry.level === 'error'));
 check('page loads with no JavaScript errors and no failed requests', errors.length === 0, JSON.stringify(errors.map((e) => e.params).slice(0, 2)).slice(0, 300));
-check('every exercise has an editor (5 on this page)', (await ev(`document.querySelectorAll('.CodeMirror').length`)) === 5);
+check('every exercise has an editor (7 on this page)', (await ev(`document.querySelectorAll('.CodeMirror').length`)) === 7);
 check('the plain textarea is hidden behind it', await ev(`getComputedStyle(document.querySelector('textarea.code')).display === 'none'`));
 
 // --- colours
@@ -67,7 +67,7 @@ check('the starter code in the editor is coloured', tokens.length >= 3, JSON.str
 console.log('      first tokens:', JSON.stringify(tokens));
 const staticBlocks = await ev(`document.querySelectorAll('.theory pre code.language-clojure span[class*="cm-"]').length`);
 check('code blocks in the lesson text are coloured too', staticBlocks > 50, String(staticBlocks));
-check('and their text is unchanged', await ev(`document.querySelector('.theory pre code.language-clojure').textContent.trim() === '(println "Hello, world!")       ; Say hi.'`));
+check('and their text is unchanged', await ev(`document.querySelector('.theory pre code.language-clojure').textContent.trim() === '(println "Hello, Clojure!")'`));
 
 // --- bracket matching
 await ev(`(() => { const cm = ${CM(0)}; cm.setValue('(a [b] c)'); cm.focus(); cm.setCursor({line: 0, ch: 0}); })()`); await sleep(150);
@@ -84,6 +84,19 @@ await focus(0); await typeText('(str "hi")');
 check('a " closes itself and typing the closing " goes over it', (await value(0)) === '(str "hi")', JSON.stringify(await value(0)));
 await focus(0); await typeText("'(1 2)");
 check("the quote character ' does not pair up (it is Clojure's quote)", (await value(0)) === "'(1 2)", JSON.stringify(await value(0)));
+
+// --- Parinfer
+await focus(0); await typeText('(defn f [x');
+check('Parinfer closes what you open', (await value(0)) === '(defn f [x])', JSON.stringify(await value(0)));
+await focus(0); await typeText('(let [a 1'); await key('Enter', { code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' });
+await typeText('b 2]'); await key('Enter', { code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' });
+await typeText('(+ a b'); await sleep(200);
+check('indented lines stay inside the form, and the closers follow',
+  /^\(let \[a 1\n +b 2\]\n +\(\+ a b\)\)$/.test(await value(0)), JSON.stringify(await value(0)));
+await ev(`document.getElementById('parinfer').click()`);
+await focus(0); await typeText('(a');
+check('with Parinfer off the brackets still close themselves', (await value(0)) === '(a)', JSON.stringify(await value(0)));
+await ev(`document.getElementById('parinfer').click()`);
 
 // --- keys
 await focus(0); await key('Tab', { code: 'Tab', windowsVirtualKeyCode: 9 });

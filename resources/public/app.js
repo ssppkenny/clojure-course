@@ -38,6 +38,7 @@
       },
     });
     editor.on('change', () => localStorage.setItem(draftKey, editor.getValue()));
+    courseParinfer.attach(editor);
 
     async function send(kind) {
       out.innerHTML = '<p>Running…</p>';
