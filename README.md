@@ -52,10 +52,12 @@ The cards are in `course/gym/`, one file per deck.
 
 ## Working with data
 
-Part V of the course has four lessons on data work: plain Clojure with `data.csv`, tables with
-[Tablecloth](https://scicloj.github.io/noj/noj_book.tablecloth_table_processing.html), grouping and joining, and
-statistics with kixi.stats. The Gym has a deck for Tablecloth. In the Scratchpad, `tc/`, `k/` and `csv/` are ready as
-soon as you use them; the first run that loads Tablecloth takes a few seconds.
+Part V of the course has six lessons on data work: plain Clojure with `data.csv`, tables with
+[Tablecloth](https://scicloj.github.io/noj/noj_book.tablecloth_table_processing.html), grouping and joining,
+statistics with kixi.stats, and two on SQL with [HoneySQL](https://github.com/seancorfield/honeysql), run against
+SQLite held in memory, so there is no database to install. The Gym has a deck for Tablecloth and one for HoneySQL. In
+the Scratchpad, `tc/`, `k/`, `csv/`, `sql/`, `h/`, `jdbc/` and `rs/` are ready as soon as you use them; the first run
+that loads a library takes a few seconds.
 
 ## The contents
 

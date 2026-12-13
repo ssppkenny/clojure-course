@@ -66,7 +66,7 @@
         (let [form (read {:eof ::eof} r)]
           (if (= ::eof form) forms (recur (conj forms form))))))))
 
-(def ^:private aliases {"str" "clojure.string" "set" "clojure.set" "tc" "tablecloth.api" "clojure.core" nil})
+(def ^:private aliases {"str" "clojure.string" "set" "clojure.set" "tc" "tablecloth.api" "sql" "honey.sql" "clojure.core" nil})
 
 (defn- full-name [sym]
   (let [ns (namespace sym)]

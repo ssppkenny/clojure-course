@@ -57,3 +57,9 @@
     (is (= :ok (:status r)))
     (is (str/includes? (:value (first (:forms r))) "| :x |"))
     (is (= "2.0" (:value (second (:forms r)))))))
+
+(deftest sql-is-ready-when-used
+  (let [r (ev/scratch! "(def db (jdbc/get-connection \"jdbc:sqlite::memory:\"))\n(jdbc/execute! db (sql/format {:select [[[:+ 1 1] :two]]}) {:builder-fn rs/as-unqualified-lower-maps})\n(h/select :a)" 5000)]
+    (is (= :ok (:status r)))
+    (is (= "[{:two 2}]" (:value (second (:forms r)))))
+    (is (= "{:select [:a]}" (:value (nth (:forms r) 2))))))

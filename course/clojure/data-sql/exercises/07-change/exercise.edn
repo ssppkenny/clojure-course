@@ -1,0 +1,15 @@
+{:id :clojure/change
+ :title "Exercise 7: changing data"
+ :timeout-ms 10000
+ :setup "(require '[honey.sql :as sql] '[honey.sql.helpers :as h] '[next.jdbc :as jdbc] '[next.jdbc.result-set :as rs])\n(def db (jdbc/get-connection \"jdbc:sqlite::memory:\"))\n(defn run [query]\n  (jdbc/execute! db (sql/format query) {:builder-fn rs/as-unqualified-lower-maps}))\n(defn reset-db! []\n  (doseq [statement [\"drop table if exists orders\"\n                     \"drop table if exists customers\"\n                     \"create table customers (customer text, city text)\"\n                     \"create table orders (id integer primary key, customer text, item text, amount integer, shipped text)\"\n                     \"insert into customers values ('Ann','Oslo'), ('Bo','Rome'), ('Cy','Oslo'), ('Dee','Bern')\"\n                     \"insert into orders (customer, item, amount, shipped) values ('Ann','tea',30,'2026-01-05'), ('Bo','jam',10,null), ('Ann','coffee',20,'2026-01-09'), ('Cy','tea',50,null), ('Bo','tea',5,'2026-02-01'), ('Ann','jam',15,null)\"]]\n    (jdbc/execute! db [statement])))\n(reset-db!)"
+ :checks
+ [{:name "the order is added"
+    :expect [{:customer "Dee" :item "jam" :amount 8}]
+    :actual (do (reset-db!)
+                (run (add-order "Dee" "jam" 8))
+                (run {:select [:customer :item :amount] :from [:orders] :where [:= :id 7]}))}
+   {:name "only that order is shipped"
+    :expect [{:id 2 :shipped "2026-03-01"} {:id 4 :shipped nil}]
+    :actual (do (reset-db!)
+                (run (ship 2 "2026-03-01"))
+                (run {:select [:id :shipped] :from [:orders] :where [:in :id [2 4]] :order-by [[:id :asc]]}))}]}

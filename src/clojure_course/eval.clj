@@ -21,7 +21,9 @@
   (let [java (str (System/getProperty "java.home") "/bin/java")
         cp (System/getProperty "java.class.path")
         ;; async stack traces from learner code go to a log, not the console
-        pb (doto (ProcessBuilder. ^java.util.List [java "-cp" cp "clojure.main" "-m" "clojure-course.worker"])
+        ;; SQLite loads native code; newer Java warns about that unless told it is intended
+        options (if (>= (.feature (Runtime/version)) 17) ["--enable-native-access=ALL-UNNAMED"] [])
+        pb (doto (ProcessBuilder. ^java.util.List (vec (concat [java] options ["-cp" cp "clojure.main" "-m" "clojure-course.worker"])))
              (.redirectError (ProcessBuilder$Redirect/appendTo (java.io.File. "worker.log"))))
         proc (.start pb)
         out (BufferedReader. (InputStreamReader. (.getInputStream proc)))
@@ -134,7 +136,11 @@
   ;; the data libraries take seconds to load, so only when the pad uses them
   [[#"\btc/|tablecloth" "(require '[tablecloth.api :as tc])"]
    [#"\bk/" "(require '[kixi.stats.core :as k])"]
-   [#"\bcsv/" "(require '[clojure.data.csv :as csv])"]])
+   [#"\bcsv/" "(require '[clojure.data.csv :as csv])"]
+   [#"\bsql/" "(require '[honey.sql :as sql])"]
+   [#"\bh/" "(require '[honey.sql.helpers :as h])"]
+   [#"\bjdbc/" "(require '[next.jdbc :as jdbc])"]
+   [#"\brs/" "(require '[next.jdbc.result-set :as rs])"]])
 
 (defn- scratch-setup
   "Required before the pad's code, with the generous time limit of a setup."

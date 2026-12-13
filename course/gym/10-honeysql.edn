@@ -1,0 +1,57 @@
+{:id "honeysql"
+ :title "HoneySQL: queries as maps"
+ :rule "A query is a **map of clauses**, and a condition puts the **operator first**. Write `(sql/format {...})`."
+ :setup "(require '[honey.sql :as sql])"
+ :cards
+ [{:id "select" :fn sql/format
+   :task "Format a query for the columns `name` and `price` of the table `fruit`."
+   :answer "(sql/format {:select [:name :price] :from [:fruit]})"
+   :sig "{:select [columns] :from [table]}"}
+  {:id "where" :fn sql/format
+   :task "All columns of `fruit` where the price is over 3."
+   :answer "(sql/format {:select [:*] :from [:fruit] :where [:> :price 3]})"
+   :sig ":where [operator column value]"}
+  {:id "and" :fn sql/format
+   :task "All columns of `fruit` where the price is over 3 and the origin is `\"Italy\"`, in that order."
+   :answer "(sql/format {:select [:*] :from [:fruit] :where [:and [:> :price 3] [:= :origin \"Italy\"]]})"
+   :sig ":where [:and condition condition]"}
+  {:id "in" :fn sql/format
+   :task "All columns of `fruit` whose name is `\"fig\"` or `\"plum\"`, using `:in`."
+   :answer "(sql/format {:select [:*] :from [:fruit] :where [:in :name [\"fig\" \"plum\"]]})"
+   :sig ":where [:in column [values]]"}
+  {:id "order" :fn sql/format
+   :task "All columns of `fruit`, the most expensive first."
+   :answer "(sql/format {:select [:*] :from [:fruit] :order-by [[:price :desc]]})"
+   :sig ":order-by [[column :desc]]"}
+  {:id "limit" :fn sql/format
+   :task "The first 2 rows of `fruit`, all columns."
+   :answer "(sql/format {:select [:*] :from [:fruit] :limit 2})"
+   :sig ":limit n"}
+  {:id "count" :fn sql/format
+   :task "The number of rows of `fruit`, in a column called `n`."
+   :answer "(sql/format {:select [[[:count :*] :n]] :from [:fruit]})"
+   :sig ":select [[[function column] name]]"}
+  {:id "group" :fn sql/format
+   :task "For each `origin` of `fruit`, the sum of the prices as `total`."
+   :answer "(sql/format {:select [:origin [[:sum :price] :total]] :from [:fruit] :group-by [:origin]})"
+   :sig ":select [column [[:sum column] name]] :group-by [column]"}
+  {:id "having" :fn sql/format
+   :task "The origins of `fruit` that have more than 1 row."
+   :answer "(sql/format {:select [:origin] :from [:fruit] :group-by [:origin] :having [:> [:count :*] 1]})"
+   :sig ":having [operator [function column] value]"}
+  {:id "join" :fn sql/format
+   :task "`f.name` and `c.code`, from `fruit` (as `f`) joined to `countries` (as `c`) where `f.origin` equals `c.country`."
+   :answer "(sql/format {:select [:f.name :c.code] :from [[:fruit :f]] :join [[:countries :c] [:= :f.origin :c.country]]})"
+   :sig ":from [[table alias]] :join [[table alias] condition]"}
+  {:id "insert" :fn sql/format
+   :task "Insert one fruit with the name `\"fig\"` and the price `7`."
+   :answer "(sql/format {:insert-into :fruit :values [{:name \"fig\" :price 7}]})"
+   :sig "{:insert-into table :values [maps]}"}
+  {:id "update" :fn sql/format
+   :task "Set the price of the fruit named `\"fig\"` to `8`."
+   :answer "(sql/format {:update :fruit :set {:price 8} :where [:= :name \"fig\"]})"
+   :sig "{:update table :set {column value} :where condition}"}
+  {:id "delete" :fn sql/format
+   :task "Delete the fruit named `\"fig\"`."
+   :answer "(sql/format {:delete-from :fruit :where [:= :name \"fig\"]})"
+   :sig "{:delete-from table :where condition}"}]}

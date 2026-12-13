@@ -14,7 +14,11 @@
                  ;; the "Working with data" lessons
                  [org.clojure/data.csv "1.1.0"]
                  [scicloj/tablecloth "8.024"]
-                 [kixi/stats "0.5.9"]]
+                 [kixi/stats "0.5.9"]
+                 ;; SQL: queries as data, run against SQLite held in memory
+                 [com.github.seancorfield/honeysql "2.8.85"]
+                 [com.github.seancorfield/next.jdbc "1.4.72"]
+                 [org.xerial/sqlite-jdbc "3.55.0.0"]]
   :main ^:skip-aot clojure-course.core
   :target-path "target/%s"
   :profiles {:uberjar {:aot :all

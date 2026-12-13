@@ -1,0 +1,17 @@
+{:id :clojure/search
+ :title "Exercise 6: optional filters"
+ :timeout-ms 10000
+ :setup "(require '[honey.sql :as sql] '[honey.sql.helpers :as h] '[next.jdbc :as jdbc] '[next.jdbc.result-set :as rs])\n(def db (jdbc/get-connection \"jdbc:sqlite::memory:\"))\n(defn run [query]\n  (jdbc/execute! db (sql/format query) {:builder-fn rs/as-unqualified-lower-maps}))\n(defn reset-db! []\n  (doseq [statement [\"drop table if exists orders\"\n                     \"drop table if exists customers\"\n                     \"create table customers (customer text, city text)\"\n                     \"create table orders (id integer primary key, customer text, item text, amount integer, shipped text)\"\n                     \"insert into customers values ('Ann','Oslo'), ('Bo','Rome'), ('Cy','Oslo'), ('Dee','Bern')\"\n                     \"insert into orders (customer, item, amount, shipped) values ('Ann','tea',30,'2026-01-05'), ('Bo','jam',10,null), ('Ann','coffee',20,'2026-01-09'), ('Cy','tea',50,null), ('Bo','tea',5,'2026-02-01'), ('Ann','jam',15,null)\"]]\n    (jdbc/execute! db [statement])))\n(reset-db!)"
+ :checks
+ [{:name "no filters: everything"
+    :expect [1 2 3 4 5 6]
+    :actual (sort (map :id (run (search {}))))}
+   {:name "by customer"
+    :expect [1 3 6]
+    :actual (sort (map :id (run (search {:customer "Ann"}))))}
+   {:name "by amount"
+    :expect [1 4]
+    :actual (sort (map :id (run (search {:min-amount 30}))))}
+   {:name "both together"
+    :expect [1 3]
+    :actual (sort (map :id (run (search {:customer "Ann" :min-amount 20}))))}]}
