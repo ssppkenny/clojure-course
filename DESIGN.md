@@ -343,6 +343,21 @@ system kept in `progress.edn` under `gym/<deck>/<card>`; practice before a card 
 runs every card's answer, and checks that exchanging its first two arguments fails (unless `:symmetric`), so that each
 card really drills the order.
 
+### Steps
+
+The **Steps** button runs the code with a tap after every stage of each `->`, `->>`, `some->`, `some->>` and `as->`
+(`clojure-course.worker/run-steps`). Only the first pass through a pipeline is recorded. Pipelines that the code itself
+doesn't reach are driven by the `:actual` forms of the exercise's checks.
+
+### The Scratchpad
+
+`/scratch` runs a free editor through `clojure-course.worker/run-each`: each top-level form is evaluated in turn, with
+its own output, value or error, and evaluation stops at the first error. It uses the same fresh namespace and worker as
+the exercises, so definitions last for one run only.
+
+Between runs the worker removes the namespaces the learner's code created, but not libraries from the classpath:
+a precompiled namespace cannot be loaded again once removed.
+
 ## 8. Project layout (Leiningen)
 
 ```

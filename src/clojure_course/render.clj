@@ -38,6 +38,7 @@
 (defn index-page [course]
   (layout "Clojure course"
           [:h1 "Clojure course"]
+          [:p [:a {:href "/scratch"} "Scratchpad"] ": try expressions and function calls, one result each."]
           [:p [:a {:href "/gym"} "Gym"] ": short drills on single functions, so their argument order stays with you."]
           (for [t course
                 :let [starts (reductions + 1 (map (comp count :lessons) (:parts t)))]]
@@ -102,6 +103,7 @@
             [:p.nav [:a {:href "/"} "All lessons"]
              (when prev [:span " | " [:a {:href (str "/lesson/" track "/" (:slug prev))} "Previous"]])
              (when next [:span " | " [:a {:href (str "/lesson/" track "/" (:slug next))} "Next"]])
+             [:span " | " [:a {:href "/scratch" :target "_blank"} "Scratchpad"]]
              (when (seq exercises) [:span " | " parinfer-switch])]
             [:h1 title]
             [:div.theory (md theory)]
@@ -241,3 +243,48 @@
 (defn gym-peek-fragment [label code]
   (raw-string
    (h/html [:div label [:pre [:code.language-clojure code]]])))
+
+;; --- the Scratchpad ---------------------------------------------------------
+
+(def ^:private scratch-example
+  ";; Press Shift+Enter: every expression shows its result.
+;; (doc update) shows a function's arguments.
+
+(def scores {\"ann\" 3 \"bo\" 5})
+
+(update scores \"ann\" inc)
+
+(->> (vals scores)
+     (map inc)
+     (reduce +))")
+
+(defn scratch-page []
+  (layout "Scratchpad | Clojure course"
+          [:p.nav [:a {:href "/"} "All lessons"] " | " [:a {:href "/gym"} "Gym"] " | " parinfer-switch]
+          [:h1 "Scratchpad"]
+          [:p "Try things out. Each run starts fresh, so keep a " [:code "def"] " in the pad for as long as you need it. "
+           [:code "str/"] " and " [:code "set/"] " are ready to use."]
+          [:section.scratch
+           [:textarea.code {:spellcheck "false" :data-example scratch-example :rows 14}]
+           [:p.buttons
+            [:button.run "Run (Shift+Enter)"] " "
+            [:button.steps {:title "Show the value after each step of a -> or ->> pipeline"} "Steps"] " "
+            [:button.clear "Clear"]]
+           [:div.output]]
+          (for [f editor-scripts]
+            [:script {:src f}])
+          [:script {:src "/scratch.js"}]))
+
+(defn scratch-fragment [{:keys [status error forms skipped]}]
+  (raw-string
+   (h/html
+    [:div
+     (for [{:keys [source out value] form-error :error} forms]
+       [:div {:class (if form-error "result fail" "result")}
+        (when (seq source) [:pre [:code.language-clojure source]])
+        (when (seq out) [:pre.out out])
+        (if form-error [:p.error form-error] [:pre.value "=> " value])])
+     (when (pos? (or skipped 0))
+       [:p.count (str skipped " more not run, because of the error above.")])
+     (when (and error (not= :ok status)) [:p.error error])
+     (when (and (= :ok status) (empty? forms)) [:p.count "Nothing to run yet."])])))

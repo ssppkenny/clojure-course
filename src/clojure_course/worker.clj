@@ -25,11 +25,19 @@
 (defonce ^:private before (atom nil))       ; namespaces that existed before the last session started
 (defonce ^:private specs-before (atom nil)) ; keys of the spec registry before the last session started
 
+(defn- library?
+  "True for a namespace that comes from a file on the classpath."
+  [sym]
+  (let [path (.replace (.replace (name sym) \- \_) \. \/)]
+    (boolean (some #(.getResource (.getContextClassLoader (Thread/currentThread)) (str path %))
+                   [".clj" ".cljc" "__init.class"]))))
+
 (defn fresh-ns!
   "Starts a clean session for one exercise. Every namespace that the previous session
-  created (the exercise's own, and any the learner made with ns or loaded with require)
-  is removed, and also forgotten by require, so a stale definition can never make a later
-  attempt pass. Then creates ns-sym, refers clojure.core into it and makes it current."
+  created (the exercise's own, and any the learner made with ns) is removed, and also
+  forgotten by require, so a stale definition can never make a later attempt pass.
+  Libraries stay loaded: a precompiled one cannot be loaded again once removed.
+  Then creates ns-sym, refers clojure.core into it and makes it current."
   [ns-sym]
   ;; the spec registry is JVM-wide: forget what the previous session registered
   (when-let [b @specs-before]
@@ -38,7 +46,8 @@
   (reset! specs-before (set (keys (s/registry))))
   (let [loaded-libs @#'clojure.core/*loaded-libs*]
     (doseq [n (when-let [b @before] (remove b (all-ns)))
-            :let [sym (ns-name n)]]
+            :let [sym (ns-name n)]
+            :when (not (library? sym))]
       (remove-ns sym)
       (dosync (alter loaded-libs disj sym)))
     (reset! before (set (all-ns)))
@@ -211,6 +220,40 @@
       (catch Throwable t
         (failed-step! (message t))
         (report (message t))))))
+
+;; --- the Scratchpad: every expression with its own result -------------------------
+
+(defn- shorten [s] (if (< 2000 (count s)) (str (subs s 0 2000) " ...") s))
+
+(defn- run-form [form]
+  (let [out (java.io.StringWriter.)
+        result (try (binding [*out* out *err* out]
+                      ;; printing the value is what realizes a lazy sequence, so it belongs here
+                      {:value (shorten (show (eval form)))})
+                    (catch Throwable t
+                      {:error (or (ex-message (ex-cause t)) (ex-message t) (str (class t)))}))]
+    (assoc result :out (shorten (str out)))))
+
+(defn run-each
+  "Evaluate the forms one by one and stop at the first that throws.
+  {:forms [{:source :value :out :error}], :skipped number-of-forms-not-run}"
+  [code]
+  (let [reader (clojure.lang.LineNumberingPushbackReader. (java.io.StringReader. code))
+        next-form #(try (binding [*read-eval* false] (read+string {:eof ::eof} reader))
+                        (catch Throwable t [::unreadable (or (ex-message (ex-cause t)) (ex-message t))]))]
+    (loop [done []]
+      (let [[form source] (next-form)]
+        (cond
+          (= ::eof form) {:forms done :skipped 0}
+          (= ::unreadable form) {:forms (conj done {:source "" :out "" :error source}) :skipped 0}
+          :else (let [;; comments above an expression are not part of what is shown with its result
+                      source (.replaceFirst ^String source "\\A(?:\\s*;[^\\n]*\\n)+\\s*" "")
+                      result (assoc (run-form form) :source source)
+                      done (conj done result)]
+                  (if (:error result)
+                    {:forms done
+                     :skipped (count (take-while #(not (#{::eof ::unreadable} (first %))) (repeatedly next-form)))}
+                    (recur done))))))))
 
 (defn- warm-up! []
   (try (doall (s/exercise int? 1)) (catch Throwable _)))

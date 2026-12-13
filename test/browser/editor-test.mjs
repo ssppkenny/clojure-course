@@ -148,6 +148,17 @@ await ev(`${CM(3)}.setValue('(def draft-test 123)')`); await sleep(100);
 await load('/lesson/clojure/01-hello-clojure');
 check('a draft survives a reload', (await value(3)) === '(def draft-test 123)', JSON.stringify(await value(3)));
 
+// --- the Scratchpad
+await load('/scratch');
+await ev(`document.querySelector('.scratch .CodeMirror').CodeMirror.setValue('(def a 2)\\n; note\\n(* a 21)')`);
+await ev(`document.querySelector('.scratch .run').click()`);
+check('the Scratchpad shows a result for every expression',
+  await waitFor(`[...document.querySelectorAll('.scratch .output pre.value')].map(e => e.textContent).join('|').endsWith('=> 42')
+                 && document.querySelectorAll('.scratch .output .result').length === 2`));
+await load('/scratch');
+check('and keeps the text between visits',
+  (await ev(`document.querySelector('.scratch .CodeMirror').CodeMirror.getValue()`)).startsWith('(def a 2)'));
+
 // --- the other kinds of pages load without errors
 const noErrors = () => events.filter((e) => e.method === 'Runtime.exceptionThrown'
   || (e.method === 'Runtime.consoleAPICalled' && e.params.type === 'error')

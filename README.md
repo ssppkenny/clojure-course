@@ -34,6 +34,12 @@ your code doesn't call, it uses the calls made by the exercise's checks.
 brackets (shown dimmed). **Tab** and **Shift+Tab** move a line into or out of the form above it. The **Parinfer**
 checkbox at the top of a page turns it off, and brackets then close themselves as you type them.
 
+## The Scratchpad
+
+`http://127.0.0.1:8080/scratch` is for trying small things. **Shift+Enter** runs the pad and every expression shows its
+own result and output; **Steps** works as in the exercises. Each run starts fresh and has a time limit of five seconds.
+`str/`, `set/` and `doc` are ready to use. The text is kept in the browser.
+
 ## The Gym
 
 `http://127.0.0.1:8080/gym` has short drills for remembering argument order. Each card names one function and asks for

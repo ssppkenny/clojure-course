@@ -46,3 +46,7 @@ section.card .task { font-size: 1.15em; }
 /* Steps: one row per stage of a pipeline */
 .steps td:first-child { white-space: nowrap; }
 .steps td { font-size: .9em; }
+
+/* the Scratchpad */
+.scratch .CodeMirror { min-height: 14em; }
+.scratch .result pre { margin: .3rem 0; }

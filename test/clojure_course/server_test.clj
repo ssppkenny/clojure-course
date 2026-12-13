@@ -38,3 +38,9 @@
       (is (= 10 (count (re-seq #"data-card=" body))) deck)))
   (is (= 404 (:status (get! "/gym/no-such-deck"))))
   (is (str/includes? (:body (get! "/")) "href=\"/gym\"")))
+
+(deftest scratchpad-page
+  (let [body (:body (get! "/scratch"))]
+    (is (str/includes? body "/scratch.js"))
+    (is (str/includes? body "/parinfer-setup.js")))
+  (is (str/includes? (:body (get! "/")) "href=\"/scratch\"")))

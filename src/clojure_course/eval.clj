@@ -130,6 +130,29 @@
             (assoc r :error error :pipelines pipelines :status (if error :error :ok)))
           (assoc r :pipelines []))))))
 
+(def ^:private scratch-setup
+  "(require '[clojure.string :as str] '[clojure.set :as set] '[clojure.repl :refer [doc source apropos find-doc]])")
+
+(defn scratch!
+  "Run the Scratchpad's forms, each with its own result.
+  {:status :ok|:error|:timeout|:crashed, :error, :forms [{:source :value :out :error}], :skipped n}"
+  [code timeout-ms]
+  (if (unbalanced? code)
+    {:status :error :forms []
+     :error "The code ends inside an unfinished form. Check your parentheses."}
+    (locking lock
+      (let [r (load-learner "scratch/pad" scratch-setup
+                            (str "(clojure-course.worker/run-each " (pr-str code) ")")
+                            timeout-ms)]
+        (if (= :ok (:status r))
+          (merge (select-keys r [:status]) (edn/read-string (:value r)))
+          (assoc r :forms []))))))
+
+(defn scratch-steps!
+  "The Steps button of the Scratchpad."
+  [code timeout-ms]
+  (steps! "scratch/pad" scratch-setup code [] timeout-ms))
+
 (defn- check-form [{:keys [name expect actual]}]
   (str "(clojure-course.worker/run-check " (pr-str name)
        " (fn [] " (pr-str expect) ") (fn [] " (pr-str actual) "))"))

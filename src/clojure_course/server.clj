@@ -101,6 +101,10 @@
        [["/" {:get (fn [_] (html (render/index-page (course-fn))))}]
        ["/style.css" {:get (static "style.css" "text/css")}]
        ["/app.js" {:get (static "app.js" "text/javascript")}]
+       ["/scratch" {:get (fn [_] (html (render/scratch-page)))}]
+       ["/scratch.js" {:get (static "scratch.js" "text/javascript")}]
+       ["/api/scratch/run" {:post (fn [req] (html (render/scratch-fragment (ev/scratch! (slurp (:body req)) 5000))))}]
+       ["/api/scratch/steps" {:post (fn [req] (html (render/steps-fragment (ev/scratch-steps! (slurp (:body req)) 5000))))}]
        ["/parinfer-setup.js" {:get (static "parinfer-setup.js" "text/javascript")}]
        ["/vendor/*path" {:get vendor}]
        ["/lesson/:track/:lesson"
