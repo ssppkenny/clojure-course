@@ -1,6 +1,7 @@
 (ns clojure-course.server
   (:require [clojure-course.content :as content]
             [clojure-course.eval :as ev]
+            [clojure-course.gym :as gym]
             [clojure-course.progress :as progress]
             [clojure-course.render :as render]
             [clojure.java.io :as io]
@@ -32,8 +33,61 @@
       ((static (str "vendor/" path) (content-type-of path)) req)
       (not-found))))
 
-(defn handler [course-fn]
-  (let [lesson-of (fn [req]
+(def ^:private round-size 10)
+
+(defn- round
+  "The page for one round of a deck, or of all decks mixed."
+  [decks deck-id]
+  (let [now (System/currentTimeMillis)
+        deck (first (filter #(= deck-id (:id %)) decks))
+        mixed? (= deck-id "mixed")]
+    (if-not (or deck mixed?)
+      (not-found)
+      (let [cards (if mixed? (shuffle (mapcat :cards decks)) (:cards deck))
+            progress (into {} (for [c cards] [(:key c) (progress/get-progress (:key c))]))
+            chosen (cond-> (gym/session cards progress now round-size) mixed? shuffle)
+            practice? (every? #(= :later (gym/status (progress (:key %)) now)) chosen)]
+        (html (render/drill-page (if mixed? "Mixed round" (:title deck)) (:rule deck) chosen practice?))))))
+
+(defn- record! [card result]
+  (let [now (System/currentTimeMillis)]
+    (progress/update! (:key card) gym/reschedule now result)))
+
+(defn- gym-routes [gym-fn]
+  (let [with-card (fn [f]
+                    (fn [req]
+                      (let [{:keys [deck card]} (:path-params req)
+                            found (->> (gym-fn)
+                                       (filter #(= deck (:id %)))
+                                       (mapcat :cards)
+                                       (filter #(= card (:id %)))
+                                       first)]
+                        (if found (f found req) (not-found)))))]
+    [["/gym" {:get (fn [_] (html (render/gym-page (gym-fn) (System/currentTimeMillis))))}]
+     ["/gym/:deck" {:get (fn [req] (round (gym-fn) (get-in req [:path-params :deck])))}]
+     ["/gym.js" {:get (static "gym.js" "text/javascript")}]
+     ["/api/gym/check/:deck/:card"
+      {:post (with-card
+               (fn [card req]
+                 (let [r (gym/judge card (slurp (:body req)))
+                       retry? (= "retry=1" (:query-string req))]
+                   (case (:verdict r)
+                     :fail (record! card :miss)
+                     :pass (when-not retry? (record! card :hit))
+                     nil)
+                   (html (render/gym-check-fragment r (:sig card))))))}]
+     ["/api/gym/peek/:deck/:card/:what"
+      {:post (with-card
+               (fn [card req]
+                 (record! card :miss)
+                 (html (case (get-in req [:path-params :what])
+                         "sig" (render/gym-peek-fragment "Signature" (:sig card))
+                         (render/gym-peek-fragment "One answer" (:answer card))))))}]]))
+
+(defn handler
+  ([course-fn] (handler course-fn gym/load-decks))
+  ([course-fn gym-fn]
+   (let [lesson-of (fn [req]
                     (let [{:keys [track lesson]} (:path-params req)]
                       (content/find-lesson (course-fn) track lesson)))
         exercise-of (fn [req]
@@ -43,7 +97,8 @@
         with-ex (fn [f] (fn [req] (if-let [e (exercise-of req)] (f e req) (not-found))))]
     (ring/ring-handler
      (ring/router
-      [["/" {:get (fn [_] (html (render/index-page (course-fn))))}]
+      (into
+       [["/" {:get (fn [_] (html (render/index-page (course-fn))))}]
        ["/style.css" {:get (static "style.css" "text/css")}]
        ["/app.js" {:get (static "app.js" "text/javascript")}]
        ["/vendor/*path" {:get vendor}]
@@ -75,16 +130,21 @@
                 (fn [e _]
                   (progress/update! (:key e) assoc :solution-viewed? true)
                   (text (:solution e))))}]]
+       (gym-routes gym-fn))
       {:conflicts nil})
-     (ring/create-default-handler))))
+     (ring/create-default-handler)))))
 
 (defn start!
   "Starts the server. Binds to 127.0.0.1 only: learner code runs unsandboxed (see DESIGN.md 5.3).
   With reload? the course is re-read from disk on every request."
   [{:keys [port reload?] :or {port 8080}}]
   (let [course (atom (content/load-course))
+        decks (gym/load-decks)
         problems (content/problems @course)]
     (when (seq problems)
       (throw (ex-info "Course content has problems" {:problems problems})))
-    (http/run-server (handler (if reload? content/load-course (fn [] @course)))
+    ;; start the worker JVM now, so that the first answer is not slow
+    (future (ev/run-code! "warm-up" "" "nil" 60000))
+    (http/run-server (handler (if reload? content/load-course (fn [] @course))
+                              (if reload? gym/load-decks (fn [] decks)))
                      {:ip "127.0.0.1" :port port})))

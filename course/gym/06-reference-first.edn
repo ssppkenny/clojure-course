@@ -1,0 +1,70 @@
+{:id "reference-first"
+ :title "Reference first, then function, then extras"
+ :rule "The **reference** comes first, then the function, then its extra arguments, just like `update`."
+ :cards
+ [{:id "swap" :fn swap!
+   :task "Add 1 to the atom `hits`."
+   :given "(def hits (atom 10))"
+   :answer "(swap! hits inc)"
+   :sig "(swap! atom f)"
+   :wrap "(do %s @hits)"}
+  {:id "swap-args" :fn swap!
+   :task "Take 3 away from the atom `hits`, using `-`."
+   :given "(def hits (atom 10))"
+   :answer "(swap! hits - 3)"
+   :sig "(swap! atom f arg ...)"
+   :wrap "(do %s @hits)"}
+  {:id "swap-assoc" :fn swap!
+   :task "Set `:open` to `true` in the map held by `shop`, using `assoc`."
+   :given "(def shop (atom {:open false}))"
+   :answer "(swap! shop assoc :open true)"
+   :sig "(swap! atom f arg ...)"
+   :wrap "(do %s @shop)"}
+  {:id "reset" :fn reset!
+   :task "Set the atom `hits` to `0`."
+   :given "(def hits (atom 10))"
+   :answer "(reset! hits 0)"
+   :sig "(reset! atom value)"
+   :wrap "(do %s @hits)"}
+  {:id "compare-and-set" :fn compare-and-set!
+   :task "Change the atom `door` to `:closed`, but only if it is `:open` now."
+   :given "(def door (atom :open))"
+   :answer "(compare-and-set! door :open :closed)"
+   :sig "(compare-and-set! atom old new)"
+   :wrap "[%s @door]"}
+  {:id "alter" :fn alter
+   :task "A transaction is already open around your code. Take 3 away from the ref `stock`, using `-`."
+   :given "(def stock (ref 10))"
+   :answer "(alter stock - 3)"
+   :sig "(alter ref f arg ...)"
+   :wrap "(do (dosync %s) @stock)"}
+  {:id "commute" :fn commute
+   :task "A transaction is already open. Add 1 to the ref `visits`, in a way whose order does not matter."
+   :given "(def visits (ref 0))"
+   :answer "(commute visits inc)"
+   :sig "(commute ref f arg ...)"
+   :wrap "(do (dosync %s) @visits)"}
+  {:id "ref-set" :fn ref-set
+   :task "A transaction is already open. Set the ref `stock` to `50`."
+   :given "(def stock (ref 10))"
+   :answer "(ref-set stock 50)"
+   :sig "(ref-set ref value)"
+   :wrap "(do (dosync %s) @stock)"}
+  {:id "send" :fn send
+   :task "Ask the agent `log` to add `\"paid\"` to its vector with `conj`."
+   :given "(def log (agent []))"
+   :answer "(send log conj \"paid\")"
+   :sig "(send agent f arg ...)"
+   :wrap "(do %s (await log) @log)"}
+  {:id "add-watch" :fn add-watch
+   :task "Watch the atom `balance` with the function `record`, under the key `:log`."
+   :given "(def seen (atom []))\n(defn record [k r old new] (swap! seen conj [old new]))\n(def balance (atom 10))"
+   :answer "(add-watch balance :log record)"
+   :sig "(add-watch reference key f)"
+   :wrap "(do %s (swap! balance inc) @seen)"}
+  {:id "set-validator" :fn set-validator!
+   :task "Make the atom `age` refuse anything that is not positive."
+   :given "(def age (atom 5))"
+   :answer "(set-validator! age pos?)"
+   :sig "(set-validator! reference f)"
+   :wrap "(do %s [(try (reset! age -1) :accepted (catch IllegalStateException _ :refused)) @age])"}]}

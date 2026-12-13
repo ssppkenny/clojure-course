@@ -1,5 +1,7 @@
 (ns clojure-course.render
-  (:require [clojure-course.progress :as progress]
+  (:require [clojure-course.gym :as gym]
+            [clojure-course.progress :as progress]
+            [clojure.string :as str]
             [hiccup2.core :as h]
             [hiccup.util :refer [raw-string]])
   (:import (org.commonmark.ext.gfm.tables TablesExtension)
@@ -36,6 +38,7 @@
 (defn index-page [course]
   (layout "Clojure course"
           [:h1 "Clojure course"]
+          [:p [:a {:href "/gym"} "Gym"] ": short drills on single functions, so their argument order stays with you."]
           (for [t course
                 :let [starts (reductions + 1 (map (comp count :lessons) (:parts t)))]]
             [:section
@@ -123,3 +126,84 @@
      (if (= status :ok)
        (when value [:pre.value "=> " value])
        [:p.error error])])))
+
+;; --- the Gym ----------------------------------------------------------------
+
+(def ^:private editor-files ["codemirror.js" "clojure.js" "matchbrackets.js" "closebrackets.js" "runmode.js"])
+
+(defn- deck-counts [deck now]
+  (frequencies (map #(gym/status (progress/get-progress (:key %)) now) (:cards deck))))
+
+(defn gym-page [decks now]
+  (let [rows (for [d decks] [d (deck-counts d now)])
+        total (fn [k] (reduce + (map #(get (second %) k 0) rows)))]
+    (layout "Gym | Clojure course"
+            [:p.nav [:a {:href "/"} "All lessons"]]
+            [:h1 "Gym"]
+            [:p "One card, one function, one call, typed from memory. A right answer comes back after "
+             "1, 3, 7, 21 and then 60 days; a miss starts over."]
+            [:p [:a {:href "/gym/mixed"} "Mixed round"]
+             [:span.count (str " " (total :due) " due, " (total :new) " new")]]
+            [:table.decks
+             [:thead [:tr [:th "Deck"] [:th "Cards"] [:th "New"] [:th "Due"] [:th "Resting"]]]
+             [:tbody
+              (for [[d n] rows]
+                [:tr [:td [:a {:href (str "/gym/" (:id d))} (:title d)]]
+                 [:td (count (:cards d))]
+                 [:td (:new n 0)]
+                 [:td (:due n 0)]
+                 [:td (:later n 0)]])]])))
+
+(defn- card-section [card]
+  [:section.card {:hidden true :data-card (str (:deck card) "/" (:id card))}
+   [:p.count (:deck-title card)]
+   [:div.task (md (:task card))]
+   [:p "Use " [:code (str (:fn card))] "."]
+   (when (seq (:given card))
+     [:pre [:code.language-clojure (:given card)]])
+   [:textarea.code {:spellcheck "false" :rows 2}]
+   [:p.buttons
+    [:button.check "Check (Enter)"] " "
+    [:button.peek {:data-what "sig"} "Show signature"] " "
+    [:button.peek {:data-what "answer"} "Show answer"] " "
+    [:button.next {:hidden true} "Next"]]
+   [:div.peeked]
+   [:div.output]])
+
+(defn drill-page
+  "One round: all cards are in the page, gym.js shows them one at a time."
+  [title rule cards practice?]
+  (layout (str title " | Gym")
+          [:p.nav [:a {:href "/gym"} "Gym"] " | " [:a {:href "/"} "All lessons"]]
+          [:h1 title]
+          (when rule [:div.rule (md rule)])
+          (when practice?
+            [:p.count "Nothing is due here. This is extra practice and doesn't move cards along."])
+          [:p.count.position]
+          (map card-section cards)
+          [:section.done {:hidden true}
+           [:h2 "Round finished"]
+           [:p.score]
+           [:p [:a {:href ""} "Another round"] " | " [:a {:href "/gym"} "Back to the Gym"]]]
+          (for [f editor-files]
+            [:script {:src (str "/vendor/codemirror/" f)}])
+          [:script {:src "/gym.js"}]))
+
+(defn gym-check-fragment [{:keys [verdict error got want]} sig]
+  (raw-string
+   (h/html
+    [:div {:data-verdict (name verdict)
+           :class (case verdict :pass "result pass" :fail "result fail" "result")}
+     [:p [:b (case verdict :pass "Right" :fail "Not yet" "Not counted")]
+      (when (= verdict :pass) [:span " " [:code got]])]
+     (when error
+       ;; Java's "... are in unnamed module of loader 'app'" tail only hides the message
+       [:p.error (str/replace error #" \([^()]* unnamed module [^()]*(\([^()]*\)[^()]*)*\)" "")])
+     (when (= verdict :fail)
+       [:div
+        (when (and got (not error)) [:p "expected " [:code want] ", got " [:code got]])
+        [:p "Signature: " [:code sig]]])])))
+
+(defn gym-peek-fragment [label code]
+  (raw-string
+   (h/html [:div label [:pre [:code.language-clojure code]]])))

@@ -1,0 +1,40 @@
+{:id "function-builders"
+ :title "Functions that build functions"
+ :rule "These take **functions** (and sometimes values to build in) and return a new function. Write only the call that builds it."
+ :cards
+ [{:id "partial" :fn partial
+   :task "Build a function that subtracts its argument from 100, using `-`."
+   :answer "(partial - 100)"
+   :sig "(partial f arg ...)"
+   :wrap "(map %s [1 30])"}
+  {:id "fnil" :fn fnil
+   :task "Build a version of `inc` that treats `nil` as `0`."
+   :answer "(fnil inc 0)"
+   :sig "(fnil f default)"
+   :wrap "(map %s [nil 4])"}
+  {:id "comp" :fn comp
+   :task "Build a function that first adds 1 with `inc` and then turns the result into a string with `str`."
+   :answer "(comp str inc)"
+   :sig "(comp applied-last ... applied-first)"
+   :wrap "(%s 4)"}
+  {:id "juxt" :fn juxt
+   :task "Build a function that returns `[first-item last-item]` of a collection."
+   :answer "(juxt first last)"
+   :sig "(juxt f g ...)"
+   :wrap "(%s [1 2 3])"}
+  {:id "complement" :fn complement
+   :task "Build the opposite of `even?`."
+   :answer "(complement even?)"
+   :sig "(complement f)"
+   :wrap "(filter %s [1 2 3 4 5])"}
+  {:id "every-pred" :fn every-pred
+   :task "Build a test that is true for numbers that are both positive and even."
+   :answer "(every-pred pos? even?)"
+   :sig "(every-pred p q ...)"
+   :wrap "(filter %s [-2 -1 0 1 2 3 4])"
+   :symmetric true}
+  {:id "some-fn" :fn some-fn
+   :task "Build a function that returns the `:nick` of a person, or else their `:name`."
+   :answer "(some-fn :nick :name)"
+   :sig "(some-fn f g ...)"
+   :wrap "(map %s [{:name \"Al\" :nick \"A\"} {:name \"Bo\"}])"}]}

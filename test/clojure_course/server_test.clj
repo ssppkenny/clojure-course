@@ -27,3 +27,14 @@
     (is (str/includes? body "/vendor/codemirror/clojure.js"))
     (is (str/includes? body "/app.js"))
     (is (str/includes? body "id=\"01-average\"") "tasks have anchors")))
+
+(deftest gym-pages
+  (let [body (:body (get! "/gym"))]
+    (is (str/includes? body "/gym/thing-first"))
+    (is (str/includes? body "/gym/mixed")))
+  (doseq [deck ["thing-first" "mixed"]]
+    (let [body (:body (get! (str "/gym/" deck)))]
+      (is (str/includes? body "/gym.js") deck)
+      (is (= 10 (count (re-seq #"data-card=" body))) deck)))
+  (is (= 404 (:status (get! "/gym/no-such-deck"))))
+  (is (str/includes? (:body (get! "/")) "href=\"/gym\"")))

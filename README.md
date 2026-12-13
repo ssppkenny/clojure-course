@@ -27,6 +27,16 @@ The editor colours Clojure code and highlights the bracket next to the cursor an
 none); brackets and double quotes close themselves. **Shift+Enter** runs, **Ctrl+Enter** (or Cmd+Enter) checks, and
 **Tab** indents. It is CodeMirror 5, bundled in `resources/public/vendor/` so that the course works offline.
 
+## The Gym
+
+`http://127.0.0.1:8080/gym` has short drills for remembering argument order. Each card names one function and asks for
+one call, typed from memory and run on the JVM. The decks group functions that order their arguments the same way:
+thing first, function first, number first, string first, pattern first, reference first, function builders, and the
+exceptions. A round is 10 cards, from one deck or mixed. **Enter** checks and then moves on, **Shift+Enter** makes a
+new line. A missed card comes back a few cards later; a right answer rests the card for 1, 3, 7, 21 and then 60 days.
+
+The cards are in `course/gym/`, one file per deck.
+
 ## The contents
 
 The course is a single track in four parts: the basics (chapters 1 to 9), intermediate Clojure (10 to 15),

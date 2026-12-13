@@ -330,6 +330,19 @@ added sections and exercises on calling Clojure from Java with `clojure.java.api
 from transactions (18), and anaphoric macros and work done at compile time (20). Offered but not taken: REPL
 documentation tools, stubs and mocks with `with-redefs`, closures as objects, and a macro-built DSL.
 
+### The Gym
+
+Exercises combine many calls; the Gym drills single ones, so that argument order is recalled rather than looked up.
+`course/gym/NN-<deck>.edn` holds `{:id :title :rule :setup? :cards [...]}`; a card is `{:id :fn :task :given? :answer
+:sig :wrap? :symmetric?}`. `:wrap` is code around the answer (with `%s` for it), for cards where the effect matters more
+than the return value, such as `"(do %s @hits)"`.
+
+An answer passes when it is one form, calls `:fn` at the top, and gives the same value as `:answer`; both run in the
+worker, each in a fresh namespace. The right value by another function is not counted either way. Spacing is a Leitner
+system kept in `progress.edn` under `gym/<deck>/<card>`; practice before a card is due doesn't move it on. The self-test
+runs every card's answer, and checks that exchanging its first two arguments fails (unless `:symmetric`), so that each
+card really drills the order.
+
 ## 8. Project layout (Leiningen)
 
 ```

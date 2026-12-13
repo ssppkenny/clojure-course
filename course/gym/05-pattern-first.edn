@@ -1,0 +1,24 @@
+{:id "pattern-first"
+ :title "Pattern first: the re- functions"
+ :rule "For `re-find`, `re-seq` and `re-matches` the **pattern comes first**, the other way round from `clojure.string`."
+ :cards
+ [{:id "re-find" :fn re-find
+   :task "Find the first run of digits in `note`, with the pattern `#\"\\d+\"`."
+   :given "(def note \"order 12, then 34\")"
+   :answer "(re-find #\"\\d+\" note)"
+   :sig "(re-find regex s)"}
+  {:id "re-seq" :fn re-seq
+   :task "Find all runs of digits in `note`, with the pattern `#\"\\d+\"`."
+   :given "(def note \"order 12, then 34\")"
+   :answer "(re-seq #\"\\d+\" note)"
+   :sig "(re-seq regex s)"}
+  {:id "re-matches" :fn re-matches
+   :task "Match the whole of `code` against `#\"\\d+\"`."
+   :given "(def code \"4071\")"
+   :answer "(re-matches #\"\\d+\" code)"
+   :sig "(re-matches regex s)"}
+  {:id "re-groups" :fn re-find
+   :task "Capture the name and number of `pair` with the pattern `#\"(\\w+)=(\\d+)\"`."
+   :given "(def pair \"tea=3\")"
+   :answer "(re-find #\"(\\w+)=(\\d+)\" pair)"
+   :sig "(re-find regex s) ; with groups: [whole g1 g2]"}]}

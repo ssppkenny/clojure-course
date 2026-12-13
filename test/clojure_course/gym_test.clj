@@ -1,0 +1,77 @@
+(ns clojure-course.gym-test
+  "The Gym: scheduling and judging rules, and a self-test of every card.
+  Judging runs real code in the worker JVM."
+  (:require [clojure.string :as str]
+            [clojure.test :refer [deftest is testing use-fixtures]]
+            [clojure-course.eval :as ev]
+            [clojure-course.gym :as gym]))
+
+(use-fixtures :once (fn [f] (try (f) (finally (ev/stop!)))))
+
+(def now 1000000000000)
+(def day (* 24 60 60 1000))
+
+(deftest scheduling
+  (testing "a hit on a due card moves it up a box and further out"
+    (is (= {:box 1 :due (+ now day)} (gym/reschedule {} now :hit)))
+    (is (= {:box 2 :due (+ now (* 3 day))} (gym/reschedule {:box 1 :due now} now :hit))))
+  (testing "a miss sends it back to the start, due at once"
+    (is (= {:box 0 :due now} (gym/reschedule {:box 4 :due (+ now day)} now :miss))))
+  (testing "extra practice before the due date changes nothing"
+    (is (= {:box 2 :due (+ now day)} (gym/reschedule {:box 2 :due (+ now day)} now :hit))))
+  (testing "the last box is the ceiling"
+    (is (= 5 (:box (gym/reschedule {:box 5 :due now} now :hit))))))
+
+(deftest session-order
+  (let [cards [{:key "new"} {:key "later"} {:key "due-high"} {:key "due-low"}]
+        progress {"later" {:box 2 :due (+ now day)}
+                  "due-high" {:box 3 :due (- now day)}
+                  "due-low" {:box 0 :due now}}]
+    (is (= ["due-low" "due-high" "new" "later"] (map :key (gym/session cards progress now 10))))
+    (is (= ["due-low" "due-high"] (map :key (gym/session cards progress now 2))))))
+
+(def card {:key "gym/t/assoc" :fn 'assoc :setup "" :given "(def m {:a 1})" :answer "(assoc m :b 2)"})
+
+(defn verdict [c code] (:verdict (gym/judge c code)))
+
+(deftest judging
+  (is (= :pass (verdict card "(assoc m :b 2)")))
+  (is (= :fail (verdict card "(assoc :b m 2)")) "wrong order")
+  (is (= :fail (verdict card "(assoc m :b 3)")) "wrong value")
+  (is (= :fail (verdict card "(assoc m :b 2")) "unbalanced")
+  (is (= :other (verdict card "(merge m {:b 2})")) "right result, but not the drilled function")
+  (is (= :other (verdict card "")) "nothing typed")
+  (is (= :other (verdict card "m (assoc m :b 2)")) "more than one form")
+  (is (= :pass (verdict card "(assoc m :b 2) ; a comment"))))
+
+(deftest judging-aliases-and-wraps
+  (let [c {:key "gym/t/split" :fn 'str/split :setup "(require '[clojure.string :as str])" :given ""
+           :answer "(str/split \"a b\" #\" \")"}]
+    (is (= :pass (verdict c "(clojure.string/split \"a b\" #\" \")"))))
+  (let [c {:key "gym/t/swap" :fn 'swap! :setup "" :given "(def a (atom 1))"
+           :answer "(swap! a + 5)" :wrap "(do %s @a)"}]
+    (is (= :pass (verdict c "(swap! a + 5)")) "state is fresh for the learner's run")
+    (is (= :fail (verdict c "(swap! a + 4)")))))
+
+(def decks (gym/load-decks))
+
+(deftest deck-structure
+  (is (<= 8 (count decks)))
+  (is (apply distinct? (map :id decks)))
+  (doseq [d decks]
+    (is (apply distinct? (map :id (:cards d))) (:id d))
+    (doseq [c (:cards d)]
+      (is (every? #(not (str/blank? (str (% c)))) [:id :fn :task :answer :sig]) (:key c)))))
+
+(defn swap-first-two
+  "The answer with its first two arguments exchanged, or nil when it has fewer than two."
+  [answer]
+  (let [[f a b & more] (read-string answer)]
+    (when (some? b) (pr-str (list* f b a more)))))
+
+(deftest every-card-works-and-drills-the-order
+  (doseq [d decks, c (:cards d)]
+    (testing (:key c)
+      (is (= :pass (verdict c (:answer c))) (pr-str (gym/judge c (:answer c))))
+      (when-let [wrong (and (not (:symmetric c)) (swap-first-two (:answer c)))]
+        (is (not= :pass (verdict c wrong)) (str "swapped arguments must not pass: " wrong))))))

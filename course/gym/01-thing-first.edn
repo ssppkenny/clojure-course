@@ -1,0 +1,99 @@
+{:id "thing-first"
+ :title "Thing first: maps, sets, vectors"
+ :rule "You are changing or looking inside **one thing**, so the thing comes **first**."
+ :cards
+ [{:id "assoc" :fn assoc
+   :task "Add the key `:city` with the value `\"Oslo\"` to `user`."
+   :given "(def user {:name \"Ann\" :age 30})"
+   :answer "(assoc user :city \"Oslo\")"
+   :sig "(assoc map key val)"}
+  {:id "assoc-vector" :fn assoc
+   :task "Replace the item at index `1` of `xs` with `99`."
+   :given "(def xs [10 20 30 40])"
+   :answer "(assoc xs 1 99)"
+   :sig "(assoc vector index val)"}
+  {:id "dissoc" :fn dissoc
+   :task "Remove the key `:age` from `user`."
+   :given "(def user {:name \"Ann\" :age 30})"
+   :answer "(dissoc user :age)"
+   :sig "(dissoc map key)"}
+  {:id "get" :fn get
+   :task "Look up `:name` in `user`."
+   :given "(def user {:name \"Ann\" :age 30})"
+   :answer "(get user :name)"
+   :sig "(get map key)"}
+  {:id "get-default" :fn get
+   :task "Look up `:name` in `user`, falling back to `\"anon\"` if it is missing."
+   :given "(def user {:name \"Ann\" :age 30})"
+   :answer "(get user :name \"anon\")"
+   :sig "(get map key not-found)"}
+  {:id "update" :fn update
+   :task "Add 1 to the age of `user`."
+   :given "(def user {:name \"Ann\" :age 30})"
+   :answer "(update user :age inc)"
+   :sig "(update map key f)"}
+  {:id "update-args" :fn update
+   :task "Add 5 to the age of `user`, using `+`."
+   :given "(def user {:name \"Ann\" :age 30})"
+   :answer "(update user :age + 5)"
+   :sig "(update map key f arg ...)"}
+  {:id "get-in" :fn get-in
+   :task "Get the number of teas in `cart`."
+   :given "(def cart {:items {:tea 2}})"
+   :answer "(get-in cart [:items :tea])"
+   :sig "(get-in map path)"}
+  {:id "assoc-in" :fn assoc-in
+   :task "Set the number of coffees in `cart` to `1`, under `:items`."
+   :given "(def cart {:items {:tea 2}})"
+   :answer "(assoc-in cart [:items :coffee] 1)"
+   :sig "(assoc-in map path val)"}
+  {:id "update-in" :fn update-in
+   :task "Add 3 to the number of teas in `cart`, using `+`."
+   :given "(def cart {:items {:tea 2}})"
+   :answer "(update-in cart [:items :tea] + 3)"
+   :sig "(update-in map path f arg ...)"}
+  {:id "contains" :fn contains?
+   :task "Is there a `:name` key in `user`?"
+   :given "(def user {:name \"Ann\" :age 30})"
+   :answer "(contains? user :name)"
+   :sig "(contains? coll key)"}
+  {:id "select-keys" :fn select-keys
+   :task "Keep only the `:name` entry of `user`."
+   :given "(def user {:name \"Ann\" :age 30})"
+   :answer "(select-keys user [:name])"
+   :sig "(select-keys map keys)"}
+  {:id "find" :fn find
+   :task "Get the whole `:age` entry (key and value) from `user`."
+   :given "(def user {:name \"Ann\" :age 30})"
+   :answer "(find user :age)"
+   :sig "(find map key)"}
+  {:id "nth" :fn nth
+   :task "Get the item at index `2` of `xs`."
+   :given "(def xs [10 20 30 40])"
+   :answer "(nth xs 2)"
+   :sig "(nth coll index)"}
+  {:id "nth-default" :fn nth
+   :task "Get the item at index `10` of `xs`, or `:none` if there is none."
+   :given "(def xs [10 20 30 40])"
+   :answer "(nth xs 10 :none)"
+   :sig "(nth coll index not-found)"}
+  {:id "conj" :fn conj
+   :task "Add `50` to the vector `xs`."
+   :given "(def xs [10 20 30 40])"
+   :answer "(conj xs 50)"
+   :sig "(conj coll item)"}
+  {:id "disj" :fn disj
+   :task "Remove `\"old\"` from the set `tags`."
+   :given "(def tags #{\"old\" \"new\"})"
+   :answer "(disj tags \"old\")"
+   :sig "(disj set item)"}
+  {:id "subvec" :fn subvec
+   :task "Take the part of `xs` from index 1 up to, not including, index 3."
+   :given "(def xs [10 20 30 40])"
+   :answer "(subvec xs 1 3)"
+   :sig "(subvec vector start end)"}
+  {:id "merge" :fn merge
+   :task "Combine `defaults` and `prefs`, where the user's choices in `prefs` win."
+   :given "(def defaults {:theme \"light\" :size 12})\n(def prefs {:theme \"dark\"})"
+   :answer "(merge defaults prefs)"
+   :sig "(merge map1 map2) ; later maps win"}]}

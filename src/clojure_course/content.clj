@@ -6,7 +6,7 @@
 
 (def course-dir "course")
 
-(defn- read-clj-file
+(defn read-clj-file
   "Exercise files hold code, so use the Clojure reader (EDN has no #() literal)."
   [f]
   (try

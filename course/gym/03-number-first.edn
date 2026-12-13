@@ -1,0 +1,78 @@
+{:id "number-first"
+ :title "Number or separator first, items last"
+ :rule "**This much, from those**: the number, size or separator comes first and the collection **last**."
+ :setup "(require '[clojure.string :as str])"
+ :cards
+ [{:id "take" :fn take
+   :task "Get the first 2 items of `xs`."
+   :given "(def xs [10 20 30 40])"
+   :answer "(take 2 xs)"
+   :sig "(take n coll)"}
+  {:id "drop" :fn drop
+   :task "Get everything after the first 2 items of `xs`."
+   :given "(def xs [10 20 30 40])"
+   :answer "(drop 2 xs)"
+   :sig "(drop n coll)"}
+  {:id "take-last" :fn take-last
+   :task "Get the last 2 items of `xs`."
+   :given "(def xs [10 20 30 40])"
+   :answer "(take-last 2 xs)"
+   :sig "(take-last n coll)"}
+  {:id "drop-last" :fn drop-last
+   :task "Get everything but the last 3 items of `xs`."
+   :given "(def xs [10 20 30 40])"
+   :answer "(drop-last 3 xs)"
+   :sig "(drop-last n coll)"}
+  {:id "take-nth" :fn take-nth
+   :task "Get every third item of `xs`."
+   :given "(def xs [10 20 30 40])"
+   :answer "(take-nth 3 xs)"
+   :sig "(take-nth n coll)"}
+  {:id "partition" :fn partition
+   :task "Cut `xs` into pairs."
+   :given "(def xs [10 20 30 40])"
+   :answer "(partition 2 xs)"
+   :sig "(partition n coll)"}
+  {:id "partition-step" :fn partition
+   :task "Make overlapping pairs from `xs`: a new pair starts at every item."
+   :given "(def xs [10 20 30 40])"
+   :answer "(partition 2 1 xs)"
+   :sig "(partition n step coll)"}
+  {:id "partition-all" :fn partition-all
+   :task "Cut `xs` into groups of 3, keeping the short last group."
+   :given "(def xs [10 20 30 40])"
+   :answer "(partition-all 3 xs)"
+   :sig "(partition-all n coll)"}
+  {:id "split-at" :fn split-at
+   :task "Split `xs` into the first item and the rest, as two parts."
+   :given "(def xs [10 20 30 40])"
+   :answer "(split-at 1 xs)"
+   :sig "(split-at n coll)"}
+  {:id "repeat" :fn repeat
+   :task "Make a sequence of `\"ha\"` three times."
+   :answer "(repeat 3 \"ha\")"
+   :sig "(repeat n x)"}
+  {:id "repeatedly" :fn repeatedly
+   :task "Call `roll` four times and collect the results."
+   :given "(defn roll [] 6)"
+   :answer "(repeatedly 4 roll)"
+   :sig "(repeatedly n f)"}
+  {:id "range" :fn range
+   :task "Make the numbers from 5 up to, not including, 20, in steps of 5."
+   :answer "(range 5 20 5)"
+   :sig "(range start end step)"}
+  {:id "interpose" :fn interpose
+   :task "Put `:and` between the items of `xs`."
+   :given "(def xs [10 20 30 40])"
+   :answer "(interpose :and xs)"
+   :sig "(interpose sep coll)"}
+  {:id "join" :fn str/join
+   :task "Glue `words` into one string with `\", \"` between them."
+   :given "(def words [\"tea\" \"jam\"])"
+   :answer "(str/join \", \" words)"
+   :sig "(str/join sep coll)"}
+  {:id "cons" :fn cons
+   :task "Put `0` in front of the items of `xs`, using `cons`."
+   :given "(def xs [10 20 30 40])"
+   :answer "(cons 0 xs)"
+   :sig "(cons item coll)"}]}

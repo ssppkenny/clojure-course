@@ -1,0 +1,119 @@
+{:id "function-first"
+ :title "Function first, items last"
+ :rule "**Do this to all of those**: the function comes first and the collection **last**."
+ :cards
+ [{:id "map" :fn map
+   :task "Add 1 to every number in `nums`."
+   :given "(def nums [5 2 8 1])"
+   :answer "(map inc nums)"
+   :sig "(map f coll)"}
+  {:id "map-two" :fn map
+   :task "Subtract each number in `costs` from the matching one in `prices`."
+   :given "(def prices [10 20 30])\n(def costs [4 5 6])"
+   :answer "(map - prices costs)"
+   :sig "(map f coll1 coll2)"}
+  {:id "filter" :fn filter
+   :task "Keep the even numbers of `nums`."
+   :given "(def nums [5 2 8 1])"
+   :answer "(filter even? nums)"
+   :sig "(filter pred coll)"}
+  {:id "remove" :fn remove
+   :task "Drop the even numbers of `nums`."
+   :given "(def nums [5 2 8 1])"
+   :answer "(remove even? nums)"
+   :sig "(remove pred coll)"}
+  {:id "keep" :fn keep
+   :task "Look up every name in `cart` in the map `prices`, leaving out the unknown ones."
+   :given "(def prices {\"tea\" 3 \"jam\" 5})\n(def cart [\"jam\" \"soap\" \"tea\"])"
+   :answer "(keep prices cart)"
+   :sig "(keep f coll) ; a map can be the function"}
+  {:id "mapcat" :fn mapcat
+   :task "Reverse each inner vector of `pairs` and join the results into one sequence."
+   :given "(def pairs [[1 2] [3 4]])"
+   :answer "(mapcat reverse pairs)"
+   :sig "(mapcat f coll)"}
+  {:id "map-indexed" :fn map-indexed
+   :task "Pair each item of `names` with its position, as `[index name]`."
+   :given "(def names [\"al\" \"bo\"])"
+   :answer "(map-indexed vector names)"
+   :sig "(map-indexed f coll) ; f gets index, item"}
+  {:id "some" :fn some
+   :task "Is any number in `nums` greater than 7?"
+   :given "(def nums [5 2 8 1])"
+   :answer "(some #(> % 7) nums)"
+   :sig "(some pred coll)"}
+  {:id "every" :fn every?
+   :task "Are all numbers in `nums` positive?"
+   :given "(def nums [5 2 8 1])"
+   :answer "(every? pos? nums)"
+   :sig "(every? pred coll)"}
+  {:id "take-while" :fn take-while
+   :task "Take numbers from the front of `nums` while they are greater than 1."
+   :given "(def nums [5 2 8 1])"
+   :answer "(take-while #(> % 1) nums)"
+   :sig "(take-while pred coll)"}
+  {:id "drop-while" :fn drop-while
+   :task "Drop numbers from the front of `nums` while they are greater than 1."
+   :given "(def nums [5 2 8 1])"
+   :answer "(drop-while #(> % 1) nums)"
+   :sig "(drop-while pred coll)"}
+  {:id "group-by" :fn group-by
+   :task "Group `words` by their length."
+   :given "(def words [\"to\" \"be\" \"not\" \"or\"])"
+   :answer "(group-by count words)"
+   :sig "(group-by f coll)"}
+  {:id "partition-by" :fn partition-by
+   :task "Split `nums` wherever oddness changes."
+   :given "(def nums [1 3 2 4 5])"
+   :answer "(partition-by odd? nums)"
+   :sig "(partition-by f coll)"}
+  {:id "sort" :fn sort
+   :task "Sort `nums` from largest to smallest, using `>`."
+   :given "(def nums [5 2 8 1])"
+   :answer "(sort > nums)"
+   :sig "(sort comparator coll)"}
+  {:id "sort-by" :fn sort-by
+   :task "Sort `people` by age."
+   :given "(def people [{:name \"Cy\" :age 41} {:name \"Bo\" :age 25} {:name \"Al\" :age 33}])"
+   :answer "(sort-by :age people)"
+   :sig "(sort-by keyfn coll)"}
+  {:id "sort-by-comp" :fn sort-by
+   :task "Sort `people` by age, oldest first, using `>`."
+   :given "(def people [{:name \"Cy\" :age 41} {:name \"Bo\" :age 25} {:name \"Al\" :age 33}])"
+   :answer "(sort-by :age > people)"
+   :sig "(sort-by keyfn comparator coll)"}
+  {:id "reduce" :fn reduce
+   :task "Add up `nums` with `+`, giving no starting value."
+   :given "(def nums [5 2 8 1])"
+   :answer "(reduce + nums)"
+   :sig "(reduce f coll)"}
+  {:id "reduce-init" :fn reduce
+   :task "Pour the numbers of `nums` into an empty set with `conj`, using `reduce`."
+   :given "(def nums [5 2 8 1])"
+   :answer "(reduce conj #{} nums)"
+   :sig "(reduce f init coll)"}
+  {:id "reduce-kv" :fn reduce-kv
+   :task "Swap keys and values of `m` by reducing over it with `flip`, starting from `{}`."
+   :given "(def m {:a 1 :b 2})\n(defn flip [acc k v] (assoc acc v k))"
+   :answer "(reduce-kv flip {} m)"
+   :sig "(reduce-kv f init map)"}
+  {:id "apply" :fn apply
+   :task "Find the largest of `nums` with `max`."
+   :given "(def nums [5 2 8 1])"
+   :answer "(apply max nums)"
+   :sig "(apply f coll)"}
+  {:id "apply-extra" :fn apply
+   :task "Call `str` with `\"id-\"` followed by all the items of `parts`."
+   :given "(def parts [\"a\" 7])"
+   :answer "(apply str \"id-\" parts)"
+   :sig "(apply f arg ... coll)"}
+  {:id "mapv" :fn mapv
+   :task "Double every number of `nums`, giving a vector, using `double-it`."
+   :given "(def nums [5 2 8 1])\n(defn double-it [n] (* 2 n))"
+   :answer "(mapv double-it nums)"
+   :sig "(mapv f coll)"}
+  {:id "filterv" :fn filterv
+   :task "Keep the odd numbers of `nums`, giving a vector."
+   :given "(def nums [5 2 8 1])"
+   :answer "(filterv odd? nums)"
+   :sig "(filterv pred coll)"}]}

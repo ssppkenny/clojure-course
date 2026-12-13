@@ -1,0 +1,50 @@
+{:id "tricky-pairs"
+ :title "Tricky pairs and exceptions"
+ :rule "These break the patterns, or look like a sibling that works the other way round. `set/` is `clojure.set`."
+ :setup "(require '[clojure.set :as set])"
+ :cards
+ [{:id "into" :fn into
+   :task "Add all the items of `extra` to the end of the vector `base`, with `into`."
+   :given "(def base [1 2])\n(def extra [3 4])"
+   :answer "(into base extra)"
+   :sig "(into to from)"}
+  {:id "into-xform" :fn into
+   :task "Put the numbers of `nums`, each increased by 1, into an empty set, with `inc`."
+   :given "(def nums [1 1 2])"
+   :answer "(into #{} (map inc) nums)"
+   :sig "(into to transducer from)"}
+  {:id "zipmap" :fn zipmap
+   :task "Make a map from `names` (keys) and `scores` (values)."
+   :given "(def names [\"al\" \"bo\"])\n(def scores [7 9])"
+   :answer "(zipmap names scores)"
+   :sig "(zipmap keys vals)"}
+  {:id "merge-with" :fn merge-with
+   :task "Combine `monday` and `tuesday`, adding the counts of shared keys."
+   :given "(def monday {:tea 2 :jam 1})\n(def tuesday {:tea 3})"
+   :answer "(merge-with + monday tuesday)"
+   :sig "(merge-with f map1 map2)"}
+  {:id "set-select" :fn set/select
+   :task "Get the even numbers of the set `nums`, as a set."
+   :given "(def nums #{1 2 3 4})"
+   :answer "(set/select even? nums)"
+   :sig "(set/select pred set)"}
+  {:id "rename-keys" :fn set/rename-keys
+   :task "Rename the key `:nm` of `row` to `:name`."
+   :given "(def row {:nm \"Al\"})"
+   :answer "(set/rename-keys row {:nm :name})"
+   :sig "(set/rename-keys map renames)"}
+  {:id "difference" :fn set/difference
+   :task "Get the tasks in `all` that are not in `done`."
+   :given "(def all #{:wash :cook :shop})\n(def done #{:cook})"
+   :answer "(set/difference all done)"
+   :sig "(set/difference set1 set2)"}
+  {:id "instance" :fn instance?
+   :task "Is `value` a Java `String`?"
+   :given "(def value \"hi\")"
+   :answer "(instance? String value)"
+   :sig "(instance? class x)"}
+  {:id "condp" :fn condp
+   :task "Answer `:low` if the set `#{1 2}` contains `n`, `:high` if `#{3 4}` does, otherwise `:other`."
+   :given "(def n 3)"
+   :answer "(condp contains? n #{1 2} :low #{3 4} :high :other)"
+   :sig "(condp pred expr test result ... default) ; calls (pred test expr)"}]}

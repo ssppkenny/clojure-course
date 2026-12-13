@@ -1,0 +1,50 @@
+{:id "string-first"
+ :title "String first"
+ :rule "In `clojure.string` (written `str/` here) and in `subs`, the **string comes first**. The exception is `str/join`, which is in the separator deck."
+ :setup "(require '[clojure.string :as str])"
+ :cards
+ [{:id "subs" :fn subs
+   :task "Get the characters of `word` from index 2 to the end."
+   :given "(def word \"clojure\")"
+   :answer "(subs word 2)"
+   :sig "(subs s start)"}
+  {:id "subs-end" :fn subs
+   :task "Get the first 3 characters of `word`."
+   :given "(def word \"clojure\")"
+   :answer "(subs word 0 3)"
+   :sig "(subs s start end)"}
+  {:id "split" :fn str/split
+   :task "Split `line` at the commas."
+   :given "(def line \"tea,jam,soap\")"
+   :answer "(str/split line #\",\")"
+   :sig "(str/split s regex)"}
+  {:id "split-limit" :fn str/split
+   :task "Split `line` at commas into at most 2 pieces."
+   :given "(def line \"tea,jam,soap\")"
+   :answer "(str/split line #\",\" 2)"
+   :sig "(str/split s regex limit)"}
+  {:id "replace" :fn str/replace
+   :task "Replace every `\",\"` in `line` with `\"; \"`."
+   :given "(def line \"tea,jam,soap\")"
+   :answer "(str/replace line \",\" \"; \")"
+   :sig "(str/replace s match replacement)"}
+  {:id "includes" :fn str/includes?
+   :task "Does `line` contain `\"jam\"`?"
+   :given "(def line \"tea,jam,soap\")"
+   :answer "(str/includes? line \"jam\")"
+   :sig "(str/includes? s substring)"}
+  {:id "starts-with" :fn str/starts-with?
+   :task "Does `line` start with `\"tea\"`?"
+   :given "(def line \"tea,jam,soap\")"
+   :answer "(str/starts-with? line \"tea\")"
+   :sig "(str/starts-with? s prefix)"}
+  {:id "ends-with" :fn str/ends-with?
+   :task "Does `line` end with `\"soap\"`?"
+   :given "(def line \"tea,jam,soap\")"
+   :answer "(str/ends-with? line \"soap\")"
+   :sig "(str/ends-with? s suffix)"}
+  {:id "index-of" :fn str/index-of
+   :task "At which position does `\"jam\"` begin in `line`?"
+   :given "(def line \"tea,jam,soap\")"
+   :answer "(str/index-of line \"jam\")"
+   :sig "(str/index-of s value)"}]}
