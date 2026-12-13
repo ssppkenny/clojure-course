@@ -1,0 +1,14 @@
+{:id :clojure/from-city
+ :title "Exercise 8: joining, then filtering"
+ :timeout-ms 10000
+ :setup "(require '[honey.sql :as sql] '[honey.sql.helpers :as h] '[next.jdbc :as jdbc] '[next.jdbc.result-set :as rs])\n(def db (jdbc/get-connection \"jdbc:sqlite::memory:\"))\n(defn run [query]\n  (jdbc/execute! db (sql/format query) {:builder-fn rs/as-unqualified-lower-maps}))\n(defn reset-db! []\n  (doseq [statement [\"drop table if exists orders\"\n                     \"drop table if exists customers\"\n                     \"create table customers (customer text, city text)\"\n                     \"create table orders (id integer primary key, customer text, item text, amount integer, shipped text)\"\n                     \"insert into customers values ('Ann','Oslo'), ('Bo','Rome'), ('Cy','Oslo'), ('Dee','Bern')\"\n                     \"insert into orders (customer, item, amount, shipped) values ('Ann','tea',30,'2026-01-05'), ('Bo','jam',10,null), ('Ann','coffee',20,'2026-01-09'), ('Cy','tea',50,null), ('Bo','tea',5,'2026-02-01'), ('Ann','jam',15,null)\"]]\n    (jdbc/execute! db [statement])))\n(reset-db!)"
+ :checks
+ [{:name "the orders from Oslo"
+    :expect [{:id 1 :item "tea"} {:id 3 :item "coffee"} {:id 4 :item "tea"} {:id 6 :item "jam"}]
+    :actual (run (orders-from-city "Oslo"))}
+   {:name "the city is used, not fixed"
+    :expect [{:id 2 :item "jam"} {:id 5 :item "tea"}]
+    :actual (run (orders-from-city "Rome"))}
+   {:name "a city nobody ordered from"
+    :expect []
+    :actual (run (orders-from-city "Bern"))}]}

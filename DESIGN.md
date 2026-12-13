@@ -1,6 +1,6 @@
 # Clojure Course Server: Design
 
-Status: built and working. The server, worker, editor, 34 lessons and 256 checked exercises exist (see the milestones
+Status: built and working. The server, worker, editor, 34 lessons and 257 checked exercises exist (see the milestones
 below and sections 4.2a and 6). Decisions made: JVM Clojure instead of Klipse; localhost-only v1; Markdown + EDN content;
 original lesson text (section 6).
 
