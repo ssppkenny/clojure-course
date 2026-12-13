@@ -113,6 +113,23 @@
   [ex-key setup code timeout-ms]
   (locking lock (load-learner ex-key setup code timeout-ms)))
 
+(defn steps!
+  "Run the learner's code and report the values along its threading pipelines. calls are
+  forms that use the code, for pipelines the code itself doesn't reach.
+  {:status :ok|:error|:timeout|:crashed, :error, :out, :pipelines [{:kind :call :steps [{:label :value :error}]}]}"
+  [ex-key setup code calls timeout-ms]
+  (if (unbalanced? code)
+    {:status :error :out "" :pipelines []
+     :error "The code ends inside an unfinished form. Check your parentheses."}
+    (locking lock
+      (let [r (load-learner ex-key setup
+                            (str "(clojure-course.worker/run-steps " (pr-str code) " '" (pr-str (vec calls)) ")")
+                            timeout-ms)]
+        (if (= :ok (:status r))
+          (let [{:keys [error pipelines]} (edn/read-string (:value r))]
+            (assoc r :error error :pipelines pipelines :status (if error :error :ok)))
+          (assoc r :pipelines []))))))
+
 (defn- check-form [{:keys [name expect actual]}]
   (str "(clojure-course.worker/run-check " (pr-str name)
        " (fn [] " (pr-str expect) ") (fn [] " (pr-str actual) "))"))

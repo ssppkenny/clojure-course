@@ -56,6 +56,13 @@
 
 (def ^:private max-items 100)
 
+(defn- replace-symbols [renames form]
+  (cond
+    (symbol? form) (get renames form form)
+    (seq? form) (apply list (map #(replace-symbols renames %) form))
+    (vector? form) (mapv #(replace-symbols renames %) form)
+    :else form))
+
 (defn show
   "pr-str that is safe for infinite lazy sequences: shows at most 100 items of a collection."
   [x]
@@ -75,6 +82,135 @@
       {:name check-name
        :ok? false
        :error (or (ex-message t) (str (class t)))})))
+
+;; --- Steps: the values along threading pipelines --------------------------------
+
+(def ^:private threading
+  '{-> :first, some-> :first, ->> :last, some->> :last, as-> :as})
+
+(defonce ^:private pipelines (atom []))  ; per pipeline: {:labels [...] :values {i printed} :errors {i msg}}
+(defonce ^:private current-call (atom nil))
+
+(defn- clip [s] (if (< 400 (count s)) (str (subs s 0 400) " ...") s))
+
+(defn- record! [id i v]
+  (let [[printed error] (try [(clip (show v)) nil]
+                             (catch Throwable t [nil (or (ex-message t) (str (class t)))]))]
+    ;; only the first time through: a pipeline inside a map or a loop runs many times
+    (swap! pipelines update id
+           (fn [p]
+             (if (or (get-in p [:values i]) (get-in p [:errors i]))
+               p
+               (cond-> (assoc p :call (get p :call @current-call))
+                 printed (assoc-in [:values i] printed)
+                 error (assoc-in [:errors i] error))))))
+  v)
+
+(defn tap-first [v id i] (record! id i v))
+(defn tap-last [id i v] (record! id i v))
+
+(defn- readable
+  "A form as the learner wrote it: the reader turns #() and @ into longer forms."
+  [form]
+  (cond
+    (and (seq? form) (= 'fn* (first form)) (vector? (second form)))
+    (let [[_ params body] form
+          names (if (= 1 (count params)) ["%"] (map #(str "%" (inc %)) (range (count params))))
+          renames (zipmap params (map symbol names))]
+      (symbol (str "#" (pr-str (readable (replace-symbols renames body))))))
+    (and (seq? form) (= 'clojure.core/deref (first form))) (symbol (str "@" (pr-str (readable (second form)))))
+    (seq? form) (apply list (map readable form))
+    (vector? form) (mapv readable form)
+    :else form))
+
+(defn- operator [form]
+  (let [h (first form)]
+    (when (and (symbol? h) (contains? #{nil "clojure.core"} (namespace h)))
+      (symbol (name h)))))
+
+(declare instrument)
+
+(defn- instrument-pipeline [[op x & more :as form] kind]
+  (let [id (count @pipelines)
+        [as-name steps] (if (= kind :as) [(first more) (rest more)] [nil more])
+        _ (swap! pipelines conj {:kind (str (operator form))
+                                 :labels (vec (map #(pr-str (readable %)) (cons x steps)))})
+        tap (fn [i] (case kind
+                      :first (list `tap-first id i)
+                      :last (list `tap-last id i)
+                      :as (list `tap-last id i as-name)))
+        body (mapcat (fn [i s] [(instrument s) (tap (inc i))]) (range) steps)]
+    (with-meta (apply list op (instrument x) (concat (when (= kind :as) [as-name]) [(tap 0)] body))
+      (meta form))))
+
+(defn- instrument
+  "The form with a tap after every step of every threading pipeline in it."
+  [form]
+  (let [keep-meta #(with-meta % (meta form))]
+    (cond
+      (seq? form) (cond
+                    (= 'quote (first form)) form
+                    (and (threading (operator form)) (next form))
+                    (instrument-pipeline form (threading (operator form)))
+                    :else (keep-meta (apply list (map instrument form))))
+      (vector? form) (keep-meta (mapv instrument form))
+      (set? form) (keep-meta (set (map instrument form)))
+      (and (map? form) (not (record? form)))
+      (keep-meta (into (empty form) (for [[k v] form] [(instrument k) (instrument v)])))
+      :else form)))
+
+(defn- unvisited? [] (some #(empty? (:values %)) @pipelines))
+
+(defn- report [error]
+  {:error error
+   :pipelines (vec (for [{:keys [kind labels values errors call]} @pipelines]
+                     {:kind kind
+                      :call call
+                      :steps (vec (map-indexed (fn [i label]
+                                                 {:label label :value (get values i) :error (get errors i)})
+                                               labels))}))})
+
+(defn- failed-step!
+  "The step after the last one that gave a value is where the exception came from."
+  [message]
+  (swap! pipelines
+         (fn [ps]
+           (mapv (fn [{:keys [labels values errors] :as p}]
+                   (let [i (count values)]
+                     (if (and (pos? i) (< i (count labels)) (empty? errors))
+                       (assoc-in p [:errors i] message)
+                       p)))
+                 ps))))
+
+(defn run-steps
+  "Evaluate the learner's code with every pipeline tapped. If some pipeline was not reached,
+  try the calls of the exercise's checks until all are."
+  [code calls]
+  (reset! pipelines [])
+  (reset! current-call nil)
+  (let [r (java.io.StringReader. code)
+        reader (clojure.lang.LineNumberingPushbackReader. r)
+        message (fn [^Throwable t] (or (ex-message (ex-cause t)) (ex-message t) (str (class t))))]
+    (try
+      (loop []
+        (let [form (binding [*read-eval* false] (read {:eof ::eof} reader))]
+          (when-not (= ::eof form)
+            (eval (instrument form))
+            (recur))))
+      (loop [[call & more] calls]
+        (when (and call (unvisited?))
+          (reset! current-call (pr-str (readable call)))
+          (let [before (mapv :values @pipelines)]
+            (try (eval call)
+                 (catch Throwable t
+                   ;; only report a failure that happened inside a pipeline this call entered
+                   (when (not= before (mapv :values @pipelines))
+                     (failed-step! (message t))))))
+          (recur more)))
+      (report nil)
+      (catch Throwable t
+        (failed-step! (message t))
+        (report (message t))))))
 
 (defn- warm-up! []
   (try (doall (s/exercise int? 1)) (catch Throwable _)))

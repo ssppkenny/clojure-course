@@ -72,6 +72,7 @@
                       :rows (+ 3 (count (re-seq #"\n" starter)))} starter]
      [:p.buttons
       [:button.run "Run (Shift+Enter)"] " " [:button.check "Check (Ctrl+Enter)"] " "
+      [:button.steps {:title "Show the value after each step of a -> or ->> pipeline"} "Steps"] " "
       [:button.reset "Reset"]]
      [:div.output]
      [:div.hints
@@ -126,6 +127,31 @@
             (if error
               [:div.detail "error: " error]
               [:div.detail "expected " [:code expect] ", got " [:code got]]))])]]))))
+
+(defn- pipeline-table [{:keys [kind call steps]}]
+  [:div
+   [:p.count kind " pipeline" (when call (list ", values from the call " [:code call]))]
+   (when (every? #(not (or (:value %) (:error %))) steps)
+     [:p "Nothing called it. Add a call under your code, then press Steps again."])
+   [:table.steps
+    [:tbody
+     (for [{:keys [label value error]} steps]
+       [:tr
+        [:td [:code label]]
+        [:td (cond
+               error [:span.error error]
+               value [:code value]
+               :else [:span.count "not reached"])]])]]])
+
+(defn steps-fragment [{:keys [status error out pipelines]}]
+  (raw-string
+   (h/html
+    [:div.result
+     (when (seq out) [:pre.out out])
+     (map pipeline-table pipelines)
+     (when (and error (not= :ok status)) [:p.error error])
+     (when (and (= :ok status) (empty? pipelines))
+       [:p "Steps follows " [:code "->"] " and " [:code "->>"] " pipelines, and this code has none."])])))
 
 (defn run-fragment [{:keys [status error out err value]}]
   (raw-string

@@ -110,6 +110,12 @@
                  (fn [e req]
                    (html (render/run-fragment
                           (ev/run-code! (:key e) (:setup e) (slurp (:body req)) (:timeout-ms e))))))}]
+       ["/api/steps/:track/:lesson/:ex"
+        {:post (with-ex
+                 (fn [e req]
+                   (html (render/steps-fragment
+                          (ev/steps! (:key e) (:setup e) (slurp (:body req))
+                                     (map :actual (:checks e)) (:timeout-ms e))))))}]
        ["/api/check/:track/:lesson/:ex"
         {:post (with-ex
                  (fn [e req]

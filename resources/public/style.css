@@ -42,3 +42,7 @@ section.card .task { font-size: 1.15em; }
 .parinfer { cursor: pointer; }
 .parinfer-paren-trail { opacity: .45; }
 .parinfer-error { background: #f6c6c6; }
+
+/* Steps: one row per stage of a pipeline */
+.steps td:first-child { white-space: nowrap; }
+.steps td { font-size: .9em; }

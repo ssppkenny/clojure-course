@@ -126,6 +126,12 @@ await focus(3, '(defn greeting [name] nil)');
 await ev(`document.querySelectorAll('section.exercise')[3].querySelector('button.check').click()`);
 check('a wrong answer shows "Not yet" with the reason', await waitFor(`document.querySelectorAll('section.exercise')[3].querySelector('.output .fail')?.textContent.includes('expected')`));
 
+// --- Steps
+await focus(4, '(->> [1 2 3] (map inc) (reduce +))');
+await ev(`document.querySelectorAll('section.exercise')[4].querySelector('button.steps').click()`);
+check('Steps shows the value after each stage',
+  await waitFor(`[...document.querySelectorAll('section.exercise')[4].querySelectorAll('.steps tr')].map(r => r.cells[1].textContent).join('|') === '[1 2 3]|(2 3 4)|9'`));
+
 // --- hints and solutions are coloured
 await ev(`document.querySelectorAll('section.exercise')[0].querySelector('button.solution').click()`);
 check('the solution is shown, coloured, with its text intact',

@@ -27,6 +27,9 @@ The editor colours Clojure code and highlights the bracket next to the cursor an
 none); double quotes close themselves. **Shift+Enter** runs, **Ctrl+Enter** (or Cmd+Enter) checks, and
 **Tab** indents. It is CodeMirror 5, bundled in `resources/public/vendor/` so that the course works offline.
 
+**Steps** shows the value after each stage of your `->` and `->>` pipelines. If your pipeline is inside a function that
+your code doesn't call, it uses the calls made by the exercise's checks.
+
 [Parinfer](https://shaunlebron.github.io/parinfer/) is on in every editor: you indent, and it places the closing
 brackets (shown dimmed). **Tab** and **Shift+Tab** move a line into or out of the form above it. The **Parinfer**
 checkbox at the top of a page turns it off, and brackets then close themselves as you type them.

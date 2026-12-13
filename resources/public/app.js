@@ -50,6 +50,7 @@
     }
     $('run').onclick = () => send('run');
     $('check').onclick = () => send('check');
+    $('steps').onclick = () => send('steps');
     $('reset').onclick = () => {
       if (confirm('Throw away your code and restore the starter?')) {
         editor.setValue(textarea.dataset.starter);
