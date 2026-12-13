@@ -66,7 +66,7 @@
         (let [form (read {:eof ::eof} r)]
           (if (= ::eof form) forms (recur (conj forms form))))))))
 
-(def ^:private aliases {"str" "clojure.string" "set" "clojure.set" "clojure.core" nil})
+(def ^:private aliases {"str" "clojure.string" "set" "clojure.set" "tc" "tablecloth.api" "clojure.core" nil})
 
 (defn- full-name [sym]
   (let [ns (namespace sym)]
@@ -77,11 +77,18 @@
 
 (defn- run [{:keys [key setup given wrap]} code]
   ;; the newline keeps a trailing comment from swallowing the rest of the wrapper
-  (ev/run-code! key (str setup "\n" given) (str/replace (or wrap "%s") "%s" (str code "\n")) 3000))
+  (ev/run-code! key (str setup "\n" given) (str/replace (or wrap "%s") "%s" (str code "\n")) 10000))
 
-(defn- value [printed]
-  (try (edn/read-string {:default vector} printed)
-       (catch Exception _ printed)))
+(defn- value
+  "The printed result as data, or the text itself when it isn't one piece of data (a dataset
+  prints as a table)."
+  [printed]
+  (try
+    (with-open [r (PushbackReader. (StringReader. printed))]
+      (let [opts {:default vector :eof ::eof}
+            v (edn/read opts r)]
+        (if (= ::eof (edn/read opts r)) v printed)))
+    (catch Exception _ printed)))
 
 (defn judge
   "Verdict on the learner's code for a card: {:verdict :pass|:fail|:other, :got, :want, :error}.

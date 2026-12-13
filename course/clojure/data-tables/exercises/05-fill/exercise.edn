@@ -1,0 +1,8 @@
+{:id :clojure/fill
+ :title "Exercise 5: filling the holes"
+ :timeout-ms 10000
+ :setup "(require '[tablecloth.api :as tc])\n(defn rows [d] (mapv #(into {} %) (tc/rows d :as-maps)))"
+ :checks
+ [{:name "missing scores become 0"
+    :expect [{:name "Ann" :score 8} {:name "Bo" :score 0} {:name "Cy" :score 5}]
+    :actual (rows (zero-missing (tc/dataset {:name ["Ann" "Bo" "Cy"] :score [8 nil 5]})))}]}

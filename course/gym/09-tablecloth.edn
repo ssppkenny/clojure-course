@@ -1,0 +1,102 @@
+{:id "tablecloth"
+ :title "Tables: the dataset comes first"
+ :rule "Tablecloth functions take the **dataset first**, like `assoc` takes the map first, so they chain with `->`. `tc` is `tablecloth.api`."
+ :setup "(require '[tablecloth.api :as tc])\n(defn plain [d] (mapv #(into {} %) (tc/rows d :as-maps)))"
+ :cards
+ [{:id "select-columns" :fn tc/select-columns
+   :task "Keep only the columns `:name` and `:age` of `ds`."
+   :given "(def ds (tc/dataset [{:name \"Ann\" :age 30 :city \"Oslo\"}\n                     {:name \"Bo\" :age 17 :city \"Rome\"}\n                     {:name \"Cy\" :age 25 :city \"Oslo\"}]))"
+   :answer "(tc/select-columns ds [:name :age])"
+   :sig "(tc/select-columns ds columns)"
+   :wrap "(plain %s)"}
+  {:id "drop-columns" :fn tc/drop-columns
+   :task "Remove the column `:city` from `ds`."
+   :given "(def ds (tc/dataset [{:name \"Ann\" :age 30 :city \"Oslo\"}\n                     {:name \"Bo\" :age 17 :city \"Rome\"}\n                     {:name \"Cy\" :age 25 :city \"Oslo\"}]))"
+   :answer "(tc/drop-columns ds [:city])"
+   :sig "(tc/drop-columns ds columns)"
+   :wrap "(plain %s)"}
+  {:id "head" :fn tc/head
+   :task "Take the first 2 rows of `ds`."
+   :given "(def ds (tc/dataset [{:name \"Ann\" :age 30 :city \"Oslo\"}\n                     {:name \"Bo\" :age 17 :city \"Rome\"}\n                     {:name \"Cy\" :age 25 :city \"Oslo\"}]))"
+   :answer "(tc/head ds 2)"
+   :sig "(tc/head ds n)"
+   :wrap "(plain %s)"}
+  {:id "select-rows" :fn tc/select-rows
+   :task "Keep the rows of `ds` where `:age` is over 18."
+   :given "(def ds (tc/dataset [{:name \"Ann\" :age 30 :city \"Oslo\"}\n                     {:name \"Bo\" :age 17 :city \"Rome\"}\n                     {:name \"Cy\" :age 25 :city \"Oslo\"}]))"
+   :answer "(tc/select-rows ds #(> (:age %) 18))"
+   :sig "(tc/select-rows ds pred)"
+   :wrap "(plain %s)"}
+  {:id "order-by" :fn tc/order-by
+   :task "Sort `ds` by `:age`."
+   :given "(def ds (tc/dataset [{:name \"Ann\" :age 30 :city \"Oslo\"}\n                     {:name \"Bo\" :age 17 :city \"Rome\"}\n                     {:name \"Cy\" :age 25 :city \"Oslo\"}]))"
+   :answer "(tc/order-by ds :age)"
+   :sig "(tc/order-by ds column)"
+   :wrap "(plain %s)"}
+  {:id "order-by-desc" :fn tc/order-by
+   :task "Sort `ds` by `:age`, oldest first."
+   :given "(def ds (tc/dataset [{:name \"Ann\" :age 30 :city \"Oslo\"}\n                     {:name \"Bo\" :age 17 :city \"Rome\"}\n                     {:name \"Cy\" :age 25 :city \"Oslo\"}]))"
+   :answer "(tc/order-by ds :age :desc)"
+   :sig "(tc/order-by ds column :desc)"
+   :wrap "(plain %s)"}
+  {:id "add-column" :fn tc/add-column
+   :task "Add a column `:country` holding `\"NO\"` in every row."
+   :given "(def ds (tc/dataset [{:name \"Ann\" :age 30 :city \"Oslo\"}\n                     {:name \"Bo\" :age 17 :city \"Rome\"}\n                     {:name \"Cy\" :age 25 :city \"Oslo\"}]))"
+   :answer "(tc/add-column ds :country \"NO\")"
+   :sig "(tc/add-column ds name values)"
+   :wrap "(plain %s)"}
+  {:id "map-columns" :fn tc/map-columns
+   :task "Add a column `:next`, the `:age` plus 1."
+   :given "(def ds (tc/dataset [{:name \"Ann\" :age 30 :city \"Oslo\"}\n                     {:name \"Bo\" :age 17 :city \"Rome\"}\n                     {:name \"Cy\" :age 25 :city \"Oslo\"}]))"
+   :answer "(tc/map-columns ds :next [:age] inc)"
+   :sig "(tc/map-columns ds new-name source-columns f)"
+   :wrap "(plain %s)"}
+  {:id "rename-columns" :fn tc/rename-columns
+   :task "Rename the column `:age` to `:years`."
+   :given "(def ds (tc/dataset [{:name \"Ann\" :age 30 :city \"Oslo\"}\n                     {:name \"Bo\" :age 17 :city \"Rome\"}\n                     {:name \"Cy\" :age 25 :city \"Oslo\"}]))"
+   :answer "(tc/rename-columns ds {:age :years})"
+   :sig "(tc/rename-columns ds renames)"
+   :wrap "(plain %s)"}
+  {:id "drop-missing" :fn tc/drop-missing
+   :task "Remove the rows of `marks` that have no `:score`."
+   :given "(def marks (tc/dataset {:name [\"Ann\" \"Bo\"] :score [8 nil]}))"
+   :answer "(tc/drop-missing marks :score)"
+   :sig "(tc/drop-missing ds column)"
+   :wrap "(plain %s)"}
+  {:id "replace-missing" :fn tc/replace-missing
+   :task "Replace the missing `:score` values of `marks` with `0`."
+   :given "(def marks (tc/dataset {:name [\"Ann\" \"Bo\"] :score [8 nil]}))"
+   :answer "(tc/replace-missing marks :score :value 0)"
+   :sig "(tc/replace-missing ds column :value v)"
+   :wrap "(plain %s)"}
+  {:id "group-by" :fn tc/group-by
+   :task "Group `ds` by `:city`, so that the result keeps a `:city` column."
+   :given "(def ds (tc/dataset [{:name \"Ann\" :age 30 :city \"Oslo\"}\n                     {:name \"Bo\" :age 17 :city \"Rome\"}\n                     {:name \"Cy\" :age 25 :city \"Oslo\"}]))"
+   :answer "(tc/group-by ds [:city])"
+   :sig "(tc/group-by ds [columns])"
+   :wrap "(plain (tc/aggregate %s {:n tc/row-count}))"}
+  {:id "aggregate" :fn tc/aggregate
+   :task "`groups` is `ds` grouped by city. Count the rows of each group, in a column `:n`."
+   :given "(def ds (tc/dataset [{:name \"Ann\" :age 30 :city \"Oslo\"}\n                     {:name \"Bo\" :age 17 :city \"Rome\"}\n                     {:name \"Cy\" :age 25 :city \"Oslo\"}]))\n(def groups (tc/group-by ds [:city]))"
+   :answer "(tc/aggregate groups {:n tc/row-count})"
+   :sig "(tc/aggregate grouped {:name f})"
+   :wrap "(plain %s)"}
+  {:id "inner-join" :fn tc/inner-join
+   :task "Join `ds` with `countries` on `:city`, keeping only the rows that match."
+   :given "(def ds (tc/dataset [{:name \"Ann\" :age 30 :city \"Oslo\"}\n                     {:name \"Bo\" :age 17 :city \"Rome\"}\n                     {:name \"Cy\" :age 25 :city \"Oslo\"}]))\n(def countries (tc/dataset {:city [\"Oslo\"] :country [\"NO\"]}))"
+   :answer "(tc/inner-join ds countries :city)"
+   :sig "(tc/inner-join left right column)"
+   :wrap "(plain %s)"
+   :symmetric true}
+  {:id "left-join" :fn tc/left-join
+   :task "Join `ds` with `countries` on `:city`, keeping every row of `ds`."
+   :given "(def ds (tc/dataset [{:name \"Ann\" :age 30 :city \"Oslo\"}\n                     {:name \"Bo\" :age 17 :city \"Rome\"}\n                     {:name \"Cy\" :age 25 :city \"Oslo\"}]))\n(def countries (tc/dataset {:city [\"Oslo\"] :country [\"NO\"]}))"
+   :answer "(tc/left-join ds countries :city)"
+   :sig "(tc/left-join left right column)"
+   :wrap "(plain %s)"}
+  {:id "anti-join" :fn tc/anti-join
+   :task "Get the rows of `ds` whose `:city` is not in `countries`."
+   :given "(def ds (tc/dataset [{:name \"Ann\" :age 30 :city \"Oslo\"}\n                     {:name \"Bo\" :age 17 :city \"Rome\"}\n                     {:name \"Cy\" :age 25 :city \"Oslo\"}]))\n(def countries (tc/dataset {:city [\"Oslo\"] :country [\"NO\"]}))"
+   :answer "(tc/anti-join ds countries :city)"
+   :sig "(tc/anti-join left right column)"
+   :wrap "(plain %s)"}]}

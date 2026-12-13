@@ -1,0 +1,11 @@
+{:id :clojure/average
+ :title "Exercise 1: mean and median"
+ :timeout-ms 10000
+ :setup "(require '[kixi.stats.core :as k] '[kixi.stats.protocols :as p] '[redux.core :refer [fuse]])"
+ :checks
+ [{:name "one large value pulls the mean, not the median"
+    :expect {:mean 20.0 :median 3.0}
+    :actual (centre [1 2 3 4 90])}
+   {:name "even number of values"
+    :expect {:mean 2.5 :median 2.5}
+    :actual (centre [4 1 3 2])}]}

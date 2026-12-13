@@ -1,0 +1,11 @@
+{:id :clojure/field
+ :title "Exercise 2: a field of each record"
+ :timeout-ms 10000
+ :setup "(require '[kixi.stats.core :as k] '[kixi.stats.protocols :as p] '[redux.core :refer [fuse]])"
+ :checks
+ [{:name "mean distance"
+    :expect 20.0
+    :actual (mean-of :km [{:km 10} {:km 20} {:km 30}])}
+   {:name "missing values are skipped"
+    :expect 15.0
+    :actual (mean-of :km [{:km 10} {:km nil} {:km 20}])}]}

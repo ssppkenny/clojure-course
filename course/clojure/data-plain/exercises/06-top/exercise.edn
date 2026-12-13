@@ -1,0 +1,11 @@
+{:id :clojure/top
+ :title "Exercise 6: the largest"
+ :timeout-ms 10000
+ :setup "(require '[clojure.string :as str] '[clojure.data.csv :as csv])"
+ :checks
+ [{:name "the two largest, largest first"
+    :expect ["Rome" "Oslo"]
+    :actual (top-cities {"Oslo" 19 "Rome" 40 "Bern" 7} 2)}
+   {:name "asking for more than there are"
+    :expect ["Bern"]
+    :actual (top-cities {"Bern" 7} 3)}]}

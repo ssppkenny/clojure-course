@@ -50,3 +50,6 @@ section.card .task { font-size: 1.15em; }
 /* the Scratchpad */
 .scratch .CodeMirror { min-height: 14em; }
 .scratch .result pre { margin: .3rem 0; }
+
+/* a dataset in a Steps cell keeps its table shape */
+.steps code { white-space: pre; }

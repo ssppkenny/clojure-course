@@ -10,7 +10,11 @@
                  [metosin/reitit-ring "0.7.2"]
                  [hiccup "2.0.0-RC4"]
                  [org.commonmark/commonmark "0.24.0"]
-                 [org.commonmark/commonmark-ext-gfm-tables "0.24.0"]]
+                 [org.commonmark/commonmark-ext-gfm-tables "0.24.0"]
+                 ;; the "Working with data" lessons
+                 [org.clojure/data.csv "1.1.0"]
+                 [scicloj/tablecloth "8.024"]
+                 [kixi/stats "0.5.9"]]
   :main ^:skip-aot clojure-course.core
   :target-path "target/%s"
   :profiles {:uberjar {:aot :all

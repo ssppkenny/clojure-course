@@ -1,0 +1,13 @@
+{:id :clojure/clean
+ :title "Exercise 3: missing values"
+ :timeout-ms 10000
+ :setup "(require '[clojure.string :as str] '[clojure.data.csv :as csv])"
+ :checks
+ [{:name "unpriced orders go, missing quantities become 1"
+    :expect [{:item "tea" :qty 1 :price 3.0} {:item "jam" :qty 3 :price 4.5}]
+    :actual (clean [{:item "tea" :qty nil :price 3.0}
+                    {:item "oil" :qty 2 :price nil}
+                    {:item "jam" :qty 3 :price 4.5}])}
+   {:name "returns a vector"
+    :expect true
+    :actual (vector? (clean []))}]}

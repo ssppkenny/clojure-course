@@ -1,0 +1,14 @@
+{:id :clojure/read-rows
+ :title "Exercise 1: rows as maps"
+ :timeout-ms 10000
+ :setup "(require '[clojure.string :as str] '[clojure.data.csv :as csv])"
+ :checks
+ [{:name "one map per line, keyed by the header"
+    :expect [{:city "Oslo" :item "tea" :qty "2"} {:city "Rome" :item "jam" :qty ""}]
+    :actual (read-rows "city,item,qty\nOslo,tea,2\nRome,jam,\n")}
+   {:name "a quoted comma stays inside its field"
+    :expect [{:item "tea, green"}]
+    :actual (read-rows "item\n\"tea, green\"\n")}
+   {:name "only a header gives an empty vector"
+    :expect [true []]
+    :actual (let [r (read-rows "a,b\n")] [(vector? r) r])}]}

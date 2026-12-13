@@ -1,0 +1,8 @@
+{:id :clojure/report
+ :title "Exercise 6: a pipeline"
+ :timeout-ms 10000
+ :setup "(require '[tablecloth.api :as tc])\n(defn rows [d] (mapv #(into {} %) (tc/rows d :as-maps)))\n(def people (tc/dataset [{:name \"Ann\" :age 30 :city \"Oslo\"}\n                        {:name \"Bo\" :age 17 :city \"Rome\"}\n                        {:name \"Cy\" :age 25 :city \"Oslo\"}]))"
+ :checks
+ [{:name "the Oslo people, youngest first, two columns"
+    :expect [{:name "Cy" :age 25} {:name "Ann" :age 30}]
+    :actual (rows (oslo-report people))}]}

@@ -1,0 +1,8 @@
+{:id :clojure/total
+ :title "Exercise 4: a computed column"
+ :timeout-ms 10000
+ :setup "(require '[tablecloth.api :as tc])\n(defn rows [d] (mapv #(into {} %) (tc/rows d :as-maps)))"
+ :checks
+ [{:name "quantity times price"
+    :expect [{:item "tea" :qty 2 :price 3.0 :total 6.0} {:item "jam" :qty 3 :price 4.5 :total 13.5}]
+    :actual (rows (with-total (tc/dataset {:item ["tea" "jam"] :qty [2 3] :price [3.0 4.5]})))}]}

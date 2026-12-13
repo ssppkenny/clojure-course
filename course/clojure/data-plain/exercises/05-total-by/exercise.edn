@@ -1,0 +1,13 @@
+{:id :clojure/total-by
+ :title "Exercise 5: totals per group"
+ :timeout-ms 10000
+ :setup "(require '[clojure.string :as str] '[clojure.data.csv :as csv])"
+ :checks
+ [{:name "summed per city"
+    :expect {"Oslo" 19.5 "Rome" 8.0}
+    :actual (revenue-per-city [{:city "Oslo" :qty 2 :price 3.0}
+                               {:city "Rome" :qty 4 :price 2.0}
+                               {:city "Oslo" :qty 3 :price 4.5}])}
+   {:name "no orders"
+    :expect {}
+    :actual (revenue-per-city [])}]}

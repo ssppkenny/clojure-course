@@ -50,6 +50,13 @@ new line. A missed card comes back a few cards later; a right answer rests the c
 
 The cards are in `course/gym/`, one file per deck.
 
+## Working with data
+
+Part V of the course has four lessons on data work: plain Clojure with `data.csv`, tables with
+[Tablecloth](https://scicloj.github.io/noj/noj_book.tablecloth_table_processing.html), grouping and joining, and
+statistics with kixi.stats. The Gym has a deck for Tablecloth. In the Scratchpad, `tc/`, `k/` and `csv/` are ready as
+soon as you use them; the first run that loads Tablecloth takes a few seconds.
+
 ## The contents
 
 The course is a single track in four parts: the basics (chapters 1 to 9), intermediate Clojure (10 to 15),

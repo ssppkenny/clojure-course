@@ -130,8 +130,18 @@
             (assoc r :error error :pipelines pipelines :status (if error :error :ok)))
           (assoc r :pipelines []))))))
 
-(def ^:private scratch-setup
-  "(require '[clojure.string :as str] '[clojure.set :as set] '[clojure.repl :refer [doc source apropos find-doc]])")
+(def ^:private scratch-libraries
+  ;; the data libraries take seconds to load, so only when the pad uses them
+  [[#"\btc/|tablecloth" "(require '[tablecloth.api :as tc])"]
+   [#"\bk/" "(require '[kixi.stats.core :as k])"]
+   [#"\bcsv/" "(require '[clojure.data.csv :as csv])"]])
+
+(defn- scratch-setup
+  "Required before the pad's code, with the generous time limit of a setup."
+  [code]
+  (str/join "\n"
+            (cons "(require '[clojure.string :as str] '[clojure.set :as set] '[clojure.repl :refer [doc source apropos find-doc]])"
+                  (for [[used setup] scratch-libraries :when (re-find used code)] setup))))
 
 (defn scratch!
   "Run the Scratchpad's forms, each with its own result.
@@ -141,7 +151,7 @@
     {:status :error :forms []
      :error "The code ends inside an unfinished form. Check your parentheses."}
     (locking lock
-      (let [r (load-learner "scratch/pad" scratch-setup
+      (let [r (load-learner "scratch/pad" (scratch-setup code)
                             (str "(clojure-course.worker/run-each " (pr-str code) ")")
                             timeout-ms)]
         (if (= :ok (:status r))
@@ -151,7 +161,7 @@
 (defn scratch-steps!
   "The Steps button of the Scratchpad."
   [code timeout-ms]
-  (steps! "scratch/pad" scratch-setup code [] timeout-ms))
+  (steps! "scratch/pad" (scratch-setup code) code [] timeout-ms))
 
 (defn- check-form [{:keys [name expect actual]}]
   (str "(clojure-course.worker/run-check " (pr-str name)

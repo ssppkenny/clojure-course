@@ -1,0 +1,14 @@
+{:id :clojure/related
+ :title "Exercise 5: do they move together?"
+ :timeout-ms 10000
+ :setup "(require '[kixi.stats.core :as k] '[kixi.stats.protocols :as p] '[redux.core :refer [fuse]])"
+ :checks
+ [{:name "rising together"
+    :expect true
+    :actual (related? :x :y [{:x 1 :y 2} {:x 2 :y 4} {:x 3 :y 7}])}
+   {:name "one falls as the other rises"
+    :expect true
+    :actual (related? :x :y [{:x 1 :y 9} {:x 2 :y 6} {:x 3 :y 2}])}
+   {:name "no clear relation"
+    :expect false
+    :actual (related? :x :y [{:x 1 :y 5} {:x 2 :y 1} {:x 3 :y 6} {:x 4 :y 2}])}]}

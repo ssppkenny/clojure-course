@@ -1,0 +1,8 @@
+{:id :clojure/count
+ :title "Exercise 1: rows per group"
+ :timeout-ms 10000
+ :setup "(require '[tablecloth.api :as tc])\n(defn rows [d] (mapv #(into {} %) (tc/rows d :as-maps)))\n(def orders (tc/dataset {:customer [\"Ann\" \"Bo\" \"Ann\" \"Cy\" \"Bo\"]\n                         :amount [30 10 20 50 5]}))\n(def customers (tc/dataset {:customer [\"Ann\" \"Bo\" \"Dee\"]\n                            :city [\"Oslo\" \"Rome\" \"Oslo\"]}))"
+ :checks
+ [{:name "one row per customer"
+    :expect #{{:customer "Ann" :n 2} {:customer "Bo" :n 2} {:customer "Cy" :n 1}}
+    :actual (set (rows (order-counts orders)))}]}

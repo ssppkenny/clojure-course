@@ -51,3 +51,9 @@
 (deftest the-learners-own-namespaces-still-go
   (pad "(ns my.thing) (def x 1)")
   (is (:error (first (:forms (pad "my.thing/x"))))))
+
+(deftest the-data-libraries-are-ready-when-used
+  (let [r (ev/scratch! "(-> (tc/dataset {:x [1 2]}) (tc/head 1))\n(transduce identity k/mean [1 3])" 5000)]
+    (is (= :ok (:status r)))
+    (is (str/includes? (:value (first (:forms r))) "| :x |"))
+    (is (= "2.0" (:value (second (:forms r)))))))

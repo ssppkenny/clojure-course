@@ -1,0 +1,14 @@
+{:id :clojure/outliers
+ :title "Exercise 4: unusual values"
+ :timeout-ms 10000
+ :setup "(require '[kixi.stats.core :as k] '[kixi.stats.protocols :as p] '[redux.core :refer [fuse]])"
+ :checks
+ [{:name "the one unusual reading"
+    :expect [40]
+    :actual (outliers [10 11 9 10 12 8 10 11 9 40])}
+   {:name "a low one counts too"
+    :expect [1]
+    :actual (outliers [50 51 49 50 52 48 50 51 49 1])}
+   {:name "nothing unusual"
+    :expect []
+    :actual (outliers [1 2 3 4 5])}]}

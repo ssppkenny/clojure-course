@@ -1,0 +1,14 @@
+{:id :clojure/adults
+ :title "Exercise 2: choosing rows"
+ :timeout-ms 10000
+ :setup "(require '[tablecloth.api :as tc])\n(defn rows [d] (mapv #(into {} %) (tc/rows d :as-maps)))\n(def people (tc/dataset [{:name \"Ann\" :age 30 :city \"Oslo\"}\n                        {:name \"Bo\" :age 17 :city \"Rome\"}\n                        {:name \"Cy\" :age 25 :city \"Oslo\"}]))"
+ :checks
+ [{:name "Bo is left out"
+    :expect ["Ann" "Cy"]
+    :actual (vec ((adults people) :name))}
+   {:name "18 counts"
+    :expect 1
+    :actual (tc/row-count (adults (tc/dataset {:age [18 3]})))}
+   {:name "all columns are kept"
+    :expect 3
+    :actual (tc/column-count (adults people))}]}

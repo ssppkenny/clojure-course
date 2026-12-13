@@ -1,0 +1,11 @@
+{:id :clojure/count-by
+ :title "Exercise 4: counting"
+ :timeout-ms 10000
+ :setup "(require '[clojure.string :as str] '[clojure.data.csv :as csv])"
+ :checks
+ [{:name "counted by city"
+    :expect {"Oslo" 2 "Rome" 1}
+    :actual (orders-per-city [{:city "Oslo"} {:city "Rome"} {:city "Oslo"}])}
+   {:name "no orders"
+    :expect {}
+    :actual (orders-per-city [])}]}

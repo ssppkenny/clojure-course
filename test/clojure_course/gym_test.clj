@@ -75,3 +75,11 @@
       (is (= :pass (verdict c (:answer c))) (pr-str (gym/judge c (:answer c))))
       (when-let [wrong (and (not (:symmetric c)) (swap-first-two (:answer c)))]
         (is (not= :pass (verdict c wrong)) (str "swapped arguments must not pass: " wrong))))))
+
+(deftest values-that-do-not-print-as-data
+  ;; a dataset prints as a table, whose first word alone would make any two "equal"
+  (let [c {:key "gym/t/ds" :fn 'tc/head :setup "(require '[tablecloth.api :as tc])"
+           :given "(def ds (tc/dataset {:x [1 2 3]}))" :answer "(tc/head ds 2)"}]
+    (is (= :pass (verdict c "(tc/head ds 2)")))
+    (is (= :pass (verdict c "(tablecloth.api/head ds 2)")))
+    (is (= :fail (verdict c "(tc/head ds 1)")))))

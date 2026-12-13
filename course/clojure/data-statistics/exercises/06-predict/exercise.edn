@@ -1,0 +1,8 @@
+{:id :clojure/predict
+ :title "Exercise 6: predicting"
+ :timeout-ms 10000
+ :setup "(require '[kixi.stats.core :as k] '[kixi.stats.protocols :as p] '[redux.core :refer [fuse]])"
+ :checks
+ [{:name "rent follows the line"
+    :expect 1300.0
+    :actual (predict-rent [{:m2 30 :rent 700} {:m2 50 :rent 900} {:m2 70 :rent 1100}] 90)}]}

@@ -1,0 +1,8 @@
+{:id :clojure/silent
+ :title "Exercise 4: what is missing"
+ :timeout-ms 10000
+ :setup "(require '[tablecloth.api :as tc])\n(defn rows [d] (mapv #(into {} %) (tc/rows d :as-maps)))\n(def orders (tc/dataset {:customer [\"Ann\" \"Bo\" \"Ann\" \"Cy\" \"Bo\"]\n                         :amount [30 10 20 50 5]}))\n(def customers (tc/dataset {:customer [\"Ann\" \"Bo\" \"Dee\"]\n                            :city [\"Oslo\" \"Rome\" \"Oslo\"]}))"
+ :checks
+ [{:name "only Dee never ordered"
+    :expect ["Dee"]
+    :actual (without-orders customers orders)}]}

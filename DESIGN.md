@@ -1,6 +1,6 @@
 # Clojure Course Server: Design
 
-Status: built and working. The server, worker, editor, 28 lessons and 219 checked exercises exist (see the milestones
+Status: built and working. The server, worker, editor, 32 lessons and 242 checked exercises exist (see the milestones
 below and sections 4.2a and 6). Decisions made: JVM Clojure instead of Klipse; localhost-only v1; Markdown + EDN content;
 original lesson text (section 6).
 
@@ -342,6 +342,13 @@ worker, each in a fresh namespace. The right value by another function is not co
 system kept in `progress.edn` under `gym/<deck>/<card>`; practice before a card is due doesn't move it on. The self-test
 runs every card's answer, and checks that exchanging its first two arguments fails (unless `:symmetric`), so that each
 card really drills the order.
+
+### Data libraries
+
+`org.clojure/data.csv`, `scicloj/tablecloth` and `kixi/stats` are course dependencies; exercises and Gym decks require
+them in their `:setup`, which has a generous time limit. They are not preloaded. A dataset prints as a table, not as
+data, so checks and Gym cards turn results into row maps first (`rows`, `plain`). Left for later: charts, machine
+learning and the Python and R bridges.
 
 ### Steps
 

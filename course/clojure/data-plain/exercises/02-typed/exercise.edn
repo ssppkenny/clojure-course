@@ -1,0 +1,11 @@
+{:id :clojure/typed
+ :title "Exercise 2: text into numbers"
+ :timeout-ms 10000
+ :setup "(require '[clojure.string :as str] '[clojure.data.csv :as csv])"
+ :checks
+ [{:name "both converted"
+    :expect {:item "tea" :qty 2 :price 3.5}
+    :actual (typed {:item "tea" :qty "2" :price "3.5"})}
+   {:name "empty fields become nil"
+    :expect {:item "jam" :qty nil :price nil}
+    :actual (typed {:item "jam" :qty "" :price ""})}]}

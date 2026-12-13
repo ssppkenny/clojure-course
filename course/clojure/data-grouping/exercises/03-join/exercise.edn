@@ -1,0 +1,9 @@
+{:id :clojure/join
+ :title "Exercise 3: adding details"
+ :timeout-ms 10000
+ :setup "(require '[tablecloth.api :as tc])\n(defn rows [d] (mapv #(into {} %) (tc/rows d :as-maps)))\n(def orders (tc/dataset {:customer [\"Ann\" \"Bo\" \"Ann\" \"Cy\" \"Bo\"]\n                         :amount [30 10 20 50 5]}))\n(def customers (tc/dataset {:customer [\"Ann\" \"Bo\" \"Dee\"]\n                            :city [\"Oslo\" \"Rome\" \"Oslo\"]}))"
+ :checks
+ [{:name "four orders have a known customer"
+    :expect #{{:customer "Ann" :amount 30 :city "Oslo"} {:customer "Ann" :amount 20 :city "Oslo"}
+              {:customer "Bo" :amount 10 :city "Rome"} {:customer "Bo" :amount 5 :city "Rome"}}
+    :actual (set (rows (orders-with-city orders customers)))}]}

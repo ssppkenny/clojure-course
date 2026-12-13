@@ -1,0 +1,11 @@
+{:id :clojure/oldest
+ :title "Exercise 3: the first few"
+ :timeout-ms 10000
+ :setup "(require '[tablecloth.api :as tc])\n(defn rows [d] (mapv #(into {} %) (tc/rows d :as-maps)))\n(def people (tc/dataset [{:name \"Ann\" :age 30 :city \"Oslo\"}\n                        {:name \"Bo\" :age 17 :city \"Rome\"}\n                        {:name \"Cy\" :age 25 :city \"Oslo\"}]))"
+ :checks
+ [{:name "the two oldest"
+    :expect ["Ann" "Cy"]
+    :actual (oldest people 2)}
+   {:name "just one"
+    :expect ["Ann"]
+    :actual (oldest people 1)}]}
