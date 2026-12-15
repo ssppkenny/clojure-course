@@ -1,0 +1,13 @@
+{:id :clojure/decode
+ :title "Exercise 6: decoding"
+ :setup "(defn make-leaf [sym weight] {:symbol sym :weight weight})\n(defn leaf? [tree] (contains? tree :symbol))\n(defn tree-symbols [tree] (if (leaf? tree) [(:symbol tree)] (:symbols tree)))\n(defn tree-weight [tree] (:weight tree))\n(defn make-node [left right]\n  {:left left\n   :right right\n   :symbols (into (tree-symbols left) (tree-symbols right))\n   :weight (+ (tree-weight left) (tree-weight right))})\n(def sample-tree\n  (make-node (make-leaf :a 4)\n             (make-node (make-leaf :b 2)\n                        (make-node (make-leaf :d 1) (make-leaf :c 1)))))"
+ :checks
+ [{:name "a message of seven letters"
+    :expect [:a :d :a :b :b :c :a]
+    :actual (decode [0 1 1 0 0 1 0 1 0 1 1 1 0] sample-tree)}
+   {:name "only the shortest code"
+    :expect [:a :a :a]
+    :actual (decode [0 0 0] sample-tree)}
+   {:name "no bits"
+    :expect []
+    :actual (decode [] sample-tree)}]}

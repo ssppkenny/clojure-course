@@ -1,0 +1,10 @@
+{:id :clojure/primes
+ :title "Exercise 3: the sieve"
+ :timeout-ms 10000
+ :checks
+ [{:name "the first ten primes"
+    :expect [2 3 5 7 11 13 17 19 23 29]
+    :actual (vec (take 10 primes))}
+   {:name "the 101st prime"
+    :expect 547
+    :actual (nth primes 100)}]}

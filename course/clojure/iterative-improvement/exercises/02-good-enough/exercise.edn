@@ -1,0 +1,12 @@
+{:id :clojure/good-enough
+ :title "Exercise 2: when to stop"
+ :checks
+ [{:name "close enough, a little above"
+    :expect true
+    :actual (good-enough? 4 2.0001)}
+   {:name "close enough, a little below"
+    :expect true
+    :actual (good-enough? 4 1.9999)}
+   {:name "still too far"
+    :expect false
+    :actual (good-enough? 4 2.01)}]}

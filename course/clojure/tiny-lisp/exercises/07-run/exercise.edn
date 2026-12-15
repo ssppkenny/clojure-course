@@ -1,0 +1,16 @@
+{:id :clojure/run
+ :title "Exercise 7: programs from text"
+ :setup "(def primitives {'+ + '- - '* * '< < '= =})\n\n(declare apply-fn)\n\n(defn evaluate [expr env]\n  (cond\n    (symbol? expr) (if (contains? env expr)\n                     (env expr)\n                     (throw (ex-info (str \"Unbound symbol: \" expr) {})))\n    (seq? expr)\n    (let [[head & more] expr]\n      (case head\n        quote (first more)\n        if    (let [[test then else] more]\n                (if (evaluate test env)\n                  (evaluate then env)\n                  (evaluate else env)))\n        let   (let [[bindings body] more]\n                (evaluate body\n                          (reduce (fn [e [name value]] (assoc e name (evaluate value e)))\n                                  env\n                                  (partition 2 bindings))))\n        fn    (let [[a b c] more]\n                (if (symbol? a)\n                  {:name a :params b :body c :env env}\n                  {:params a :body b :env env}))\n        (apply-fn (evaluate head env) (map #(evaluate % env) more))))\n    :else expr))\n\n(defn apply-fn [f args]\n  (if (map? f)\n    (evaluate (:body f)\n              (merge (:env f)\n                     (when (:name f) {(:name f) f})\n                     (zipmap (:params f) args)))\n    (apply f args)))"
+ :checks
+ [{:name "a sum"
+    :expect 3
+    :actual (run "(+ 1 2)")}
+   {:name "a program with a function"
+    :expect 144
+    :actual (run "(let [square (fn [x] (* x x))] (square 12))")}
+   {:name "quoted data, written with the quote character"
+    :expect '(1 2 3)
+    :actual (run "'(1 2 3)")}
+   {:name "a recursive program"
+    :expect 120
+    :actual (run "((fn f [n] (if (< n 2) 1 (* n (f (- n 1))))) 5)")}]}

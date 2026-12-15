@@ -1,0 +1,12 @@
+{:id :clojure/fixed-point
+ :title "Exercise 4: a fixed point"
+ :checks
+ [{:name "the cosine settles at 0.739085"
+    :expect true
+    :actual (< (abs (- (fixed-point #(Math/cos %) 1.0 1e-9) 0.7390851332)) 1e-6)}
+   {:name "halfway to 1, again and again"
+    :expect true
+    :actual (< (abs (- (fixed-point #(/ (+ % 1) 2) 0.0 1e-9) 1.0)) 1e-8)}
+   {:name "already fixed"
+    :expect 5.0
+    :actual (fixed-point identity 5.0 1e-9)}]}

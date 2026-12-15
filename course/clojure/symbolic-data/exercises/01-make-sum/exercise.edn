@@ -1,0 +1,12 @@
+{:id :clojure/make-sum
+ :title "Exercise 1: a sum that simplifies"
+ :checks
+ [{:name "two numbers"
+    :expect 5
+    :actual (make-sum 2 3)}
+   {:name "zero on either side"
+    :expect ['x 'y]
+    :actual [(make-sum 0 'x) (make-sum 'y 0)]}
+   {:name "anything else stays a sum"
+    :expect ['(+ x y) '(+ x 3)]
+    :actual [(make-sum 'x 'y) (make-sum 'x 3)]}]}

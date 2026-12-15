@@ -1,0 +1,16 @@
+{:id :clojure/count-change
+ :title "Exercise 3: change"
+ :timeout-ms 10000
+ :checks
+ [{:name "nothing to pay is one way"
+    :expect 1
+    :actual (count-change 0 [1 5])}
+   {:name "no coins is no way"
+    :expect 0
+    :actual (count-change 3 [])}
+   {:name "small amount"
+    :expect 10
+    :actual (count-change 10 [5 2 1])}
+   {:name "a hundred cents with five coins"
+    :expect 292
+    :actual (count-change 100 [50 25 10 5 1])}]}

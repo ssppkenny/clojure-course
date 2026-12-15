@@ -1,0 +1,18 @@
+{:id :clojure/huffman
+ :title "Exercise 8: building the best tree"
+ :setup "(defn make-leaf [sym weight] {:symbol sym :weight weight})\n(defn leaf? [tree] (contains? tree :symbol))\n(defn tree-symbols [tree] (if (leaf? tree) [(:symbol tree)] (:symbols tree)))\n(defn tree-weight [tree] (:weight tree))\n(defn make-node [left right]\n  {:left left\n   :right right\n   :symbols (into (tree-symbols left) (tree-symbols right))\n   :weight (+ (tree-weight left) (tree-weight right))})\n(def sample-tree\n  (make-node (make-leaf :a 4)\n             (make-node (make-leaf :b 2)\n                        (make-node (make-leaf :d 1) (make-leaf :c 1)))))\n\n(defn decode [bits tree]\n  (loop [bits bits, node tree, out []]\n    (cond\n      (leaf? node) (recur bits tree (conj out (:symbol node)))\n      (empty? bits) out\n      :else (recur (rest bits)\n                   (if (zero? (first bits)) (:left node) (:right node))\n                   out))))\n(defn encode-symbol [sym tree]\n  (cond\n    (leaf? tree) []\n    (some #{sym} (tree-symbols (:left tree))) (into [0] (encode-symbol sym (:left tree)))\n    :else (into [1] (encode-symbol sym (:right tree)))))\n(defn encode [message tree]\n  (vec (mapcat #(encode-symbol % tree) message)))\n(def weather [[:sun 12] [:rain 5] [:cloud 9] [:snow 2] [:fog 1] [:wind 7]])\n(def report (vec (mapcat (fn [[sym n]] (repeat n sym)) weather)))"
+ :checks
+ [{:name "the tree weighs as much as the message is long"
+    :expect 36
+    :actual (tree-weight (huffman-tree weather))}
+   {:name "the message is encoded in 83 bits (a fixed code would need 108)"
+    :expect 83
+    :actual (count (encode report (huffman-tree weather)))}
+   {:name "decoding gives the message back"
+    :expect true
+    :actual (let [tree (huffman-tree weather)]
+              (= report (decode (encode report tree) tree)))}
+   {:name "the most common word gets the shortest code"
+    :expect true
+    :actual (let [tree (huffman-tree weather)]
+              (< (count (encode [:sun] tree)) (count (encode [:fog] tree))))}]}

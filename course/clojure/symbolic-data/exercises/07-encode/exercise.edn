@@ -1,0 +1,13 @@
+{:id :clojure/encode
+ :title "Exercise 7: encoding"
+ :setup "(defn make-leaf [sym weight] {:symbol sym :weight weight})\n(defn leaf? [tree] (contains? tree :symbol))\n(defn tree-symbols [tree] (if (leaf? tree) [(:symbol tree)] (:symbols tree)))\n(defn tree-weight [tree] (:weight tree))\n(defn make-node [left right]\n  {:left left\n   :right right\n   :symbols (into (tree-symbols left) (tree-symbols right))\n   :weight (+ (tree-weight left) (tree-weight right))})\n(def sample-tree\n  (make-node (make-leaf :a 4)\n             (make-node (make-leaf :b 2)\n                        (make-node (make-leaf :d 1) (make-leaf :c 1)))))"
+ :checks
+ [{:name "the same message as in the lesson"
+    :expect [0 1 1 0 0 1 0 1 0 1 1 1 0]
+    :actual (encode [:a :d :a :b :b :c :a] sample-tree)}
+   {:name "no letters"
+    :expect []
+    :actual (encode [] sample-tree)}
+   {:name "the rarest letters have the longest codes"
+    :expect [[0] [1 0] [1 1 1]]
+    :actual [(encode [:a] sample-tree) (encode [:b] sample-tree) (encode [:c] sample-tree)]}]}

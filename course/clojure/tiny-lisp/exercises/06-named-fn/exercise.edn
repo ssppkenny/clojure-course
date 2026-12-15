@@ -1,0 +1,17 @@
+{:id :clojure/named-fn
+ :title "Exercise 6: recursion"
+ :timeout-ms 10000
+ :setup "(def primitives {'+ + '- - '* * '< < '= =})"
+ :checks
+ [{:name "factorial"
+    :expect 3628800
+    :actual (evaluate '((fn fact [n] (if (< n 2) 1 (* n (fact (- n 1))))) 10) primitives)}
+   {:name "Fibonacci, with two recursive calls"
+    :expect 610
+    :actual (evaluate '((fn fib [n] (if (< n 2) n (+ (fib (- n 1)) (fib (- n 2))))) 15) primitives)}
+   {:name "unnamed functions still work"
+    :expect 49
+    :actual (evaluate '((fn [x] (* x x)) 7) primitives)}
+   {:name "recursion together with let"
+    :expect 55
+    :actual (evaluate '(let [sum-to (fn go [n] (if (= n 0) 0 (+ n (go (- n 1)))))] (sum-to 10)) primitives)}]}

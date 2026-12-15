@@ -1,0 +1,13 @@
+{:id :clojure/power
+ :title "Exercise 5: halving"
+ :timeout-ms 5000
+ :checks
+ [{:name "small powers"
+    :expect [1024 1 16807]
+    :actual [(power 2 10) (power 3 0) (power 7 5)]}
+   {:name "beyond a long"
+    :expect 1267650600228229401496703205376N
+    :actual (power 2 100)}
+   {:name "a huge exponent, in few steps"
+    :expect 1
+    :actual (power 1 1000000000000)}]}

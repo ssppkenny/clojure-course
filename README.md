@@ -59,11 +59,19 @@ SQLite held in memory, so there is no database to install. The Gym has a deck fo
 the Scratchpad, `tc/`, `k/`, `csv/`, `sql/`, `h/`, `jdbc/` and `rs/` are ready as soon as you use them; the first run
 that loads a library takes a few seconds.
 
+## Ideas from SICP
+
+Part VI has six lessons that take problems from *Structure and Interpretation of Computer Programs* by Abelson and
+Sussman, a book written in Scheme, and solve them in Clojure: improving a guess and functions that build functions,
+how the work of a function grows, streams as lazy sequences, searching with `for` (permutations, the eight queens),
+symbolic differentiation and Huffman trees, and a small Lisp interpreter. SICP is licensed CC BY-SA 4.0; the text,
+examples and exercises here are original and only follow its ideas, and each lesson says so.
+
 ## The contents
 
-The course is a single track in four parts: the basics (chapters 1 to 9), intermediate Clojure (10 to 15),
-Clojure and the wider world (Java interop, threads, state, and a lesson on core.async), and the language itself
-(`read` and `eval`, macros, and a conclusion).
+The course is a single track in six parts: the basics (chapters 1 to 9), intermediate Clojure (10 to 15),
+Clojure and the wider world (Java interop, threads, state, and a lesson on core.async), the language itself
+(`read` and `eval`, macros, and a conclusion), working with data, and ideas from SICP.
 
 ## Tests
 

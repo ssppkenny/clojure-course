@@ -1,0 +1,15 @@
+{:id :clojure/gcd
+ :title "Exercise 6: the greatest common divisor"
+ :checks
+ [{:name "206 and 40"
+    :expect 2
+    :actual (my-gcd 206 40)}
+   {:name "numbers with nothing in common"
+    :expect 1
+    :actual (my-gcd 17 5)}
+   {:name "a zero"
+    :expect [12 5]
+    :actual [(my-gcd 12 0) (my-gcd 0 5)]}
+   {:name "large numbers, quickly"
+    :expect 3000000021
+    :actual (my-gcd (* 1000000007 123456) (* 1000000007 654321))}]}

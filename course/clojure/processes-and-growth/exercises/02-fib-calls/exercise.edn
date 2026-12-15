@@ -1,0 +1,9 @@
+{:id :clojure/fib-calls
+ :title "Exercise 2: counting the calls"
+ :checks
+ [{:name "small inputs"
+    :expect [1 1 3 5 9 15 177]
+    :actual (mapv fib-calls [0 1 2 3 4 5 10])}
+   {:name "fib 20 makes 21891 calls"
+    :expect 21891
+    :actual (fib-calls 20)}]}

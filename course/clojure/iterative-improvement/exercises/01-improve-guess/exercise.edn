@@ -1,0 +1,12 @@
+{:id :clojure/improve-guess
+ :title "Exercise 1: one improvement"
+ :checks
+ [{:name "x = 2, guess 1"
+    :expect 1.5
+    :actual (improve-guess 2.0 1.0)}
+   {:name "x = 2, guess 1.5"
+    :expect 1.4166666666666665
+    :actual (improve-guess 2.0 1.5)}
+   {:name "a perfect guess stays"
+    :expect 3
+    :actual (improve-guess 9 3)}]}

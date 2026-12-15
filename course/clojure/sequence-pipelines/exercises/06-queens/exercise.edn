@@ -1,0 +1,17 @@
+{:id :clojure/queens
+ :title "Exercise 6: the queens"
+ :timeout-ms 10000
+ :setup "(defn safe? [placed row]\n  (let [col (count placed)]\n    (every? (fn [[c r]]\n              (and (not= r row)\n                   (not= (abs (- r row)) (- col c))))\n            (map-indexed vector placed))))"
+ :checks
+ [{:name "four queens have two solutions"
+    :expect #{[1 3 0 2] [2 0 3 1]}
+    :actual (set (queens 4))}
+   {:name "three queens have none"
+    :expect true
+    :actual (empty? (queens 3))}
+   {:name "one queen"
+    :expect [[0]]
+    :actual (vec (queens 1))}
+   {:name "eight queens have 92 solutions"
+    :expect 92
+    :actual (count (queens 8))}]}

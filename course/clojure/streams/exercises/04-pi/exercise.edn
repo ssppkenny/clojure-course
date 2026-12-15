@@ -1,0 +1,9 @@
+{:id :clojure/pi
+ :title "Exercise 4: approaching pi"
+ :checks
+ [{:name "the first totals, to three digits"
+    :expect [4000 2667 3467]
+    :actual (mapv #(Math/round (* 1000 %)) (take 3 pi-stream))}
+   {:name "after ten thousand terms, within 0.001"
+    :expect true
+    :actual (< (abs (- (nth pi-stream 10000) Math/PI)) 0.001)}]}

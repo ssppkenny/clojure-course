@@ -1,0 +1,6 @@
+{:id :clojure/dwellings
+ :title "Exercise 7: who lives where?"
+ :checks
+ [{:name "there is exactly one arrangement"
+    :expect [{:baker 3 :cooper 2 :fletcher 4 :miller 5 :smith 1}]
+    :actual (vec (dwellings))}]}

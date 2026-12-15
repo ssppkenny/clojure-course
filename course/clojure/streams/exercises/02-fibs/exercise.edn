@@ -1,0 +1,9 @@
+{:id :clojure/fibs
+ :title "Exercise 2: Fibonacci, defined by itself"
+ :checks
+ [{:name "the first ten"
+    :expect [0 1 1 2 3 5 8 13 21 34]
+    :actual (vec (take 10 fibs))}
+   {:name "the sixtieth"
+    :expect 1548008755920
+    :actual (nth fibs 60)}]}

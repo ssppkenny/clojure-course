@@ -52,6 +52,6 @@ little web page, a puzzle solver. Real problems teach what exercises cannot.
   community examples for nearly every core function.
 - Find the community. Clojure programmers are generally generous with newcomers' questions.
 
-If your interest is data, there is one more part: [Data as Plain Clojure](/lesson/clojure/data-plain) begins it.
+If your interest is data, there is one more part: [Data as Plain Clojure](/lesson/clojure/data-plain) begins it. If you like to see how ideas work underneath, Part VI, which begins with [Improving a Guess](/lesson/clojure/iterative-improvement), takes problems from a classic textbook and solves them in Clojure.
 
 A language is a tool, and also a starting point. What you build with it is the interesting part. Good luck.

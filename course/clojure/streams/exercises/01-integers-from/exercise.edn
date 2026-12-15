@@ -1,0 +1,9 @@
+{:id :clojure/integers-from
+ :title "Exercise 1: a stream of integers"
+ :checks
+ [{:name "the first three"
+    :expect [5 6 7]
+    :actual (vec (take 3 (integers-from 5)))}
+   {:name "far away, without running out of stack"
+    :expect 1001
+    :actual (first (drop 1000 (integers-from 1)))}]}

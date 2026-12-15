@@ -1,0 +1,16 @@
+{:id :clojure/power
+ :title "Exercise 4: a new rule"
+ :setup "(defn make-sum [a b]\n  (cond\n    (and (number? a) (number? b)) (+ a b)\n    (= a 0) b\n    (= b 0) a\n    :else (list '+ a b)))\n(defn make-product [a b]\n  (cond\n    (and (number? a) (number? b)) (* a b)\n    (or (= a 0) (= b 0)) 0\n    (= a 1) b\n    (= b 1) a\n    :else (list '* a b)))\n\n(defn make-exp [base n]\n  (cond\n    (zero? n) 1\n    (= n 1) base\n    :else (list '** base n)))"
+ :checks
+ [{:name "x cubed"
+    :expect '(* 3 (** x 2))
+    :actual (deriv '(** x 3) 'x)}
+   {:name "x squared"
+    :expect '(* 2 x)
+    :actual (deriv '(** x 2) 'x)}
+   {:name "a power of a larger expression"
+    :expect '(* (* 3 (** (* 2 x) 2)) 2)
+    :actual (deriv '(** (* 2 x) 3) 'x)}
+   {:name "the old rules still work"
+    :expect '(+ (* x y) (* y (+ x 3)))
+    :actual (deriv '(* (* x y) (+ x 3)) 'x)}]}

@@ -1,0 +1,10 @@
+{:id :clojure/fast-fib
+ :title "Exercise 4: remembering"
+ :timeout-ms 5000
+ :checks
+ [{:name "the first numbers"
+    :expect [0 1 1 2 3 5 8 13 21 34]
+    :actual (mapv fast-fib (range 10))}
+   {:name "fib 80"
+    :expect 23416728348467685
+    :actual (fast-fib 80)}]}

@@ -1,0 +1,15 @@
+{:id :clojure/make-product
+ :title "Exercise 2: a product that simplifies"
+ :checks
+ [{:name "two numbers"
+    :expect 6
+    :actual (make-product 2 3)}
+   {:name "a zero"
+    :expect [0 0]
+    :actual [(make-product 0 'x) (make-product 'x 0)]}
+   {:name "a one"
+    :expect ['x 'y]
+    :actual [(make-product 1 'x) (make-product 'y 1)]}
+   {:name "anything else"
+    :expect '(* x y)
+    :actual (make-product 'x 'y)}]}

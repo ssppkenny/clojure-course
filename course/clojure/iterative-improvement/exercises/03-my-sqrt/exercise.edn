@@ -1,0 +1,13 @@
+{:id :clojure/my-sqrt
+ :title "Exercise 3: the square root"
+ :setup "(defn improve-guess [x guess] (/ (+ guess (/ x guess)) 2))\n(defn good-enough? [x guess] (< (abs (- (* guess guess) x)) 0.001))"
+ :checks
+ [{:name "the square root of 2"
+    :expect true
+    :actual (< (abs (- (my-sqrt 2.0) 1.41421356)) 0.001)}
+   {:name "the square root of 9"
+    :expect true
+    :actual (< (abs (- (my-sqrt 9.0) 3.0)) 0.001)}
+   {:name "the square root of 100"
+    :expect true
+    :actual (< (abs (- (my-sqrt 100.0) 10.0)) 0.001)}]}

@@ -1,0 +1,16 @@
+(defn dwellings []
+  (for [baker (range 1 6)
+        :when (not= baker 5)
+        cooper (range 1 6)
+        :when (and (not= cooper 1) (not= cooper baker))
+        fletcher (range 1 6)
+        :when (and (not (#{1 5} fletcher))
+                   (not (#{baker cooper} fletcher))
+                   (not= 1 (abs (- fletcher cooper))))
+        miller (range 1 6)
+        :when (and (> miller cooper)
+                   (not (#{baker cooper fletcher} miller)))
+        smith (range 1 6)
+        :when (and (not (#{baker cooper fletcher miller} smith))
+                   (not= 1 (abs (- smith fletcher))))]
+    {:baker baker :cooper cooper :fletcher fletcher :miller miller :smith smith}))

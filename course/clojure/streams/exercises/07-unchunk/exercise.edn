@@ -1,0 +1,12 @@
+{:id :clojure/unchunk
+ :title "Exercise 7: exactly as much as you ask"
+ :checks
+ [{:name "the same items"
+    :expect [(range 10) ()]
+    :actual [(unchunk (range 10)) (unchunk [])]}
+   {:name "one item asked, one item computed"
+    :expect 1
+    :actual (let [seen (atom 0)
+                  s (map #(do (swap! seen inc) %) (unchunk (range 100)))]
+              (first s)
+              @seen)}]}

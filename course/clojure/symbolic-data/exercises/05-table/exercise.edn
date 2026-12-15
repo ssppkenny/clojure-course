@@ -1,0 +1,17 @@
+{:id :clojure/table
+ :title "Exercise 5: a table of operations"
+ :setup "(def operations {'+ + '- - '* * '/ /})"
+ :checks
+ [{:name "variables and nesting"
+    :expect 11
+    :actual (evaluate '(+ x (* 2 y)) {'x 1 'y 5})}
+   {:name "subtraction and division"
+    :expect 2
+    :actual (evaluate '(/ (- x 2) 4) {'x 10})}
+   {:name "a plain number"
+    :expect 7
+    :actual (evaluate 7 {})}
+   {:name "a new operation needs only a new entry"
+    :expect 9
+    :actual (with-redefs [operations (assoc operations 'max max)]
+              (evaluate '(max 3 (+ 4 5)) {}))}]}

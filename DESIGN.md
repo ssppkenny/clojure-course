@@ -1,6 +1,6 @@
 # Clojure Course Server: Design
 
-Status: built and working. The server, worker, editor, 34 lessons and 257 checked exercises exist (see the milestones
+Status: built and working. The server, worker, editor, 40 lessons and 301 checked exercises exist (see the milestones
 below and sections 4.2a and 6). Decisions made: JVM Clojure instead of Klipse; localhost-only v1; Markdown + EDN content;
 original lesson text (section 6).
 
@@ -240,6 +240,10 @@ v1 must bind to localhost by default and print a warning if configured
 otherwise. Hosted mode is a deliberately separate piece of work.
 
 ## 6. Where the content comes from
+
+Part VI ("Ideas from SICP") follows ideas from *Structure and Interpretation of Computer Programs*, which is
+licensed CC BY-SA 4.0. The lessons do not copy its text or code (which is Scheme); they are original Clojure examples
+and exercises, and each lesson credits the book.
 
 The sequence of topics was inspired by *Getting Clojure* (Russ Olsen), but **all lesson text, examples and
 exercises are original**. They were first drafted as condensed notes on the book's chapters and then

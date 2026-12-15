@@ -1,0 +1,15 @@
+{:id :clojure/atoms
+ :title "Exercise 1: numbers and names"
+ :checks
+ [{:name "constants stand for themselves"
+    :expect [5 "hi" :k true nil]
+    :actual (mapv #(evaluate % {}) [5 "hi" :k true nil])}
+   {:name "a symbol is looked up"
+    :expect 10
+    :actual (evaluate 'x {'x 10})}
+   {:name "a missing symbol is an error"
+    :expect "Unbound symbol: nope"
+    :actual (try (evaluate 'nope {}) (catch Exception e (ex-message e)))}
+   {:name "a symbol bound to nil is fine"
+    :expect nil
+    :actual (evaluate 'x {'x nil})}]}

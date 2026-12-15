@@ -1,0 +1,12 @@
+{:id :clojure/f-three
+ :title "Exercise 7: a sequence of three"
+ :checks
+ [{:name "the first values"
+    :expect [0 1 2 4 11 25 59]
+    :actual (mapv f-three [0 1 2 3 4 5 6])}
+   {:name "f of 20"
+    :expect 10771211
+    :actual (f-three 20)}
+   {:name "f of 100, a very large number"
+    :expect 11937765839880230562825561449279733086N
+    :actual (f-three 100)}]}

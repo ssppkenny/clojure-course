@@ -1,0 +1,17 @@
+{:id :clojure/let
+ :title "Exercise 4: names with let"
+ :setup "(def primitives {'+ + '- - '* * '< < '= =})"
+ :checks
+ [{:name "one name"
+    :expect 6
+    :actual (evaluate '(let [x 5] (+ x 1)) primitives)}
+   {:name "a later name can use an earlier one"
+    :expect 30
+    :actual (evaluate '(let [x 5 y (+ x 1)] (* x y)) primitives)}
+   {:name "the new names are only for the body"
+    :expect "Unbound symbol: x"
+    :actual (try (evaluate '(+ 1 (let [x 5] x) x) primitives)
+                 (catch Exception e (ex-message e)))}
+   {:name "let inside let"
+    :expect 13
+    :actual (evaluate '(let [x 1] (let [y (+ x 1)] (+ x (* y 6)))) primitives)}]}

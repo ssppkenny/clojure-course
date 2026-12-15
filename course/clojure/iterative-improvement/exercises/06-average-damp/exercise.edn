@@ -1,0 +1,14 @@
+{:id :clojure/average-damp
+ :title "Exercise 6: damping"
+ :checks
+ [{:name "squaring, damped, at 10"
+    :expect 55
+    :actual ((average-damp #(* % %)) 10)}
+   {:name "squaring, damped, at 3"
+    :expect 6
+    :actual ((average-damp #(* % %)) 3)}
+   {:name "the result is a function, and f is not called early"
+    :expect [true 0]
+    :actual (let [calls (atom 0)
+                  damped (average-damp (fn [x] (swap! calls inc) x))]
+              [(fn? damped) @calls])}]}

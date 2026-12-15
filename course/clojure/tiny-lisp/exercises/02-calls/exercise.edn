@@ -1,0 +1,16 @@
+{:id :clojure/calls
+ :title "Exercise 2: calls"
+ :setup "(def primitives {'+ + '- - '* * '< < '= =})"
+ :checks
+ [{:name "a call"
+    :expect 3
+    :actual (evaluate '(+ 1 2) primitives)}
+   {:name "nested calls"
+    :expect 7
+    :actual (evaluate '(+ 1 (* 2 3)) primitives)}
+   {:name "variables in calls"
+    :expect 30
+    :actual (evaluate '(* x (+ y 1)) (assoc primitives 'x 5 'y 5))}
+   {:name "comparison"
+    :expect [true false]
+    :actual [(evaluate '(< 1 2) primitives) (evaluate '(= 1 2) primitives)]}]}

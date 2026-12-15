@@ -1,0 +1,9 @@
+{:id :clojure/derivative
+ :title "Exercise 7: the slope"
+ :checks
+ [{:name "the slope of x cubed at 5 is 75"
+    :expect true
+    :actual (< (abs (- ((derivative #(* % % %)) 5) 75)) 0.01)}
+   {:name "the slope of 3x is 3"
+    :expect true
+    :actual (< (abs (- ((derivative #(* 3 %)) 100) 3)) 0.01)}]}

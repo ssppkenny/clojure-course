@@ -1,0 +1,12 @@
+{:id :clojure/stream-limit
+ :title "Exercise 6: when it stops changing"
+ :checks
+ [{:name "the first pair that is close"
+    :expect 8.5
+    :actual (stream-limit [1 2 4 7 8 8.5] 1)}
+   {:name "never close enough"
+    :expect nil
+    :actual (stream-limit [1 5 9] 1)}
+   {:name "the square root of 2, from an endless sequence"
+    :expect true
+    :actual (< (abs (- (stream-limit (iterate #(/ (+ % (/ 2.0 %)) 2) 1.0) 1e-8) 1.41421356237)) 1e-7)}]}

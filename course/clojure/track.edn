@@ -18,4 +18,7 @@
    :lessons ["19-read-and-eval" "20-macros" "performance" "21-conclusion"]}
   {:title "Part V: Working with data"
    :lessons ["data-plain" "data-tables" "data-grouping" "data-statistics"
-             "data-sql" "data-sql-summaries"]}]}
+             "data-sql" "data-sql-summaries"]}
+  {:title "Part VI: Ideas from SICP"
+   :lessons ["iterative-improvement" "processes-and-growth" "streams" "sequence-pipelines"
+             "symbolic-data" "tiny-lisp"]}]}

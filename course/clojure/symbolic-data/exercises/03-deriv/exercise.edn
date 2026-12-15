@@ -1,0 +1,16 @@
+{:id :clojure/deriv
+ :title "Exercise 3: the derivative"
+ :setup "(defn make-sum [a b]\n  (cond\n    (and (number? a) (number? b)) (+ a b)\n    (= a 0) b\n    (= b 0) a\n    :else (list '+ a b)))\n(defn make-product [a b]\n  (cond\n    (and (number? a) (number? b)) (* a b)\n    (or (= a 0) (= b 0)) 0\n    (= a 1) b\n    (= b 1) a\n    :else (list '* a b)))"
+ :checks
+ [{:name "numbers and other variables"
+    :expect [0 0 1]
+    :actual [(deriv 5 'x) (deriv 'y 'x) (deriv 'x 'x)]}
+   {:name "a sum"
+    :expect 1
+    :actual (deriv '(+ x 3) 'x)}
+   {:name "a simple product"
+    :expect 'y
+    :actual (deriv '(* x y) 'x)}
+   {:name "a product of two sums"
+    :expect '(+ (* x y) (* y (+ x 3)))
+    :actual (deriv '(* (* x y) (+ x 3)) 'x)}]}

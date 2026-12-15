@@ -1,0 +1,10 @@
+{:id :clojure/sqrt-damped
+ :title "Exercise 8: putting it together"
+ :setup "(defn fixed-point [f start tolerance]\n  (->> (iterate f start)\n       (partition 2 1)\n       (some (fn [[a b]] (when (< (abs (- a b)) tolerance) b)))))\n(defn average-damp [f] (fn [x] (/ (+ x (f x)) 2)))"
+ :checks
+ [{:name "the square root of 9"
+    :expect true
+    :actual (< (abs (- (sqrt-damped 9.0) 3.0)) 1e-6)}
+   {:name "the square root of 2"
+    :expect true
+    :actual (< (abs (- (sqrt-damped 2.0) 1.41421356237)) 1e-6)}]}

@@ -1,0 +1,18 @@
+{:id :clojure/safe
+ :title "Exercise 5: is the queen safe?"
+ :checks
+ [{:name "the first queen is always safe"
+    :expect true
+    :actual (safe? [] 3)}
+   {:name "same row"
+    :expect false
+    :actual (safe? [1] 1)}
+   {:name "a diagonal, one column away"
+    :expect [false false]
+    :actual [(safe? [1] 2) (safe? [1] 0)]}
+   {:name "far enough away"
+    :expect true
+    :actual (safe? [1] 3)}
+   {:name "the second queen's diagonal, two columns away"
+    :expect [false true]
+    :actual [(safe? [1 3] 2) (safe? [1 3] 0)]}]}

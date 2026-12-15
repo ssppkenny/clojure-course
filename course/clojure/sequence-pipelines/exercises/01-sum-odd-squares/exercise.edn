@@ -1,0 +1,12 @@
+{:id :clojure/sum-odd-squares
+ :title "Exercise 1: a pipeline over a tree"
+ :checks
+ [{:name "a nested example"
+    :expect 35
+    :actual (sum-odd-squares [[1 2] [3 [4 5]]])}
+   {:name "no odd numbers"
+    :expect 0
+    :actual (sum-odd-squares [2 [4 [6]]])}
+   {:name "nothing at all"
+    :expect 0
+    :actual (sum-odd-squares [])}]}

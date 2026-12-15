@@ -1,0 +1,12 @@
+{:id :clojure/repeated
+ :title "Exercise 5: repeating a function"
+ :checks
+ [{:name "add one five times"
+    :expect 5
+    :actual ((repeated inc 5) 0)}
+   {:name "square twice"
+    :expect 81
+    :actual ((repeated #(* % %) 2) 3)}
+   {:name "zero times"
+    :expect 7
+    :actual ((repeated inc 0) 7)}]}

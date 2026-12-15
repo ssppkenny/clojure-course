@@ -1,0 +1,9 @@
+{:id :clojure/fib-iter
+ :title "Exercise 1: Fibonacci in a loop"
+ :checks
+ [{:name "the first numbers"
+    :expect [0 1 1 2 3 5 55]
+    :actual (mapv fib-iter [0 1 2 3 4 5 10])}
+   {:name "a large one, quickly"
+    :expect 2880067194370816120
+    :actual (fib-iter 90)}]}

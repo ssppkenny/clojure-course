@@ -1,0 +1,20 @@
+{:id :clojure/fn
+ :title "Exercise 5: functions"
+ :setup "(def primitives {'+ + '- - '* * '< < '= =})"
+ :checks
+ [{:name "calling a function written in the language"
+    :expect 49
+    :actual (evaluate '((fn [x] (* x x)) 7) primitives)}
+   {:name "a function sees the names around where it was made"
+    :expect 15
+    :actual (evaluate '(let [n 10] ((fn [x] (+ x n)) 5)) primitives)}
+   {:name "a function that returns a function"
+    :expect 15
+    :actual (evaluate '(let [adder (fn [n] (fn [x] (+ n x)))] ((adder 10) 5)) primitives)}
+   {:name "a function that takes a function"
+    :expect 18
+    :actual (evaluate '(let [twice (fn [f x] (f (f x)))] (twice (fn [x] (* x 3)) 2)) primitives)}
+   {:name "the closure remembers its own environment"
+    :expect true
+    :actual (let [c (evaluate '(let [n 1] (fn [x] n)) primitives)]
+              (and (map? c) (= 1 (get-in c [:env 'n]))))}]}

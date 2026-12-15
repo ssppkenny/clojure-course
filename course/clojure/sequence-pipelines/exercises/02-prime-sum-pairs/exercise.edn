@@ -1,0 +1,10 @@
+{:id :clojure/prime-sum-pairs
+ :title "Exercise 2: pairs with a prime sum"
+ :setup "(defn prime? [n]\n  (and (> n 1)\n       (not-any? #(zero? (rem n %)) (range 2 (inc (long (Math/sqrt n)))))))"
+ :checks
+ [{:name "up to 6"
+    :expect [[2 1 3] [3 2 5] [4 1 5] [4 3 7] [5 2 7] [6 1 7] [6 5 11]]
+    :actual (prime-sum-pairs 6)}
+   {:name "too small for any pair"
+    :expect []
+    :actual (prime-sum-pairs 1)}]}

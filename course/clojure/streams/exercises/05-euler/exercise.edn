@@ -1,0 +1,14 @@
+{:id :clojure/euler
+ :title "Exercise 5: accelerating"
+ :setup "(def pi-stream (reductions + (map / (cycle [4.0 -4.0]) (iterate #(+ % 2) 1))))"
+ :checks
+ [{:name "the first transformed values, to four digits"
+    :expect ["3.1667" "3.1333" "3.1452" "3.1397"]
+    :actual (mapv #(format "%.4f" %) (take 4 (euler-transform pi-stream)))}
+   {:name "much closer to pi than the original at the same place"
+    :expect true
+    :actual (< (abs (- (nth (euler-transform pi-stream) 8) Math/PI))
+               (/ (abs (- (nth pi-stream 8) Math/PI)) 100))}
+   {:name "works on any numbers"
+    :expect [0 -2 -5]
+    :actual (vec (euler-transform [1 2 4 7 11]))}]}

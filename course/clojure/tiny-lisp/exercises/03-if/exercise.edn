@@ -1,0 +1,19 @@
+{:id :clojure/if
+ :title "Exercise 3: quote and if"
+ :setup "(def primitives {'+ + '- - '* * '< < '= =})"
+ :checks
+ [{:name "quote returns its argument as data"
+    :expect ['(1 2 3) 'x]
+    :actual [(evaluate '(quote (1 2 3)) primitives) (evaluate '(quote x) primitives)]}
+   {:name "if chooses"
+    :expect ["yes" "no"]
+    :actual [(evaluate '(if (< 1 2) "yes" "no") primitives) (evaluate '(if (< 2 1) "yes" "no") primitives)]}
+   {:name "the branch not chosen is not evaluated"
+    :expect [7 7]
+    :actual [(evaluate '(if (< 2 1) boom 7) primitives) (evaluate '(if (< 1 2) 7 boom) primitives)]}
+   {:name "no else"
+    :expect nil
+    :actual (evaluate '(if (< 2 1) 1) primitives)}
+   {:name "calls still work"
+    :expect 6
+    :actual (evaluate '(* 2 (+ 1 2)) primitives)}]}
