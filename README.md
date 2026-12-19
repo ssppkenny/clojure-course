@@ -57,7 +57,7 @@ The last deck, `/gym/structural-editing`, is different: it drills the **keys** o
 (`|`) and the goal, and you press the keys. They are Cursive's defaults on Linux, matched by physical key, so any
 keyboard layout works; use the left Alt key. It trains the finger movements only: it is not the IDE, so IdeaVim and
 the rest still have to be learned there. Extend Selection (`Ctrl+W`), Copy as Kill (`Alt+Shift+D`) and the REPL keys
-are not in it, because the browser or Chromium extensions on Omarchy take them. The engine is
+are not in it, because the browser (it closes the tab or window on `Ctrl+W`) or Chromium extensions on Omarchy take them. The engine is
 `resources/public/paredit.js`.
 
 ## Working with data

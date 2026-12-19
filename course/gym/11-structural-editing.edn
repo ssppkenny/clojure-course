@@ -1,7 +1,7 @@
 {:id "structural-editing"
  :title "Structural editing: the keys of Cursive"
  :kind :keys
- :rule "Press the **keys** that turn the text in the box into the goal. They are Cursive's defaults on Linux, so they work the same in IntelliJ. `|` marks the cursor. Use the **left** Alt key. Every card needs a fixed number of key presses. If you have used them all and the text is not the goal, the card counts as a miss. Extend Selection (`Ctrl+W`) is not in the drill, because a browser keeps that key for closing the tab: try it in the IDE."
+ :rule "Press the **keys** that turn the text in the box into the goal. They are Cursive's defaults on Linux, so they work the same in IntelliJ. `|` marks the cursor. Use the **left** Alt key. Every card needs a fixed number of key presses. If you have used them all and the text is not the goal, the card counts as a miss. Extend Selection (`Ctrl+W`) is not in the drill, because a browser keeps that key for closing the tab or window: try it in the IDE."
  :cards
  [{:id "forward-word"
    :task "Move the cursor to the end of `bar`."

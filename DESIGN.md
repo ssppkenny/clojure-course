@@ -359,7 +359,7 @@ a read-only CodeMirror, and the card is done when the text equals `:after`. The 
 comes back once, three cards later, and that second go records nothing. Showing the keys is a miss. The mixed round
 leaves the key deck out.
 
-Left out on purpose: Extend/Shrink Selection (`Ctrl+W`, which a browser keeps to close the tab), Copy as Kill and Load
+Left out on purpose: Extend/Shrink Selection (`Ctrl+W`, which a browser keeps to close the tab or window), Copy as Kill and Load
 file (`Alt+Shift+D`, `Alt+Shift+L`, taken by Chromium extensions on Omarchy), and threading. The self-test
 (`test/js/paredit-test.mjs`, run by `lein test`) checks the engine on edge cases and every card: its commands reach the
 goal, no shorter run does, and no other single command does, so a card really drills its own key.
