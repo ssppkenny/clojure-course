@@ -3,7 +3,6 @@ h2 { margin-top: 2rem; border-top: 1px solid #ccc; padding-top: 1rem; }
 pre, code, textarea { font-family: ui-monospace, monospace; }
 pre { background: #f2f2f2; padding: .5rem .8rem; overflow-x: auto; }
 textarea { width: 100%; box-sizing: border-box; border: 1px solid #ccc; padding: .6rem; font-size: 14px; tab-size: 2; }
-.lessons li.solved a::after { content: " \2713"; color: #2a7; }
 .badge[hidden] { display: none; }
 .count { color: #888; font-size: .85em; }
 .badge { margin-left: .6rem; font-size: .7em; background: #2a7; color: #fff; padding: .1rem .5rem; border-radius: 1rem; vertical-align: middle; }
@@ -60,3 +59,19 @@ section.keys pre { margin: .2rem 0 .8rem; }
 .cheatsheet td:first-child { white-space: nowrap; font-family: ui-monospace, monospace; }
 section.keys .CodeMirror { font-size: 16px; margin: .2rem 0 .8rem; }
 .reading { margin-top: 2rem; font-size: .9em; color: #444; }
+
+/* the contents page: each part is a rectangle, each lesson a tile in it */
+.part { border: 1px solid #c8c8c8; border-radius: 8px; padding: .2rem 1rem 1rem; margin: 1rem 0; background: #fafafa; }
+.part h3 { margin: .8rem 0 .6rem; }
+ol.lessons { list-style: none; margin: .8rem 0 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: .6rem; }
+.part h3 + ol.lessons { margin-top: 0; }
+a.tile { display: flex; flex-direction: column; gap: .15rem; height: 100%; box-sizing: border-box; padding: .5rem .7rem;
+  background: #fff; border: 1px solid #ccc; border-radius: 6px; color: inherit; text-decoration: none; }
+a.tile:hover, a.tile:focus-visible { border-color: #6a9ad8; box-shadow: 0 0 0 2px #dbe8fa; }
+a.tile .num { color: #888; font-size: .8em; }
+a.tile .name { font-weight: 600; line-height: 1.3; }
+li.solved a.tile { border-color: #2a7; background: #f3fbf7; }
+li.solved a.tile .count { color: #1a6; }
+li.solved a.tile .count::after { content: " \2713"; }
+body:has(.part) { max-width: 960px; }

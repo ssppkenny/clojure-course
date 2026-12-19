@@ -50,13 +50,17 @@
                [:div.part
                 (when (:title part) [:h3 (:title part)])
                 ;; the numbering runs straight through all the parts of a track
-                [:ol.lessons {:start start}
-                 (for [l (:lessons part)
-                       :let [[done total] (lesson-progress l)]]
-                   [:li {:class (when (and (pos? total) (= done total)) "solved")}
-                    [:a {:href (str "/lesson/" (:track l) "/" (:slug l))} (:title l)]
-                    ;; a reading-only lesson has no tasks to count
-                    (when (pos? total) [:span.count (str " " done "/" total)])])]])])))
+                [:ol.lessons
+                 (map-indexed
+                  (fn [i l]
+                    (let [[done total] (lesson-progress l)]
+                      [:li {:class (when (and (pos? total) (= done total)) "solved")}
+                       [:a.tile {:href (str "/lesson/" (:track l) "/" (:slug l))}
+                        [:span.num (+ start i)]
+                        [:span.name (:title l)]
+                        ;; a reading-only lesson has no tasks to count
+                        (when (pos? total) [:span.count (str done "/" total " solved")])]]))
+                  (:lessons part))]])])))
 
 (defn- exercise-section [lesson idx {:keys [key slug title explanation prompt tools starter hints hints-note]}]
   (let [pr (progress/get-progress key)
