@@ -258,6 +258,52 @@ const Paredit = (() => {
     'wrap-quotes': cmd('Wrap with " "', "Ctrl+Shift+'", 'Quote', { ctrl: 1, shift: 1 }, wrap('"', '"')),
   };
 
+  // --- the same commands on Vim keys ----------------------------------------------------------
+  // The keys of vim-sexp-mappings-for-regular-people (Tim Pope), which IdeaVim can map to Cursive's actions.
+  // [Vim keys, Cursive action id]. \ is the leader. Vim has no key for the commands without keys here:
+  // for those the Cursive shortcut stays.
+  const EXTRA = {
+    'slurp-forward': ['>)', 'slurp-forwards'], 'barf-forward': ['<)', 'barf-forwards'],
+    'slurp-backward': ['<(', 'slurp-backwards'], 'barf-backward': ['>(', 'barf-backwards'],
+    'splice': ['dsf', 'splice'], 'raise': ['\\o', 'raise'],
+    'wrap-paren': ['cse(', 'wrap-paren'], 'wrap-square': ['cse[', 'wrap-square'],
+    'wrap-curly': ['cse{', 'wrap-curly'], 'wrap-quotes': ['cse"', 'wrap-quotes'],
+    'split': [null, 'split'], 'join': [null, 'join'], 'kill': [null, 'kill'],
+    'forward': [null, 'forward'], 'backward': [null, 'backward'],
+  };
+  for (const [name, [vim, action]] of Object.entries(EXTRA)) { COMMANDS[name].vim = vim; COMMANDS[name].action = ':cursive.actions.paredit/' + action; }
+
+  // A typed key as the character it makes on a US keyboard (by physical key, so the layout doesn't matter)
+  const SHIFTED = { Digit1: '!', Digit2: '@', Digit3: '#', Digit4: '$', Digit5: '%', Digit6: '^', Digit7: '&', Digit8: '*', Digit9: '(', Digit0: ')',
+    Minus: '_', Equal: '+', BracketLeft: '{', BracketRight: '}', Backslash: '|', Semicolon: ':', Quote: '"', Comma: '<', Period: '>', Slash: '?', Backquote: '~' };
+  const PLAIN = { Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Backslash: '\\', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', Backquote: '`' };
+  function charOf(e) {
+    if (e.ctrlKey || e.altKey || e.metaKey) return null;
+    const m = /^Key([A-Z])$/.exec(e.code);
+    if (m) return e.shiftKey ? m[1] : m[1].toLowerCase();
+    if (/^Digit[0-9]$/.test(e.code)) return e.shiftKey ? SHIFTED[e.code] : e.code[5];
+    return (e.shiftKey ? SHIFTED : PLAIN)[e.code] || null;
+  }
+  // The other way round: which key (and Shift) types a character
+  function codeOf(ch) {
+    if (/[a-z]/.test(ch)) return { code: 'Key' + ch.toUpperCase(), shift: false };
+    if (/[A-Z]/.test(ch)) return { code: 'Key' + ch, shift: true };
+    if (/[0-9]/.test(ch)) return { code: 'Digit' + ch, shift: false };
+    for (const [code, c] of Object.entries(PLAIN)) if (c === ch) return { code, shift: false };
+    for (const [code, c] of Object.entries(SHIFTED)) if (c === ch) return { code, shift: true };
+    return null;
+  }
+  // What the characters typed so far mean: a command, the start of one, or nothing
+  function vimStep(typed) {
+    const hit = Object.keys(COMMANDS).find((n) => COMMANDS[n].vim === typed);
+    if (hit) return { status: 'run', command: hit };
+    if (Object.values(COMMANDS).some((c) => c.vim && c.vim.startsWith(typed))) return { status: 'wait' };
+    return { status: 'none' };
+  }
+  // The lines for ~/.ideavimrc: the Vim keys call Cursive's actions
+  const ideavimrc = () => Object.values(COMMANDS).filter((c) => c.vim)
+    .map((c) => `nmap ${c.vim.replace(/^\\/, '<Leader>')} <Action>(${c.action})`).join('\n');
+
   const commandFor = (e) => Object.keys(COMMANDS).find((name) => {
     const c = COMMANDS[name];
     return e.code === c.code && !!e.ctrlKey === c.ctrl && !!e.altKey === c.alt && !!e.shiftKey === c.shift && !e.metaKey;
@@ -274,7 +320,7 @@ const Paredit = (() => {
   // Is the state the card's goal? The text must match, and the cursor too when the goal marks one.
   const reaches = (state, goal) => state.text === goal.text && (goal.cursor === null || state.cursor === goal.cursor);
 
-  return { COMMANDS, apply, commandFor, fromMarked, reaches, parse };
+  return { COMMANDS, apply, commandFor, fromMarked, reaches, parse, charOf, codeOf, vimStep, ideavimrc };
 })();
 
 if (typeof module !== 'undefined') module.exports = Paredit;

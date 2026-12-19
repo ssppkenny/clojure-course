@@ -108,6 +108,37 @@ const shortcuts = Object.entries(Paredit.COMMANDS).map(([n, c]) => c.keys + ' ' 
 if (new Set(Object.values(Paredit.COMMANDS).map((c) => [c.code, c.ctrl, c.alt, c.shift].join())).size !== Object.keys(Paredit.COMMANDS).length)
   fail('two commands share one key: ' + shortcuts.join(', '));
 
+// --- the Vim keys ---------------------------------------------------------------------------------
+const vimCommands = Object.entries(Paredit.COMMANDS).filter(([, c]) => c.vim);
+const seqs = vimCommands.map(([, c]) => c.vim);
+if (new Set(seqs).size !== seqs.length) fail('two commands share one Vim key: ' + seqs);
+for (const a of seqs) for (const b of seqs) if (a !== b && b.startsWith(a)) fail(`the Vim key ${a} is the start of ${b}, so ${b} could never be typed`);
+for (const [name, c] of vimCommands) {
+  // typing the keys one at a time: all but the last wait, the last runs the command
+  let typed = '';
+  [...c.vim].forEach((ch, i, all) => {
+    const spec = Paredit.codeOf(ch);
+    if (!spec) return fail(`no physical key types ${ch} (in ${c.vim})`);
+    const back = Paredit.charOf({ code: spec.code, shiftKey: spec.shift });
+    if (back !== ch) fail(`${ch} -> ${JSON.stringify(spec)} -> ${back}`);
+    typed += ch;
+    const step = Paredit.vimStep(typed);
+    const want = i === all.length - 1 ? 'run' : 'wait';
+    if (step.status !== want || (want === 'run' && step.command !== name)) fail(`typing ${typed}: ${JSON.stringify(step)}, expected ${want} ${name}`);
+  });
+}
+if (Paredit.vimStep('x').status !== 'none' || Paredit.vimStep('>x').status !== 'none') fail('a wrong key should mean nothing');
+if (Paredit.charOf({ code: 'KeyK', altKey: true, shiftKey: true }) !== null) fail('Alt+Shift+K is not a typed character');
+const rc = Paredit.ideavimrc().split('\n');
+if (rc.length !== vimCommands.length) fail('one ~/.ideavimrc line per Vim key');
+if (!rc.includes('nmap >) <Action>(:cursive.actions.paredit/slurp-forwards)')) fail('slurp line missing: ' + rc);
+if (!rc.includes('nmap <Leader>o <Action>(:cursive.actions.paredit/raise)')) fail('the leader is written <Leader>: ' + rc);
+// the action ids exist in Cursive (read from its plugin.xml)
+const CURSIVE = ['slurp-forwards', 'slurp-backwards', 'barf-forwards', 'barf-backwards', 'splice', 'raise', 'split', 'join', 'kill',
+  'wrap-paren', 'wrap-square', 'wrap-curly', 'wrap-quotes', 'forward', 'backward'];
+for (const [name, c] of Object.entries(Paredit.COMMANDS))
+  if (!CURSIVE.includes(c.action.replace(':cursive.actions.paredit/', ''))) fail(`${name}: unknown Cursive action ${c.action}`);
+
 // --- the cards ----------------------------------------------------------------------------------
 const deckFile = process.argv[2];
 let cardCount = 0;
@@ -140,5 +171,5 @@ if (deckFile) {
   }
 }
 
-console.log(failures ? `${failures} FAILED` : `ok: ${cases.length} engine cases, ${keyCases.length} key cases, ${cardCount} cards`);
+console.log(failures ? `${failures} FAILED` : `ok: ${cases.length} engine cases, ${keyCases.length} key cases, ${vimCommands.length} Vim keys, ${cardCount} cards`);
 process.exit(failures ? 1 : 0);

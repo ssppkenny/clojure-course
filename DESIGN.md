@@ -353,7 +353,11 @@ A Gym deck with `:kind :keys` (`course/gym/11-structural-editing.edn`) is played
 code. A card is `{:id :task :before :after :commands}`: `:before` and `:after` are text with `|` for the cursor, and
 `:commands` are the names of the editing commands that reach `:after`, in order. `resources/public/paredit.js` is a small
 engine (a bracket-aware reader, then slurp, barf, splice, raise, split, join, kill, wrap and move over forms) with the
-keys of Cursive's default Linux keymap, matched by `event.code`. `keys.js` plays a round: the learner presses the keys in
+keys of Cursive's default Linux keymap, matched by `event.code`. Each command may also have Vim keys (the table `EXTRA`:
+the keys of vim-sexp-mappings-for-regular-people, plus Cursive's action id). The "Vim keys" switch (on by default,
+remembered in localStorage) makes a card want those characters, typed one after another and read by physical key as on a
+US keyboard; commands without Vim keys keep the Cursive shortcut. `Paredit.ideavimrc()` writes the `~/.ideavimrc`
+lines from the same table, so the page can't drift from the drill. They are not yet tried in IntelliJ. `keys.js` plays a round: the learner presses the keys in
 a read-only CodeMirror, and the card is done when the text equals `:after`. The result goes to
 `/api/gym/result/:deck/:card` (`hit` or `miss`), which uses the same Leitner schedule as the other decks; a missed card
 comes back once, three cards later, and that second go records nothing. Showing the keys is a miss. The mixed round

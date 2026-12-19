@@ -54,8 +54,11 @@ The cards are in `course/gym/`, one file per deck.
 
 The last deck, `/gym/structural-editing`, is different: it drills the **keys** of the Cursive editor in IntelliJ
 (slurp, barf, splice, raise, split, join, kill, wrap, and moving over forms). A card shows some text with a cursor
-(`|`) and the goal, and you press the keys. They are Cursive's defaults on Linux, matched by physical key, so any
-keyboard layout works; use the left Alt key. It trains the finger movements only: it is not the IDE, so IdeaVim and
+(`|`) and the goal, and you press the keys. With **Vim keys** on (the default) they are the keys of
+vim-sexp-mappings-for-regular-people (`>)` slurp right, `<)` barf right, `<(` slurp left, `>(` barf left, `dsf` splice,
+`\o` raise, `cse(` wrap); the page shows the `~/.ideavimrc` lines that map them to Cursive's actions in IdeaVim. Vim has
+no keys for split, join, kill and moving, so those keep Cursive's Linux shortcut (left Alt). Keys are matched by physical
+key, so any keyboard layout works. It trains the finger movements only: it is not the IDE, so IdeaVim and
 the rest still have to be learned there. Extend Selection (`Ctrl+W`), Copy as Kill (`Alt+Shift+D`) and the REPL keys
 are not in it, because the browser (it closes the tab or window on `Ctrl+W`) or Chromium extensions on Omarchy take them. The engine is
 `resources/public/paredit.js`.

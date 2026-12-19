@@ -250,7 +250,9 @@
   "One round of a key drill: all cards are in the page, keys.js plays them one at a time."
   [title rule cards practice?]
   (layout (str title " | Gym")
-          [:p.nav [:a {:href "/gym"} "Gym"] " | " [:a {:href "/"} "All lessons"]]
+          [:p.nav [:a {:href "/gym"} "Gym"] " | " [:a {:href "/"} "All lessons"] " | "
+           [:label {:title "Use the Vim keys where there are some, otherwise the Cursive shortcuts."}
+            [:input {:type "checkbox" :id "vimkeys"}] " Vim keys"]]
           [:h1 title]
           (when rule [:div.rule (md rule)])
           (when practice?
@@ -258,6 +260,14 @@
           [:p.count.position]
           (map keys-card-section cards)
           [:section.reading
+           [:h3 "Vim keys in IntelliJ"]
+           [:p "With " [:b "Vim keys"] " on, a card wants the keys of "
+            [:a {:href "https://github.com/tpope/vim-sexp-mappings-for-regular-people"} "vim-sexp-mappings-for-regular-people"]
+            " where it has some. Vim has none for split, join, kill and moving over forms, so those keep the Cursive shortcut. "
+            "IdeaVim can't load Vim plugins, but it can map these keys to Cursive's actions. Add this to "
+            [:code "~/.ideavimrc"] " (" [:code "<Leader>"] " is " [:code "\\"] " unless you set " [:code "mapleader"] "). "
+            "Not yet tried in the IDE: if a line is rejected, " [:code ":actionlist paredit"] " shows the names."]
+           [:pre.ideavimrc]
            [:h3 "Further reading"]
            [:ul
             [:li [:a {:href "https://clojure.org/guides/structural_editing"} "Structural editing"]

@@ -192,6 +192,8 @@ const solveCurrent = async () => {
   for (const c of commands) await pressCommand(c);
 };
 await load('/gym/structural-editing');
+await ev(`localStorage.setItem('courseVimKeys', 'no')`); // the first round uses the Cursive shortcuts
+await load('/gym/structural-editing');
 check('the key drill loads cleanly', noErrors().length === 0, JSON.stringify(noErrors().map((e) => e.params).slice(0, 1)).slice(0, 300));
 check('it shows the first card of ten, with the text and its cursor',
   (await ev(`document.querySelector('.position').textContent`)) === 'Card 1 of 10'
@@ -211,7 +213,7 @@ for (let i = 2; i <= 10; i++) { await card(`s.querySelector('.CodeMirror').CodeM
 check('ten right cards end the round with 10 of 10',
   (await ev(`document.querySelector('.done').hidden`)) === false
   && (await ev(`document.querySelector('.score').textContent`)).startsWith('10 of 10')
-  && (await ev(`document.querySelectorAll('.cheatsheet tr').length`)) === 15,
+  && (await ev(`document.querySelectorAll('.cheatsheet tr').length`)) === 16,
   await ev(`document.querySelector('.score').textContent`));
 const row = async () => ev(`fetch('/gym').then((r) => r.text()).then((t) => t.split('/gym/structural-editing')[1].split('</tr>')[0].replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' '))`);
 check('the hits were kept: ten cards resting, ten new', /\b20 10 10 0\b/.test(await row()) || /\b20 10 0 10\b/.test(await row()), await row());
@@ -229,6 +231,33 @@ check('Next goes on, and the missed card has been put back into the round',
   (await ev(`document.querySelector('.position').textContent`)) === 'Card 2 of 11');
 await card(`s.querySelector('.peek').click()`);
 check('Show keys lists the keys of the card', (await card(`s.querySelector('.peeked').textContent.length > 3`)));
+// Vim keys: the round is played by typing characters
+const typeVim = async (seq) => {
+  for (const ch of seq) {
+    const spec = await ev(`JSON.stringify(Paredit.codeOf(${JSON.stringify(ch)}))`).then(JSON.parse);
+    await press(spec.code, ch, { shift: spec.shift });
+  }
+};
+const solveVim = async () => {
+  const names = (await card('s.dataset.commands')).split(',');
+  for (const n of names) {
+    const vim = await ev(`Paredit.COMMANDS[${JSON.stringify(n)}].vim`);
+    if (vim) await typeVim(vim); else await pressCommand(n); // no Vim key: the Cursive shortcut
+  }
+};
+await load('/gym/structural-editing');
+await ev(`localStorage.removeItem('courseVimKeys')`);
+await load('/gym/structural-editing');
+check('Vim keys are on by default', await ev(`document.getElementById('vimkeys').checked`));
+check('the IdeaVim lines are on the page', (await ev(`document.querySelector('.ideavimrc').textContent`)).includes('nmap >) <Action>(:cursive.actions.paredit/slurp-forwards)'));
+await card(`s.querySelector('.CodeMirror').CodeMirror.focus()`);
+await typeVim('>x');
+check('a wrong Vim key is not a command, and says so', (await card(`s.querySelector('.output').textContent`)).includes('no command'), await card(`s.querySelector('.output').textContent`));
+await load('/gym/structural-editing');
+for (let i = 1; i <= 10; i++) { await card(`s.querySelector('.CodeMirror').CodeMirror.focus()`); await solveVim(); await press('Enter', 'Enter'); }
+check('a round played with the Vim keys ends with 10 of 10',
+  (await ev(`document.querySelector('.done').hidden`)) === false && (await ev(`document.querySelector('.score').textContent`)).startsWith('10 of 10'),
+  await ev(`document.querySelector('.score').textContent`));
 await load('/gym/structural-editing');
 const keysOf = (c) => ev(`Paredit.commandFor({ code: ${JSON.stringify(c.code)}, ctrlKey: ${c.ctrl}, altKey: ${c.alt}, shiftKey: ${c.shift} })`);
 check('physical keys are used: the same key with another letter on it still maps', (await keysOf({ code: 'KeyK', ctrl: false, alt: true, shift: true })) === 'slurp-forward');
