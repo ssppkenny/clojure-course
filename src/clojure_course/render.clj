@@ -40,6 +40,7 @@
           [:h1 "Clojure course"]
           [:p [:a {:href "/scratch"} "Scratchpad"] ": try expressions and function calls, one result each."]
           [:p [:a {:href "/gym"} "Gym"] ": short drills on single functions, so their argument order stays with you."]
+          [:p [:a {:href "/gym/structural-editing"} "Structural editing"] ": drill the keys that move brackets in Cursive (slurp, barf, splice, raise)."]
           (for [t course
                 :let [starts (reductions + 1 (map (comp count :lessons) (:parts t)))]]
             [:section
@@ -172,12 +173,14 @@
 
 (defn gym-page [decks now]
   (let [rows (for [d decks] [d (deck-counts d now)])
-        total (fn [k] (reduce + (map #(get (second %) k 0) rows)))]
+        ;; the mixed round has the code cards only
+        total (fn [k] (reduce + (for [[d n] rows :when (not (gym/keys-deck? d))] (get n k 0))))]
     (layout "Gym | Clojure course"
             [:p.nav [:a {:href "/"} "All lessons"]]
             [:h1 "Gym"]
             [:p "One card, one function, one call, typed from memory. A right answer comes back after "
-             "1, 3, 7, 21 and then 60 days; a miss starts over."]
+             "1, 3, 7, 21 and then 60 days; a miss starts over. The structural editing deck is different: "
+             "you press the keys of the Cursive editor."]
             [:p [:a {:href "/gym/mixed"} "Mixed round"]
              [:span.count (str " " (total :due) " due, " (total :new) " new")]]
             [:table.decks
@@ -224,6 +227,46 @@
           (for [f editor-scripts]
             [:script {:src f}])
           [:script {:src "/gym.js"}]))
+
+(defn- keys-card-section [card]
+  [:section.card.keys {:hidden true
+                       :data-card (str (:deck card) "/" (:id card))
+                       :data-before (:before card)
+                       :data-after (:after card)
+                       :data-commands (str/join "," (:commands card))}
+   [:p.count (:deck-title card)]
+   [:div.task (md (:task card))]
+   [:p.count "Goal"]
+   [:pre [:code.language-clojure (:after card)]]
+   [:div.stage]
+   [:p.buttons
+    [:button.again "Start again"] " "
+    [:button.peek "Show keys"] " "
+    [:button.next {:hidden true} "Next (Enter)"]]
+   [:div.peeked]
+   [:div.output]])
+
+(defn keys-page
+  "One round of a key drill: all cards are in the page, keys.js plays them one at a time."
+  [title rule cards practice?]
+  (layout (str title " | Gym")
+          [:p.nav [:a {:href "/gym"} "Gym"] " | " [:a {:href "/"} "All lessons"]]
+          [:h1 title]
+          (when rule [:div.rule (md rule)])
+          (when practice?
+            [:p.count "Nothing is due here. This is extra practice and doesn't move cards along."])
+          [:p.count.position]
+          (map keys-card-section cards)
+          [:section.done {:hidden true}
+           [:h2 "Round finished"]
+           [:p.score]
+           [:h3 "All the keys"]
+           [:div.cheatsheet]
+           [:p [:a {:href ""} "Another round"] " | " [:a {:href "/gym"} "Back to the Gym"]]]
+          (for [f (take 5 editor-scripts)]
+            [:script {:src f}])
+          [:script {:src "/paredit.js"}]
+          [:script {:src "/keys.js"}]))
 
 (defn gym-check-fragment [{:keys [verdict error got want]} sig]
   (raw-string

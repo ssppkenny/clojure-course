@@ -43,11 +43,13 @@
         mixed? (= deck-id "mixed")]
     (if-not (or deck mixed?)
       (not-found)
-      (let [cards (if mixed? (shuffle (mapcat :cards decks)) (:cards deck))
+      (let [cards (if mixed? (shuffle (mapcat :cards (remove gym/keys-deck? decks))) (:cards deck))
             progress (into {} (for [c cards] [(:key c) (progress/get-progress (:key c))]))
             chosen (cond-> (gym/session cards progress now round-size) mixed? shuffle)
             practice? (every? #(= :later (gym/status (progress (:key %)) now)) chosen)]
-        (html (render/drill-page (if mixed? "Mixed round" (:title deck)) (:rule deck) chosen practice?))))))
+        (html (if (and deck (gym/keys-deck? deck))
+                (render/keys-page (:title deck) (:rule deck) chosen practice?)
+                (render/drill-page (if mixed? "Mixed round" (:title deck)) (:rule deck) chosen practice?)))))))
 
 (defn- record! [card result]
   (let [now (System/currentTimeMillis)]
@@ -66,6 +68,16 @@
     [["/gym" {:get (fn [_] (html (render/gym-page (gym-fn) (System/currentTimeMillis))))}]
      ["/gym/:deck" {:get (fn [req] (round (gym-fn) (get-in req [:path-params :deck])))}]
      ["/gym.js" {:get (static "gym.js" "text/javascript")}]
+     ["/keys.js" {:get (static "keys.js" "text/javascript")}]
+     ["/paredit.js" {:get (static "paredit.js" "text/javascript")}]
+     ;; the key drills are judged in the browser; this only keeps the schedule
+     ["/api/gym/result/:deck/:card"
+      {:post (with-card
+               (fn [card req]
+                 (case (str/trim (slurp (:body req)))
+                   "hit" (do (record! card :hit) (text "ok"))
+                   "miss" (do (record! card :miss) (text "ok"))
+                   {:status 400 :headers {"Content-Type" "text/plain"} :body "hit or miss"})))}]
      ["/api/gym/check/:deck/:card"
       {:post (with-card
                (fn [card req]

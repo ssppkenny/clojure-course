@@ -347,6 +347,23 @@ system kept in `progress.edn` under `gym/<deck>/<card>`; practice before a card 
 runs every card's answer, and checks that exchanging its first two arguments fails (unless `:symmetric`), so that each
 card really drills the order.
 
+### Structural editing drill
+
+A Gym deck with `:kind :keys` (`course/gym/11-structural-editing.edn`) is played in the browser instead of being run as
+code. A card is `{:id :task :before :after :commands}`: `:before` and `:after` are text with `|` for the cursor, and
+`:commands` are the names of the editing commands that reach `:after`, in order. `resources/public/paredit.js` is a small
+engine (a bracket-aware reader, then slurp, barf, splice, raise, split, join, kill, wrap and move over forms) with the
+keys of Cursive's default Linux keymap, matched by `event.code`. `keys.js` plays a round: the learner presses the keys in
+a read-only CodeMirror, and the card is done when the text equals `:after`. The result goes to
+`/api/gym/result/:deck/:card` (`hit` or `miss`), which uses the same Leitner schedule as the other decks; a missed card
+comes back once, three cards later, and that second go records nothing. Showing the keys is a miss. The mixed round
+leaves the key deck out.
+
+Left out on purpose: Extend/Shrink Selection (`Ctrl+W`, which a browser keeps to close the tab), Copy as Kill and Load
+file (`Alt+Shift+D`, `Alt+Shift+L`, taken by Chromium extensions on Omarchy), and threading. The self-test
+(`test/js/paredit-test.mjs`, run by `lein test`) checks the engine on edge cases and every card: its commands reach the
+goal, no shorter run does, and no other single command does, so a card really drills its own key.
+
 ### Data libraries
 
 `org.clojure/data.csv`, `scicloj/tablecloth`, `kixi/stats`, HoneySQL, next.jdbc and the SQLite driver are course

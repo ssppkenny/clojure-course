@@ -1,7 +1,9 @@
 (ns clojure-course.gym-test
   "The Gym: scheduling and judging rules, and a self-test of every card.
   Judging runs real code in the worker JVM."
-  (:require [clojure.string :as str]
+  (:require [clojure.data.json :as json]
+            [clojure.java.shell :as sh]
+            [clojure.string :as str]
             [clojure.test :refer [deftest is testing use-fixtures]]
             [clojure-course.eval :as ev]
             [clojure-course.gym :as gym]))
@@ -53,11 +55,13 @@
     (is (= :pass (verdict c "(swap! a + 5)")) "state is fresh for the learner's run")
     (is (= :fail (verdict c "(swap! a + 4)")))))
 
-(def decks (gym/load-decks))
+(def all-decks (gym/load-decks))
+(def decks (remove gym/keys-deck? all-decks))   ; decks of code cards
+(def key-decks (filter gym/keys-deck? all-decks))
 
 (deftest deck-structure
   (is (<= 8 (count decks)))
-  (is (apply distinct? (map :id decks)))
+  (is (apply distinct? (map :id all-decks)))
   (doseq [d decks]
     (is (apply distinct? (map :id (:cards d))) (:id d))
     (doseq [c (:cards d)]
@@ -83,3 +87,17 @@
     (is (= :pass (verdict c "(tc/head ds 2)")))
     (is (= :pass (verdict c "(tablecloth.api/head ds 2)")))
     (is (= :fail (verdict c "(tc/head ds 1)")))))
+
+(deftest key-drill-cards
+  ;; the cards of the structural editing deck are judged in the browser, by resources/public/paredit.js;
+  ;; this runs the same engine under Node against every card (the script also tests the engine itself)
+  (is (= 1 (count key-decks)))
+  (doseq [d key-decks, c (:cards d)]
+    (is (every? #(not (str/blank? (str (% c)))) [:id :task :before :after]) (:key c))
+    (is (seq (:commands c)) (:key c)))
+  (let [f (java.io.File/createTempFile "key-deck" ".json")]
+    (try
+      (spit f (json/write-str (first key-decks)))
+      (let [{:keys [exit out err]} (sh/sh "node" "test/js/paredit-test.mjs" (str f))]
+        (is (= 0 exit) (str out err)))
+      (finally (.delete f)))))

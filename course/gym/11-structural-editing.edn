@@ -1,0 +1,105 @@
+{:id "structural-editing"
+ :title "Structural editing: the keys of Cursive"
+ :kind :keys
+ :rule "Press the **keys** that turn the text in the box into the goal. They are Cursive's defaults on Linux, so they work the same in IntelliJ. `|` marks the cursor. Use the **left** Alt key. Every card needs a fixed number of key presses. If you have used them all and the text is not the goal, the card counts as a miss. Extend Selection (`Ctrl+W`) is not in the drill, because a browser keeps that key for closing the tab: try it in the IDE."
+ :cards
+ [{:id "forward-word"
+   :task "Move the cursor to the end of `bar`."
+   :before "(foo |bar baz)"
+   :after "(foo bar| baz)"
+   :commands ["forward"]}
+  {:id "forward-list"
+   :task "Jump over the whole list `(a b)`."
+   :before "|(a b) c"
+   :after "(a b)| c"
+   :commands ["forward"]}
+  {:id "forward-out"
+   :task "Leave the list: put the cursor after its closing bracket."
+   :before "(a b|)"
+   :after "(a b)|"
+   :commands ["forward"]}
+  {:id "backward-word"
+   :task "Move the cursor to the start of `bar`."
+   :before "(foo bar| baz)"
+   :after "(foo |bar baz)"
+   :commands ["backward"]}
+  {:id "backward-list"
+   :task "Jump back over the whole list `(a b)`."
+   :before "(a b)| c"
+   :after "|(a b) c"
+   :commands ["backward"]}
+  {:id "slurp-forward"
+   :task "`baz` belongs in the list. Pull it in."
+   :before "(foo |bar) baz"
+   :after "(foo bar baz)"
+   :commands ["slurp-forward"]}
+  {:id "slurp-twice"
+   :task "Pull both `3` and `4` into the sum."
+   :before "(+ 1 |2) 3 4"
+   :after "(+ 1 2 3 4)"
+   :commands ["slurp-forward" "slurp-forward"]}
+  {:id "barf-forward"
+   :task "`baz` doesn't belong in the list. Push it out."
+   :before "(foo |bar baz)"
+   :after "(foo bar) baz"
+   :commands ["barf-forward"]}
+  {:id "slurp-backward"
+   :task "`a` belongs in the list that comes after it. Pull it in from the front."
+   :before "a (|b c)"
+   :after "(a b c)"
+   :commands ["slurp-backward"]}
+  {:id "barf-backward"
+   :task "`a` doesn't belong in the list. Push it out at the front."
+   :before "(a |b c)"
+   :after "a (b c)"
+   :commands ["barf-backward"]}
+  {:id "splice"
+   :task "Remove the brackets around `b c`, and keep the items."
+   :before "(a (|b c) d)"
+   :after "(a b c d)"
+   :commands ["splice"]}
+  {:id "raise"
+   :task "Keep only the list `(b c)`: it replaces the list around it."
+   :before "(a (|b c) d)"
+   :after "(b c)"
+   :commands ["raise"]}
+  {:id "raise-twice"
+   :task "Keep only the innermost list `(c)`, two levels up."
+   :before "(a (b (|c)) d)"
+   :after "(c)"
+   :commands ["raise" "raise"]}
+  {:id "split"
+   :task "Cut the list in two at the cursor."
+   :before "(a b |c d)"
+   :after "(a b) (c d)"
+   :commands ["split"]}
+  {:id "join"
+   :task "Make the two lists one."
+   :before "(a b) |(c d)"
+   :after "(a b c d)"
+   :commands ["join"]}
+  {:id "kill"
+   :task "Cut everything from the cursor to the end of the list."
+   :before "(foo bar| baz qux)"
+   :after "(foo bar)"
+   :commands ["kill"]}
+  {:id "wrap-paren"
+   :task "Turn `bar` into a call: put round brackets around it."
+   :before "(foo |bar)"
+   :after "(foo (bar))"
+   :commands ["wrap-paren"]}
+  {:id "wrap-square"
+   :task "Put square brackets around the parameter `x`."
+   :before "(defn twice |x (* 2 x))"
+   :after "(defn twice [x] (* 2 x))"
+   :commands ["wrap-square"]}
+  {:id "wrap-curly"
+   :task "Put curly brackets around `:a`."
+   :before "(count |:a)"
+   :after "(count {:a})"
+   :commands ["wrap-curly"]}
+  {:id "wrap-quotes"
+   :task "Turn the symbol `hello` into a string."
+   :before "(println |hello)"
+   :after "(println \"hello\")"
+   :commands ["wrap-quotes"]}]}

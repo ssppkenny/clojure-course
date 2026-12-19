@@ -53,3 +53,9 @@ section.card .task { font-size: 1.15em; }
 
 /* a dataset in a Steps cell keeps its table shape */
 .steps code { white-space: pre; }
+
+/* the key drill */
+section.keys pre { margin: .2rem 0 .8rem; }
+.cheatsheet table { margin: .4rem 0; }
+.cheatsheet td:first-child { white-space: nowrap; font-family: ui-monospace, monospace; }
+section.keys .CodeMirror { font-size: 16px; margin: .2rem 0 .8rem; }

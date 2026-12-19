@@ -39,6 +39,22 @@
   (is (= 404 (:status (get! "/gym/no-such-deck"))))
   (is (str/includes? (:body (get! "/")) "href=\"/gym\"")))
 
+(deftest key-drill-pages
+  (is (str/includes? (:body (get! "/gym")) "/gym/structural-editing"))
+  (let [body (:body (get! "/gym/structural-editing"))]
+    (is (str/includes? body "/paredit.js"))
+    (is (str/includes? body "/keys.js"))
+    (is (str/includes? body "data-before=") "cards carry their start and goal")
+    (is (= 10 (count (re-seq #"data-card=" body)))))
+  (testing "the scripts are served"
+    (doseq [f ["/paredit.js" "/keys.js"]]
+      (is (= 200 (:status (get! f))) f)
+      (is (= "text/javascript" (get-in (get! f) [:headers "Content-Type"])))))
+  (testing "a result is a hit or a miss and nothing else, and only for a card that exists"
+    (let [post (fn [uri body] (app {:request-method :post :uri uri :body (java.io.ByteArrayInputStream. (.getBytes body))}))]
+      (is (= 400 (:status (post "/api/gym/result/structural-editing/splice" "maybe"))))
+      (is (= 404 (:status (post "/api/gym/result/structural-editing/no-such-card" "hit")))))))
+
 (deftest scratchpad-page
   (let [body (:body (get! "/scratch"))]
     (is (str/includes? body "/scratch.js"))

@@ -18,6 +18,11 @@
          :setup (:setup deck "")
          :given (:given card "")))
 
+(defn keys-deck?
+  "A deck of key drills (structural editing): its cards are played in the browser, not run as code."
+  [deck]
+  (= :keys (:kind deck)))
+
 (defn load-decks []
   (->> (.listFiles gym-dir)
        (filter #(str/ends-with? (.getName %) ".edn"))

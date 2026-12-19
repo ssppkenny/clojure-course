@@ -176,7 +176,65 @@ await load('/lesson/clojure/16-interoperating-with-java');
 check('a lesson with Java code blocks keeps them uncoloured and loads cleanly',
   noErrors().length === 0 && (await ev(`document.querySelectorAll('pre code.language-java span[class*="cm-"]').length`)) === 0);
 
+// --- the structural editing drill (keys)
+const press = async (code, k, mods = {}) => {
+  const modifiers = (mods.alt ? 1 : 0) | (mods.ctrl ? 2 : 0) | (mods.shift ? 8 : 0);
+  await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', code, key: k, modifiers });
+  await send('Input.dispatchKeyEvent', { type: 'keyUp', code, key: k, modifiers });
+};
+const pressCommand = async (name) => {
+  const c = await ev(`(() => { const c = Paredit.COMMANDS[${JSON.stringify(name)}]; return { code: c.code, ctrl: c.ctrl, alt: c.alt, shift: c.shift }; })()`);
+  await press(c.code, c.code.replace(/^Key/, ''), c);
+};
+const card = (expr) => ev(`(() => { const s = [...document.querySelectorAll('section.card')].find((x) => !x.hidden); return ${expr}; })()`);
+const solveCurrent = async () => {
+  const commands = (await card('s.dataset.commands')).split(',');
+  for (const c of commands) await pressCommand(c);
+};
+await load('/gym/structural-editing');
+check('the key drill loads cleanly', noErrors().length === 0, JSON.stringify(noErrors().map((e) => e.params).slice(0, 1)).slice(0, 300));
+check('it shows the first card of ten, with the text and its cursor',
+  (await ev(`document.querySelector('.position').textContent`)) === 'Card 1 of 10'
+  && (await card(`s.querySelector('.CodeMirror').CodeMirror.getValue() === s.dataset.before.replace('|', '')`)));
+await card(`s.querySelector('.CodeMirror').CodeMirror.focus()`);
+const firstCommands = (await card('s.dataset.commands')).split(',');
+for (const c of firstCommands.slice(0, -1)) await pressCommand(c);
+check('a command that is not the last step shows its name and leaves the card open',
+  firstCommands.length === 1 || (await card(`s.querySelector('.next').hidden`)));
+await pressCommand(firstCommands.at(-1));
+check('the right keys reach the goal: "Right", and Next appears',
+  (await card(`s.querySelector('.output').textContent.startsWith('Right')`)) && !(await card(`s.querySelector('.next').hidden`)));
+check('the editor now holds the goal text', await card(`s.querySelector('.CodeMirror').CodeMirror.getValue() === s.dataset.after.replace('|', '')`));
+await press('Enter', 'Enter');
+check('Enter moves to the next card', (await ev(`document.querySelector('.position').textContent`)) === 'Card 2 of 10');
+for (let i = 2; i <= 10; i++) { await card(`s.querySelector('.CodeMirror').CodeMirror.focus()`); await solveCurrent(); await press('Enter', 'Enter'); }
+check('ten right cards end the round with 10 of 10',
+  (await ev(`document.querySelector('.done').hidden`)) === false
+  && (await ev(`document.querySelector('.score').textContent`)).startsWith('10 of 10')
+  && (await ev(`document.querySelectorAll('.cheatsheet tr').length`)) === 15,
+  await ev(`document.querySelector('.score').textContent`));
+const row = async () => ev(`fetch('/gym').then((r) => r.text()).then((t) => t.split('/gym/structural-editing')[1].split('</tr>')[0].replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' '))`);
+check('the hits were kept: ten cards resting, ten new', /\b20 10 10 0\b/.test(await row()) || /\b20 10 0 10\b/.test(await row()), await row());
+
+await load('/gym/structural-editing');
+await card(`s.querySelector('.CodeMirror').CodeMirror.focus()`);
+const wrongName = (await card('s.dataset.commands')).split(',')[0] === 'raise' ? 'kill' : 'raise';
+for (let i = 0; i < (await card('s.dataset.commands.split(",").length')); i++) await pressCommand(wrongName);
+check('the wrong keys, used up, are a miss: an error line, and Next appears',
+  (await card(`s.querySelector('.output .error') !== null`)) && !(await card(`s.querySelector('.next').hidden`)), await card(`s.querySelector('.output').textContent`));
+await press('Enter', 'Enter');
+check('a missed card is not finished by Enter (it needs Next)', (await ev(`document.querySelector('.position').textContent`)) === 'Card 1 of 10');
+await card(`s.querySelector('.next').click()`);
+check('Next goes on, and the missed card has been put back into the round',
+  (await ev(`document.querySelector('.position').textContent`)) === 'Card 2 of 11');
+await card(`s.querySelector('.peek').click()`);
+check('Show keys lists the keys of the card', (await card(`s.querySelector('.peeked').textContent.length > 3`)));
+await load('/gym/structural-editing');
+const keysOf = (c) => ev(`Paredit.commandFor({ code: ${JSON.stringify(c.code)}, ctrlKey: ${c.ctrl}, altKey: ${c.alt}, shiftKey: ${c.shift} })`);
+check('physical keys are used: the same key with another letter on it still maps', (await keysOf({ code: 'KeyK', ctrl: false, alt: true, shift: true })) === 'slurp-forward');
+
 // --- a picture
+await load('/lesson/clojure/01-hello-clojure');
 await ev(`(() => { const cm = ${CM(0)}; cm.setValue(${JSON.stringify(s1)}); cm.focus(); cm.setCursor({line: 1, ch: 2}); document.querySelectorAll('section.exercise')[0].scrollIntoView(); })()`);
 await sleep(300);
 if (SHOT) {

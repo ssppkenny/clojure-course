@@ -50,6 +50,16 @@ new line. A missed card comes back a few cards later; a right answer rests the c
 
 The cards are in `course/gym/`, one file per deck.
 
+### Structural editing
+
+The last deck, `/gym/structural-editing`, is different: it drills the **keys** of the Cursive editor in IntelliJ
+(slurp, barf, splice, raise, split, join, kill, wrap, and moving over forms). A card shows some text with a cursor
+(`|`) and the goal, and you press the keys. They are Cursive's defaults on Linux, matched by physical key, so any
+keyboard layout works; use the left Alt key. It trains the finger movements only: it is not the IDE, so IdeaVim and
+the rest still have to be learned there. Extend Selection (`Ctrl+W`), Copy as Kill (`Alt+Shift+D`) and the REPL keys
+are not in it, because the browser or Chromium extensions on Omarchy take them. The engine is
+`resources/public/paredit.js`.
+
 ## Working with data
 
 Part V of the course has six lessons on data work: plain Clojure with `data.csv`, tables with
@@ -90,6 +100,9 @@ server with a scratch progress file, because the test solves exercises:
 COURSE_PROGRESS=/tmp/test-progress.edn lein run 8101
 node test/browser/editor-test.mjs http://127.0.0.1:8101
 ```
+
+`lein test` also runs `test/js/paredit-test.mjs` (Node) on the structural editing engine and its cards, and the browser
+test plays a round of that deck.
 
 ## Writing content
 
