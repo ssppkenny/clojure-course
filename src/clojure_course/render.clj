@@ -257,6 +257,20 @@
             [:p.count "Nothing is due here. This is extra practice and doesn't move cards along."])
           [:p.count.position]
           (map keys-card-section cards)
+          [:section.reading
+           [:h3 "Further reading"]
+           [:ul
+            [:li [:a {:href "https://clojure.org/guides/structural_editing"} "Structural editing"]
+             " on clojure.org: start with kill, slurp forward, barf forward, splice and raise."]
+            [:li [:a {:href "https://cursive-ide.com/userguide/paredit.html"} "Cursive's page on structural editing"]
+             "."]
+            [:li [:a {:href "https://calva-docs.netlify.app/paredit"} "Paredit, a visual guide"]
+             ": an animation for each command (its keys are for VS Code, the commands are the same)."]
+            [:li [:a {:href "https://github.com/guns/vim-sexp"} "vim-sexp"] " and "
+             [:a {:href "https://thoughtbot.com/blog/writing-clojure-in-vim"} "Writing Clojure in Vim"]
+             ": the same commands in Vim, as keys such as " [:code ">)"] " (slurp right). They don't run in IdeaVim."]
+            [:li [:a {:href "https://susam.net/paredit-slurp-and-barf-mnemonics.html"} "Slurp and barf mnemonics"]
+             " (for Emacs)."]]]
           [:section.done {:hidden true}
            [:h2 "Round finished"]
            [:p.score]

@@ -45,6 +45,7 @@
     (is (str/includes? body "/paredit.js"))
     (is (str/includes? body "/keys.js"))
     (is (str/includes? body "data-before=") "cards carry their start and goal")
+    (is (str/includes? body "Further reading"))
     (is (= 10 (count (re-seq #"data-card=" body)))))
   (testing "the scripts are served"
     (doseq [f ["/paredit.js" "/keys.js"]]
