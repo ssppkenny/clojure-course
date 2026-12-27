@@ -1,0 +1,2 @@
+`filters` and `map-pixels` are defined. A step is a map `{:filter :threshold :params {:level 100}}` (`:params` may be missing). Write `apply-pipeline`, which takes a vector of steps and a frame and returns the frame after all the steps, in order. For each step find the pixel function with
+`((get filters (:filter step)) (:params step))` and apply it with `map-pixels`. A step with an unknown filter throws an `ex-info` with the message `unknown filter ` and the keyword (for example `unknown filter :sepia`). No steps return the frame as it is.

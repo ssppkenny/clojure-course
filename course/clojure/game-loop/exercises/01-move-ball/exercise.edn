@@ -1,0 +1,13 @@
+{:id :clojure/game-loop-move-ball
+ :title "Exercise 1: move the ball"
+ :setup "(def initial\n  {:width 10 :height 6\n   :ball {:x 5 :y 2 :dx 1 :dy 1}\n   :paddle {:x 6 :w 4}\n   :score 0 :running? true})"
+ :checks
+ [{:name "down and to the right"
+  :expect {:x 6 :y 3 :dx 1 :dy 1}
+  :actual (:ball (move-ball initial))}
+ {:name "up and to the left"
+  :expect {:x 4 :y 1 :dx -1 :dy -1}
+  :actual (:ball (move-ball (assoc initial :ball {:x 5 :y 2 :dx -1 :dy -1})))}
+ {:name "the rest of the state stays"
+  :expect (dissoc initial :ball)
+  :actual (dissoc (move-ball initial) :ball)}]}

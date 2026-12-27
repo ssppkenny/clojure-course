@@ -1,0 +1,1 @@
+Write `beat?`, which takes a `history` (a vector of the energies of recent frames) and the `energy` of the new frame. It returns true only when the history has **at least 3** values and the energy is **more than 1.3 times the average** of the history. Otherwise (too little history, or not loud enough) it returns false.

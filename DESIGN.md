@@ -245,6 +245,10 @@ Part VI ("Ideas from SICP") follows ideas from *Structure and Interpretation of 
 licensed CC BY-SA 4.0. The lessons do not copy its text or code (which is Scheme); they are original Clojure examples
 and exercises, and each lesson credits the book.
 
+Part VII ("How apps are built") follows the architecture of the ten chapters of *The ClojureScript Playbook* by Nicolas Modrzyk (Apress, 2026). Its code
+licence allows personal use but not reuse in educational material without the author's permission, so none of its code is in this repository. The lessons are original: each one takes the architecture of a chapter, rebuilds it as a small
+app in plain Clojure on the JVM with new examples, and credits the book in its introduction for the idea only.
+
 The sequence of topics was inspired by *Getting Clojure* (Russ Olsen), but **all lesson text, examples and
 exercises are original**. They were first drafted as condensed notes on the book's chapters and then
 **rewritten from scratch**: new structure, new wording, and new examples in different domains (kettles,

@@ -1,0 +1,1 @@
+`predict` is defined: `(predict model x)` gives 1 or 0. The data is a vector of examples `[x target]`. Write `accuracy`, which takes a model and the data and returns the **fraction** of the examples that the model gets right, as a double (3 of 4 right is `0.75`).

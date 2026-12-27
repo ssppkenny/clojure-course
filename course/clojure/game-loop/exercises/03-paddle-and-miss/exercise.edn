@@ -1,0 +1,20 @@
+{:id :clojure/game-loop-paddle-and-miss
+ :title "Exercise 3: the paddle and the miss"
+ :setup "(def initial\n  {:width 10 :height 6\n   :ball {:x 5 :y 2 :dx 1 :dy 1}\n   :paddle {:x 6 :w 4}\n   :score 0 :running? true})"
+ :checks
+ [{:name "the ball lands on the paddle"
+  :expect {:ball {:x 8 :y 4 :dx 1 :dy -1} :score 1}
+  :actual (let [s (bounce-paddle (assoc initial :ball {:x 8 :y 5 :dx 1 :dy 1}))]
+            (select-keys s [:ball :score]))}
+ {:name "the ball is beside the paddle: no bounce"
+  :expect {:ball {:x 2 :y 5 :dx 1 :dy 1} :score 0}
+  :actual (select-keys (bounce-paddle (assoc initial :ball {:x 2 :y 5 :dx 1 :dy 1})) [:ball :score])}
+ {:name "a ball in the air is not touched by either rule"
+  :expect [initial initial]
+  :actual [(bounce-paddle initial) (check-miss initial)]}
+ {:name "a missed ball ends the game"
+  :expect false
+  :actual (:running? (check-miss (assoc initial :ball {:x 2 :y 5 :dx 1 :dy 1})))}
+ {:name "a ball that went up again is not a miss"
+  :expect true
+  :actual (:running? (check-miss (assoc initial :ball {:x 8 :y 4 :dx 1 :dy -1})))}]}

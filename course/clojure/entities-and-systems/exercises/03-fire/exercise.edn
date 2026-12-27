@@ -1,0 +1,16 @@
+{:id :clojure/entities-and-systems-fire
+ :title "Exercise 3: the fire system"
+ :setup "(def player-speed 2)\n(def bullet-speed 3)\n(def enemy-speed 0.5)\n(def world0\n  {:width 20 :height 10 :pressed #{} :score 0 :game-over? false\n   :player {:x 10 :y 9 :w 1 :h 1}\n   :bullets []\n   :enemies [{:x 5 :y 1 :w 1 :h 1} {:x 10 :y 1 :w 1 :h 1} {:x 15 :y 1 :w 1 :h 1}]})"
+ :checks
+ [{:name "fire creates a bullet above the player"
+  :expect [{:x 10 :y 8 :w 1 :h 1}]
+  :actual (:bullets (fire-system (assoc world0 :pressed #{:fire}) 1))}
+ {:name "no second bullet while one is flying"
+  :expect [{:x 3 :y 3 :w 1 :h 1}]
+  :actual (:bullets (fire-system (assoc world0 :pressed #{:fire} :bullets [{:x 3 :y 3 :w 1 :h 1}]) 1))}
+ {:name "without the key nothing happens"
+  :expect world0
+  :actual (fire-system world0 1)}
+ {:name "the bullet follows the player"
+  :expect [{:x 4 :y 8 :w 1 :h 1}]
+  :actual (:bullets (fire-system (assoc-in (assoc world0 :pressed #{:fire}) [:player :x] 4) 1))}]}

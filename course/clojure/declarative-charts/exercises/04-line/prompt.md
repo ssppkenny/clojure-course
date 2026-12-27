@@ -1,0 +1,2 @@
+Add a `:line` method to `chart-svg`; nothing else changes. It returns `[:svg {:width w :height h} [:polyline {:points p :fill "none"}]]`. The string `p` has one `"x,y"` for each row, separated by single spaces. The x of row `i` is `i × step` where `step` is `width / (n − 1)` (use `(max 1 (dec n))`
+for the divisor, as a double); the y comes from a `linear` scale from the domain `[0 max]` to the **flipped** range `[height 0]`. Write the numbers with `str`, which prints doubles like `0.0` and `50.0`.

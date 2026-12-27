@@ -1,0 +1,2 @@
+`bullet-speed` is 3 and `enemy-speed` is 0.5. Write `move-system`, which takes a world and `dt` and returns it with every bullet moved **up** (its `:y` becomes smaller) by `bullet-speed × dt`, and every enemy moved **down** (its `:y` grows) by `enemy-speed × dt`. A bullet that has gone completely above the field is removed: keep a bullet only
+if `y + h` is more than 0. Both `:bullets` and `:enemies` stay vectors.

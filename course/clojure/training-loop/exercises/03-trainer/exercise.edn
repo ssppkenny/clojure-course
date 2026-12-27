@@ -1,0 +1,39 @@
+{:id :clojure/training-loop-trainer
+ :title "Exercise 3: the controller is an update function"
+ :setup "(defn dot [w x] (reduce + (map * w x)))\n(defn predict [{:keys [w b]} x] (if (>= (+ (dot w x) b) 0) 1 0))\n(defn learn-one [{:keys [w b] :as m} lr [x t]]\n  (let [err (- t (predict m x))]\n    {:w (mapv (fn [wi xi] (+ wi (* lr err xi))) w x) :b (+ b (* lr err))}))\n(def AND [[[0 0] 0] [[0 1] 0] [[1 0] 0] [[1 1] 1]])\n(def OR [[[0 0] 0] [[0 1] 1] [[1 0] 1] [[1 1] 1]])\n(def XOR [[[0 0] 0] [[0 1] 1] [[1 0] 1] [[1 1] 0]])\n(defn accuracy [model data]\n  (/ (count (filter (fn [[x t]] (= t (predict model x))) data)) (double (count data))))\n(defn train-epoch [model data lr]\n  (reduce (fn [m ex] (learn-one m lr ex)) model data))\n(defn new-trainer [data lr]\n  {:model {:w [0 0] :b 0} :data data :lr lr :epoch 0 :running? false :history []})"
+ :checks
+ [{:name "start and stop"
+  :expect [true false]
+  :actual (let [s (new-trainer AND 1)
+                a (trainer-update s [:start])]
+            [(:running? a) (:running? (trainer-update a [:stop]))])}
+ {:name "a tick without start does nothing"
+  :expect true
+  :actual (let [s (new-trainer AND 1)] (= s (trainer-update s [:tick])))}
+ {:name "the first tick"
+  :expect {:model {:w [1 1] :b 0} :epoch 1 :running? true :history [0.25]}
+  :actual (select-keys (reduce trainer-update (new-trainer AND 1) [[:start] [:tick]]) [:model :epoch :running? :history])}
+ {:name "AND: five ticks and the trainer stops by itself"
+  :expect {:model {:w [2 1] :b -3} :epoch 5 :running? false :history [0.25 0.5 0.75 0.5 1.0]}
+  :actual (select-keys (reduce trainer-update (new-trainer AND 1) (into [[:start]] (repeat 5 [:tick])))
+                       [:model :epoch :running? :history])}
+ {:name "more ticks after that are ignored"
+  :expect true
+  :actual (let [five (reduce trainer-update (new-trainer AND 1) (into [[:start]] (repeat 5 [:tick])))
+                eight (reduce trainer-update five (repeat 3 [:tick]))]
+            (= five eight))}
+ {:name "OR needs only three epochs"
+  :expect {:epoch 3 :running? false :history [0.75 0.75 1.0]}
+  :actual (select-keys (reduce trainer-update (new-trainer OR 1) (into [[:start]] (repeat 10 [:tick])))
+                       [:epoch :running? :history])}
+ {:name "XOR never learns: it keeps running at 50 percent"
+  :expect {:epoch 10 :running? true :history (vec (repeat 10 0.5))}
+  :actual (select-keys (reduce trainer-update (new-trainer XOR 1) (into [[:start]] (repeat 10 [:tick])))
+                       [:epoch :running? :history])}
+ {:name "reset starts again with the same data"
+  :expect true
+  :actual (let [s (reduce trainer-update (new-trainer AND 1) [[:start] [:tick] [:tick]])]
+            (= (new-trainer AND 1) (trainer-update s [:reset])))}
+ {:name "an unknown event"
+  :expect true
+  :actual (let [s (new-trainer AND 1)] (= s (trainer-update s [:explode])))}]}

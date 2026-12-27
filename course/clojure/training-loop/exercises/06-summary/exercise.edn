@@ -1,0 +1,16 @@
+{:id :clojure/training-loop-summary
+ :title "Exercise 6: a status that is computed"
+ :setup "(defn dot [w x] (reduce + (map * w x)))\n(defn predict [{:keys [w b]} x] (if (>= (+ (dot w x) b) 0) 1 0))\n(defn learn-one [{:keys [w b] :as m} lr [x t]]\n  (let [err (- t (predict m x))]\n    {:w (mapv (fn [wi xi] (+ wi (* lr err xi))) w x) :b (+ b (* lr err))}))\n(def AND [[[0 0] 0] [[0 1] 0] [[1 0] 0] [[1 1] 1]])\n(def OR [[[0 0] 0] [[0 1] 1] [[1 0] 1] [[1 1] 1]])\n(def XOR [[[0 0] 0] [[0 1] 1] [[1 0] 1] [[1 1] 0]])\n(defn accuracy [model data]\n  (/ (count (filter (fn [[x t]] (= t (predict model x))) data)) (double (count data))))\n(defn train-epoch [model data lr]\n  (reduce (fn [m ex] (learn-one m lr ex)) model data))\n(defn new-trainer [data lr]\n  {:model {:w [0 0] :b 0} :data data :lr lr :epoch 0 :running? false :history []})\n(defn trainer-update [state [kind]]\n  (case kind\n    :start (assoc state :running? true)\n    :stop (assoc state :running? false)\n    :reset (new-trainer (:data state) (:lr state))\n    :tick (if (:running? state)\n            (let [m (train-epoch (:model state) (:data state) (:lr state))\n                  a (accuracy m (:data state))]\n              (-> state\n                  (assoc :model m :running? (< a 1.0))\n                  (update :epoch inc)\n                  (update :history conj a)))\n            state)\n    state))"
+ :checks
+ [{:name "nothing yet"
+  :expect {:epochs 0 :accuracy nil :status :stopped}
+  :actual (summary (new-trainer AND 1))}
+ {:name "in the middle of learning AND"
+  :expect {:epochs 2 :accuracy 0.5 :status :training}
+  :actual (summary (reduce trainer-update (new-trainer AND 1) [[:start] [:tick] [:tick]]))}
+ {:name "AND is learned"
+  :expect {:epochs 5 :accuracy 1.0 :status :converged}
+  :actual (summary (reduce trainer-update (new-trainer AND 1) (into [[:start]] (repeat 9 [:tick]))))}
+ {:name "XOR stopped by the user"
+  :expect {:epochs 3 :accuracy 0.5 :status :stopped}
+  :actual (summary (reduce trainer-update (new-trainer XOR 1) [[:start] [:tick] [:tick] [:tick] [:stop]]))}]}

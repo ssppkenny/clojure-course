@@ -1,0 +1,2 @@
+`presets` is a map from a name to a vector of steps (`:noir` and `:negative`). The settings are a map `{:steps [...] :renderer :ascii}`. Write `update-settings`, which takes the settings and an event (a vector) and returns the new settings. `[:preset name]` replaces `:steps` with the steps of that preset (an unknown name changes nothing).
+`[:param idx k v]` sets the parameter `k` of the step number `idx` to `v` (inside `:params` of that step). `[:renderer r]` sets `:renderer`. Any other event changes nothing.

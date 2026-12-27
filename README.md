@@ -80,11 +80,18 @@ how the work of a function grows, streams as lazy sequences, searching with `for
 symbolic differentiation and Huffman trees, and a small Lisp interpreter. SICP is licensed CC BY-SA 4.0; the text,
 examples and exercises here are original and only follow its ideas, and each lesson says so.
 
+## The architecture of *The ClojureScript Playbook*
+
+Part VII has 11 lessons on **how apps are built**. They follow the ten chapters of *The ClojureScript Playbook* by Nicolas Modrzyk (Apress), and teach the architecture of each chapter rather than its libraries.
+All of them are one idea, a pure core and a thin shell: state is data, change is a pure function, and effects stay at the edge. Each lesson builds a small complete app as plain Clojure that runs on the JVM, so there is no browser to install:
+the Pong game loop, animation as a function of time, a Quil-style sketch whose `draw` returns data, a mini Reagent, a mini re-frame with a Pomodoro timer, declarative charts, a video filter pipeline, entities and systems for a shooter,
+a training controller for a neural network, and a backend and frontend that talk by messages. The book is under a licence that does not allow reuse of its code in teaching material, so none of its code or text is here: the code and exercises are original, and each lesson only names the book as the source of the idea.
+
 ## The contents
 
-The course is a single track in six parts: the basics (chapters 1 to 9), intermediate Clojure (10 to 15),
+The course is a single track in seven parts: the basics (chapters 1 to 9), intermediate Clojure (10 to 15),
 Clojure and the wider world (Java interop, threads, state, and a lesson on core.async), the language itself
-(`read` and `eval`, macros, and a conclusion), working with data, and ideas from SICP.
+(`read` and `eval`, macros, and a conclusion), working with data, ideas from SICP, and how apps are built.
 
 ## Tests
 

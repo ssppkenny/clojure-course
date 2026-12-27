@@ -1,0 +1,15 @@
+{:id :clojure/functional-sketch-state
+ :title "Exercise 2: setup and update"
+ :setup "(def size 100)\n(defn wrap [v] (mod v size))\n(defn update-shape [{:keys [x y dx dy] :as s}]\n  (assoc s :x (wrap (+ x dx)) :y (wrap (+ y dy))))\n(defn setup []\n  {:frame 0\n   :shapes [{:x 10 :y 10 :dx 5 :dy 0 :hue 0}\n            {:x 90 :y 50 :dx 20 :dy -10 :hue 120}]})\n(defn update-state [state]\n  (-> state\n      (update :frame inc)\n      (update :shapes #(mapv update-shape %))))"
+ :checks
+ [{:name "one step"
+  :expect {:frame 1
+           :shapes [{:x 15 :y 10 :dx 5 :dy 0 :hue 0} {:x 10 :y 40 :dx 20 :dy -10 :hue 120}]}
+  :actual (update-state (setup))}
+ {:name "twenty steps: the frame counter"
+  :expect 20
+  :actual (:frame (nth (iterate update-state (setup)) 20))}
+ {:name "the shapes stay in the square"
+  :expect true
+  :actual (every? (fn [{:keys [x y]}] (and (< -1 x 100) (< -1 y 100)))
+                  (:shapes (nth (iterate update-state (setup)) 57)))}]}

@@ -1,0 +1,1 @@
+Write `fire-system`, which takes a world and `dt`. If `:pressed` has `:fire` and there is **no bullet** in `:bullets`, add a bullet `{:x px :y (py - 1) :w 1 :h 1}` at the end of `:bullets`, where `px` and `py` are the player's `:x` and `:y`. In every other case, return the world as it is.

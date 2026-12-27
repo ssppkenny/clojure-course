@@ -1,0 +1,30 @@
+{:id :clojure/mini-re-frame-subscriptions
+ :title "Exercise 4: subscriptions are derived data"
+ :setup "(def app-db (atom {}))\n(def sub-handlers (atom {}))"
+ :checks
+ [{:name "a simple subscription"
+  :expect 3
+  :actual (do (reset! app-db {:items [1 2 3]})
+              (reg-sub :count (fn [db _] (count (:items db))))
+              (subscribe [:count]))}
+ {:name "a subscription with an argument"
+  :expect [2 3]
+  :actual (do (reset! app-db {:items [1 2 3]})
+              (reg-sub :over (fn [db [_ n]] (filterv #(> % n) (:items db))))
+              (subscribe [:over 1]))}
+ {:name "the value follows the db"
+  :expect [3 4]
+  :actual (do (reset! app-db {:items [1 2 3]})
+              (reg-sub :count (fn [db _] (count (:items db))))
+              (let [a (subscribe [:count])]
+                (swap! app-db update :items conj 9)
+                [a (subscribe [:count])]))}
+ {:name "a subscription can use another one"
+  :expect true
+  :actual (do (reset! app-db {:items [1 2 3]})
+              (reg-sub :count (fn [db _] (count (:items db))))
+              (reg-sub :many? (fn [_ _] (> (subscribe [:count]) 2)))
+              (subscribe [:many?]))}
+ {:name "an unknown query"
+  :expect "no subscription for :nope"
+  :actual (try (subscribe [:nope]) (catch Exception e (ex-message e)))}]}

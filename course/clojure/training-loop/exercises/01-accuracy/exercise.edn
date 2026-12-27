@@ -1,0 +1,16 @@
+{:id :clojure/training-loop-accuracy
+ :title "Exercise 1: how good is the model?"
+ :setup "(defn dot [w x] (reduce + (map * w x)))\n(defn predict [{:keys [w b]} x] (if (>= (+ (dot w x) b) 0) 1 0))\n(defn learn-one [{:keys [w b] :as m} lr [x t]]\n  (let [err (- t (predict m x))]\n    {:w (mapv (fn [wi xi] (+ wi (* lr err xi))) w x) :b (+ b (* lr err))}))\n(def AND [[[0 0] 0] [[0 1] 0] [[1 0] 0] [[1 1] 1]])\n(def OR [[[0 0] 0] [[0 1] 1] [[1 0] 1] [[1 1] 1]])\n(def XOR [[[0 0] 0] [[0 1] 1] [[1 0] 1] [[1 1] 0]])"
+ :checks
+ [{:name "the model that was found for AND is right on all four"
+  :expect 1.0
+  :actual (accuracy {:w [2 1] :b -3} AND)}
+ {:name "a model that always says one"
+  :expect 0.25
+  :actual (accuracy {:w [0 0] :b 0} AND)}
+ {:name "the OR model on the AND data: two of four"
+  :expect 0.5
+  :actual (accuracy {:w [1 1] :b -1} AND)}
+ {:name "it is a double"
+  :expect true
+  :actual (double? (accuracy {:w [1 1] :b -1} OR))}]}

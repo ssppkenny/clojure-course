@@ -1,0 +1,1 @@
+`errors` is defined. Write `form-view`, which takes a form map and returns `[:form {:class "add"} ...]` with, first, one `[:p {:class "error"} message]` for each error, and last the button `[:button {:disabled d} "Add"]` where `d` is `true` when there are errors and `false` when there are none.

@@ -1,0 +1,18 @@
+{:id :clojure/pure-core-thin-shell-states
+ :title "Exercise 3: replay a log of events"
+ :setup "(def initial {:temp 18 :target 21 :heating? false})\n(defn update-state [state [kind arg]]\n  (case kind\n    :set-target (assoc state :target arg)\n    :tick (let [heating? (< (:temp state) (:target state))]\n            (assoc state\n                   :heating? heating?\n                   :temp (if heating? (inc (:temp state)) (dec (:temp state)))))\n    state))"
+ :checks
+ [{:name "no events: only the first state"
+  :expect [{:temp 18 :target 21 :heating? false}]
+  :actual (states initial [])}
+ {:name "two ticks"
+  :expect [{:temp 18 :target 21 :heating? false}
+           {:temp 19 :target 21 :heating? true}
+           {:temp 20 :target 21 :heating? true}]
+  :actual (states initial [[:tick] [:tick]])}
+ {:name "six ticks: the temperature settles round the target"
+  :expect [18 19 20 21 20 21 20]
+  :actual (mapv :temp (states initial (repeat 6 [:tick])))}
+ {:name "lowering the target in the middle: the room cools down"
+  :expect [18 19 19 18]
+  :actual (mapv :temp (states initial [[:tick] [:set-target 19] [:tick]]))}]}

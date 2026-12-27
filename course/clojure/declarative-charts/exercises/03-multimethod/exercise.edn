@@ -1,0 +1,16 @@
+{:id :clojure/declarative-charts-multimethod
+ :title "Exercise 3: the renderer is a multimethod"
+ :setup "(defn linear [[d0 d1] [r0 r1]]\n  (fn [v] (+ r0 (* (- r1 r0) (/ (- v d0) (double (- d1 d0)))))))\n(defn bars [{:keys [y width height]} data]\n  (if (empty? data)\n    []\n    (let [n (count data)\n          slot (/ width (double n))\n          scale (linear [0 (apply max (map y data))] [0 height])]\n      (vec (map-indexed\n            (fn [i row]\n              (let [h (scale (y row))]\n                [:rect {:x (+ (* i slot) (* slot 0.1)) :y (- height h)\n                        :width (* slot 0.8) :height h}]))\n            data)))))\n(require 'clojure.string '[hiccup2.core :as h])\n(defmulti chart-svg (fn [spec data] (:type spec)))\n(def sales [{:month \"Jan\" :sales 40} {:month \"Feb\" :sales 25} {:month \"Mar\" :sales 50} {:month \"Apr\" :sales 10}])"
+ :checks
+ [{:name "a bar chart"
+  :expect [:svg {:width 100 :height 50}
+           [:rect {:x 5.0 :y 0.0 :width 40.0 :height 50.0}]
+           [:rect {:x 55.0 :y 25.0 :width 40.0 :height 25.0}]]
+  :actual (chart-svg {:type :bar :y :v :width 100 :height 50} [{:v 10} {:v 5}])}
+ {:name "it can be shown as HTML: four months, four rects"
+  :expect [true 4]
+  :actual (let [text (str (h/html (chart-svg {:type :bar :y :sales :width 100 :height 50} sales)))]
+            [(.startsWith text "<svg") (count (re-seq #"<rect" text))])}
+ {:name "an unknown type"
+  :expect "unknown chart type :pie"
+  :actual (try (chart-svg {:type :pie} []) (catch Exception e (ex-message e)))}]}

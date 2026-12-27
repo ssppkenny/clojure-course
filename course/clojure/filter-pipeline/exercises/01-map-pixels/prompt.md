@@ -1,0 +1,2 @@
+A pixel is `[r g b]`, a row is a vector of pixels, a frame is a vector of rows. Write `luma`, which takes a pixel and returns its brightness as a whole number: `0.299·r + 0.587·g + 0.114·b`, rounded with `Math/round` (use `long` to get a whole number). Write `map-pixels`, which takes a function `f` of one pixel and a frame, and returns the frame
+(a vector of vectors) with `f` applied to every pixel.

@@ -1,0 +1,2 @@
+`luma` is defined. Write `filters`, a map from a keyword to a function that takes the **params** map and returns a function of one pixel. `:invert` maps each channel to `255 - c`. `:grayscale` gives `[g g g]` where `g` is the `luma` of the pixel. `:threshold` (param `:level`) gives `[255 255 255]` if the `luma` is at least `level`, else
+`[0 0 0]`. `:brightness` (param `:amount`) adds `amount` to every channel and keeps each result between 0 and 255 (it can be a negative amount).

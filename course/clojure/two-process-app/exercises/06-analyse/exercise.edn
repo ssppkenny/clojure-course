@@ -1,0 +1,20 @@
+{:id :clojure/two-process-app-analyse
+ :title "Exercise 6: one frame at a time"
+ :setup "(defn beat? [history energy]\n  (and (>= (count history) 3)\n       (> energy (* 1.3 (/ (reduce + history) (double (count history)))))))"
+ :checks
+ [{:name "the first frame"
+  :expect {:history [9] :beats 0 :beat? false}
+  :actual (analyse {:history [] :beats 0 :beat? false} [1 2 2])}
+ {:name "three quiet frames and a loud one: a beat"
+  :expect {:history [1 1 1 9] :beats 1 :beat? true}
+  :actual (reduce analyse {:history [] :beats 0 :beat? false} [[1 0 0] [1 0 0] [1 0 0] [3 0 0]])}
+ {:name "the next quiet frame is not a beat, but the count stays"
+  :expect {:beats 1 :beat? false}
+  :actual (select-keys (reduce analyse {:history [] :beats 0 :beat? false} [[1 0 0] [1 0 0] [1 0 0] [3 0 0] [1 0 0]])
+                       [:beats :beat?])}
+ {:name "the history keeps only the last five energies"
+  :expect [1 1 1 1 4]
+  :actual (:history (reduce analyse {:history [] :beats 0 :beat? false} (concat (repeat 7 [1 0 0]) [[2 0 0]])))}
+ {:name "a steady sound has no beats"
+  :expect 0
+  :actual (:beats (reduce analyse {:history [] :beats 0 :beat? false} (repeat 20 [1 1 1])))}]}

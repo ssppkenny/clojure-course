@@ -1,0 +1,24 @@
+{:id :clojure/entities-and-systems-play
+ :title "Exercise 7: play a whole game"
+ :setup "(def player-speed 2)\n(def bullet-speed 3)\n(def enemy-speed 0.5)\n(def world0\n  {:width 20 :height 10 :pressed #{} :score 0 :game-over? false\n   :player {:x 10 :y 9 :w 1 :h 1}\n   :bullets []\n   :enemies [{:x 5 :y 1 :w 1 :h 1} {:x 10 :y 1 :w 1 :h 1} {:x 15 :y 1 :w 1 :h 1}]})\n(defn overlap? [a b]\n  (and (< (:x a) (+ (:x b) (:w b))) (< (:x b) (+ (:x a) (:w a)))\n       (< (:y a) (+ (:y b) (:h b))) (< (:y b) (+ (:y a) (:h a)))))\n(defn input-system [{:keys [pressed width player] :as world} dt]\n  (let [dx (+ (if (contains? pressed :left) -1 0) (if (contains? pressed :right) 1 0))\n        x (max 0 (min (- width (:w player)) (+ (:x player) (* dx player-speed dt))))]\n    (assoc-in world [:player :x] x)))\n(defn fire-system [{:keys [pressed bullets player] :as world} dt]\n  (if (and (contains? pressed :fire) (empty? bullets))\n    (update world :bullets conj {:x (:x player) :y (dec (:y player)) :w 1 :h 1})\n    world))\n(defn move-system [world dt]\n  (-> world\n      (update :bullets\n              (fn [bs] (vec (for [b bs\n                                  :let [b (update b :y - (* bullet-speed dt))]\n                                  :when (pos? (+ (:y b) (:h b)))]\n                              b))))\n      (update :enemies (fn [es] (mapv #(update % :y + (* enemy-speed dt)) es)))))\n(defn collision-system [{:keys [bullets enemies] :as world} dt]\n  (let [hits (for [b bullets e enemies :when (overlap? b e)] [b e])\n        dead-b (set (map first hits))\n        dead-e (set (map second hits))]\n    (-> world\n        (assoc :bullets (vec (remove dead-b bullets))\n               :enemies (vec (remove dead-e enemies)))\n        (update :score + (* 10 (count dead-e))))))\n(defn over-system [{:keys [enemies player] :as world} dt]\n  (if (some #(>= (+ (:y %) (:h %)) (:y player)) enemies)\n    (assoc world :game-over? true)\n    world))\n(def systems [input-system fire-system move-system collision-system over-system])\n(defn tick [world dt]\n  (if (:game-over? world)\n    world\n    (reduce (fn [w system] (system w dt)) world systems)))"
+ :checks
+ [{:name "fire, and one more tick: the bullet hits the middle enemy"
+  :expect {:score 10 :enemies 2 :bullets 0}
+  :actual (let [w (play world0 [#{:fire} #{}])]
+            {:score (:score w) :enemies (count (:enemies w)) :bullets (count (:bullets w))})}
+ {:name "holding fire for six ticks: one kill, and a second bullet in the air"
+  :expect {:score 10 :bullets 1 :enemies 2}
+  :actual (let [w (play world0 (repeat 6 #{:fire}))]
+            {:score (:score w) :bullets (count (:bullets w)) :enemies (count (:enemies w))})}
+ {:name "doing nothing: after 13 ticks the game goes on"
+  :expect false
+  :actual (:game-over? (play world0 (repeat 13 #{})))}
+ {:name "after 14 ticks the enemies have landed"
+  :expect true
+  :actual (:game-over? (play world0 (repeat 14 #{})))}
+ {:name "step left under an enemy at x = 8, shoot it, and the bullet arrives in time"
+  :expect 10
+  :actual (:score (play (assoc world0 :enemies [{:x 8 :y 1 :w 1 :h 1}]) [#{:left} #{:fire} #{}]))}
+ {:name "shoot too late and the enemy has moved down past the bullet"
+  :expect 0
+  :actual (:score (play (assoc world0 :enemies [{:x 4 :y 1 :w 1 :h 1}]) [#{:left} #{:left} #{:left} #{:fire} #{}]))}]}

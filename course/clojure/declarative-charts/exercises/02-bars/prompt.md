@@ -1,0 +1,3 @@
+`linear` is defined. A spec is a map with `:y` (the key of the value in each row), `:width` and `:height`. Write `bars`, which takes a spec and a vector of rows and returns a **vector** of `[:rect {:x .. :y .. :width .. :height ..}]`, one for each row.
+Each row has a slot of `width / n` (`n` is the number of rows). A bar is 80% of the slot wide, and starts at `i × slot + slot × 0.1`. Its height comes from a `linear` scale from the domain `[0 max]` (the biggest value) to the range `[0 height]`, and `:y` is the
+chart height minus the bar height, so the bars stand on the bottom. For no rows, return `[]`.

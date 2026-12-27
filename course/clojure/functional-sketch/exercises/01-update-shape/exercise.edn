@@ -1,0 +1,12 @@
+{:id :clojure/functional-sketch-update-shape
+ :title "Exercise 1: one shape, one step, wrapping round"
+ :checks
+ [{:name "a simple move"
+  :expect {:x 15 :y 10 :dx 5 :dy 0 :hue 0}
+  :actual (update-shape {:x 10 :y 10 :dx 5 :dy 0 :hue 0})}
+ {:name "it comes back on the other side"
+  :expect {:x 3 :y 95 :dx 5 :dy -10 :hue 7}
+  :actual (update-shape {:x 98 :y 5 :dx 5 :dy -10 :hue 7})}
+ {:name "exactly on the edge"
+  :expect [0 0]
+  :actual ((juxt :x :y) (update-shape {:x 99 :y 99 :dx 1 :dy 1 :hue 0}))}]}

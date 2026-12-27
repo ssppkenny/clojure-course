@@ -1,0 +1,12 @@
+{:id :clojure/animation-from-time-render
+ :title "Exercise 5: scales to characters"
+ :checks
+ [{:name "the glyphs from small to big"
+  :expect "..:oO@@."
+  :actual (apply str (map glyph [0.5 0.55 0.75 1.0 1.25 1.5 2.0 0.1]))}
+ {:name "two rows"
+  :expect ["o@." "ooo"]
+  :actual (render-frame [1.0 1.5 0.5 1.0 1.0 1.0] 3)}
+ {:name "one row"
+  :expect ["@@@@"]
+  :actual (render-frame [1.5 1.6 1.7 1.8] 4)}]}

@@ -1,0 +1,1 @@
+`chart-svg` knows `:bar` and `:line`, and `sales` is a vector of four rows. Write `dashboard`, which takes a vector of specs and the data, and returns `[:div {:class "dashboard"} ...]` with one chart (the result of `chart-svg`) for each spec, in order, all made from the same data.

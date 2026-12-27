@@ -1,0 +1,2 @@
+A world has `:pressed` (a set of the keys held down, such as `#{:left :fire}`), `:width` and a `:player`. `player-speed` is 2. Write `input-system`, which takes a world and `dt` and returns the world with the player moved: `dx` is −1 if `:left` is pressed plus 1 if `:right` is pressed (both cancel); the new `x` is the old `x` plus `dx × player-speed × dt`, but never less than 0
+and never more than `width - w` (the player must stay in the field).

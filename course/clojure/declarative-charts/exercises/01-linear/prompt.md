@@ -1,0 +1,1 @@
+Write `linear`, which takes a domain `[d0 d1]` and a range `[r0 r1]` (two vectors of two numbers each) and **returns a function**. That function takes a value `v` and returns `r0 + (r1 - r0) × (v - d0) / (d1 - d0)`, as a double. The range can be flipped (`r0` bigger than `r1`).

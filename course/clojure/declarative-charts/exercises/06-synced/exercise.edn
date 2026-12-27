@@ -1,0 +1,21 @@
+{:id :clojure/declarative-charts-synced
+ :title "Exercise 6: a brush that two charts share"
+ :setup "(defn linear [[d0 d1] [r0 r1]]\n  (fn [v] (+ r0 (* (- r1 r0) (/ (- v d0) (double (- d1 d0)))))))\n(defn bars [{:keys [y width height]} data]\n  (if (empty? data)\n    []\n    (let [n (count data)\n          slot (/ width (double n))\n          scale (linear [0 (apply max (map y data))] [0 height])]\n      (vec (map-indexed\n            (fn [i row]\n              (let [h (scale (y row))]\n                [:rect {:x (+ (* i slot) (* slot 0.1)) :y (- height h)\n                        :width (* slot 0.8) :height h}]))\n            data)))))\n(require 'clojure.string '[hiccup2.core :as h])\n(defmulti chart-svg (fn [spec data] (:type spec)))\n(defmethod chart-svg :bar [{:keys [width height] :as spec} data]\n  (into [:svg {:width width :height height}] (bars spec data)))\n(defmethod chart-svg :default [spec _]\n  (throw (ex-info (str \"unknown chart type \" (:type spec)) {})))\n(defmethod chart-svg :line [{:keys [y width height] :as spec} data]\n  (let [n (count data)\n        step (/ width (double (max 1 (dec n))))\n        scale (linear [0 (apply max (map y data))] [height 0])\n        points (map-indexed (fn [i row] (str (* i step) \",\" (scale (y row)))) data)]\n    [:svg {:width width :height height}\n     [:polyline {:points (clojure.string/join \" \" points) :fill \"none\"}]]))\n(defn dashboard [specs data]\n  (into [:div {:class \"dashboard\"}] (map #(chart-svg % data)) specs))\n(def sales [{:month \"Jan\" :sales 40} {:month \"Feb\" :sales 25} {:month \"Mar\" :sales 50} {:month \"Apr\" :sales 10}])"
+ :checks
+ [{:name "the middle of the data"
+  :expect ["Feb" "Mar"]
+  :actual (mapv :month (visible sales [1 3]))}
+ {:name "a range that is too long is cut"
+  :expect ["Mar" "Apr"]
+  :actual (mapv :month (visible sales [2 10]))}
+ {:name "both charts show two rows"
+  :expect [2 "0.0,25.0 100.0,0.0"]
+  :actual (let [d (synced-dashboard [{:type :bar :y :sales :width 100 :height 50}
+                                     {:type :line :y :sales :width 100 :height 50}]
+                                    sales [1 3])]
+            [(- (count (nth d 2)) 2)
+             (get-in (nth d 3) [2 1 :points])])}
+ {:name "moving the brush changes both"
+  :expect true
+  :actual (let [specs [{:type :bar :y :sales :width 100 :height 50} {:type :line :y :sales :width 100 :height 50}]]
+            (not= (synced-dashboard specs sales [0 2]) (synced-dashboard specs sales [2 4])))}]}

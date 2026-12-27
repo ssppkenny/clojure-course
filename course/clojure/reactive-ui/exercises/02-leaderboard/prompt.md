@@ -1,0 +1,1 @@
+Write `leaderboard`, which takes a vector of players and a number `n` and returns a **vector** of the `n` players with the most `:points`, the best first. If there are fewer than `n` players, return all of them.

@@ -1,0 +1,19 @@
+{:id :clojure/mini-re-frame-complete
+ :title "Exercise 6: when a session ends"
+ :setup "(def durations {:work 3 :short-break 2 :long-break 4})"
+ :checks
+ [{:name "the first work session ends: a short break"
+  :expect {:db {:mode :short-break :time-remaining 2 :running? false :pomodoros-completed 1} :timer :stop}
+  :actual (complete-fx {:db {:mode :work :time-remaining 0 :running? true :pomodoros-completed 0}} [:complete-session])}
+ {:name "the fourth work session ends: a long break"
+  :expect {:db {:mode :long-break :time-remaining 4 :running? false :pomodoros-completed 4} :timer :stop}
+  :actual (complete-fx {:db {:mode :work :time-remaining 0 :running? true :pomodoros-completed 3}} [:complete-session])}
+ {:name "a break ends: back to work, same count"
+  :expect {:db {:mode :work :time-remaining 3 :running? false :pomodoros-completed 2} :timer :stop}
+  :actual (complete-fx {:db {:mode :short-break :time-remaining 0 :running? true :pomodoros-completed 2}} [:complete-session])}
+ {:name "the long break ends: back to work"
+  :expect :work
+  :actual (get-in (complete-fx {:db {:mode :long-break :time-remaining 0 :running? true :pomodoros-completed 4}} nil) [:db :mode])}
+ {:name "the eighth session is a long break again"
+  :expect :long-break
+  :actual (get-in (complete-fx {:db {:mode :work :time-remaining 0 :running? true :pomodoros-completed 7}} nil) [:db :mode])}]}

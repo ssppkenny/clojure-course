@@ -1,0 +1,22 @@
+{:id :clojure/filter-pipeline-settings
+ :title "Exercise 4: sliders and buttons are events"
+ :setup "(def presets\n  {:noir [{:filter :grayscale} {:filter :threshold :params {:level 128}}]\n   :negative [{:filter :invert}]})"
+ :checks
+ [{:name "choose a preset"
+  :expect {:steps [{:filter :invert}] :renderer :ascii}
+  :actual (update-settings {:steps [] :renderer :ascii} [:preset :negative])}
+ {:name "an unknown preset changes nothing"
+  :expect {:steps [{:filter :invert}] :renderer :ascii}
+  :actual (update-settings {:steps [{:filter :invert}] :renderer :ascii} [:preset :nope])}
+ {:name "a slider moves a parameter"
+  :expect [{:filter :grayscale} {:filter :threshold :params {:level 90}}]
+  :actual (:steps (update-settings {:steps (:noir presets) :renderer :ascii} [:param 1 :level 90]))}
+ {:name "a slider on a step without params"
+  :expect [{:filter :brightness :params {:amount 20}}]
+  :actual (:steps (update-settings {:steps [{:filter :brightness}] :renderer :ascii} [:param 0 :amount 20]))}
+ {:name "choose the renderer"
+  :expect :values
+  :actual (:renderer (update-settings {:steps [] :renderer :ascii} [:renderer :values]))}
+ {:name "an unknown event"
+  :expect {:steps [] :renderer :ascii}
+  :actual (update-settings {:steps [] :renderer :ascii} [:wiggle])}]}

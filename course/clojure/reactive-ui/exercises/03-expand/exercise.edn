@@ -1,0 +1,22 @@
+{:id :clojure/reactive-ui-expand
+ :title "Exercise 3: how [component args] works"
+ :setup "(require '[hiccup2.core :as h] 'clojure.string)\n(defn html [hiccup] (str (h/html hiccup)))\n(defn player-card [{:keys [name team points]}]\n  [:div {:class \"card\"} [:h3 name] [:p team \" - \" points \" points\"]])\n(defn leaderboard [players n] (vec (take n (sort-by :points > players))))\n(defn player-cards [players]\n  [:div {:class \"cards\"} (for [p players] [player-card p])])\n(defn app [players]\n  [:div [:h1 \"Top players\"] [player-cards (leaderboard players 2)]])"
+ :checks
+ [{:name "plain hiccup stays as it is"
+  :expect [:p {:class "x"} "hi" 5 nil]
+  :actual (expand [:p {:class "x"} "hi" 5 nil])}
+ {:name "a component in the head"
+  :expect [:p "Hi " "Ann"]
+  :actual (let [greet (fn [n] [:p "Hi " n])] (expand [greet "Ann"]))}
+ {:name "a component inside a tag, with attributes"
+  :expect [:div {:id "x"} [:b "a"]]
+  :actual (let [bold (fn [s] [:b s])] (expand [:div {:id "x"} [bold "a"]]))}
+ {:name "a component that returns a component"
+  :expect [:i "x"]
+  :actual (let [inner (fn [] [:i "x"]) outer (fn [] [inner])] (expand [outer]))}
+ {:name "a sequence from for is spliced in"
+  :expect [:ul [:li 1] [:li 2]]
+  :actual (let [item (fn [n] [:li n])] (expand [:ul (for [n [1 2]] [item n])]))}
+ {:name "a real card"
+  :expect [:div {:class "card"} [:h3 "Ann"] [:p "Oslo" " - " 12 " points"]]
+  :actual (expand [player-card {:name "Ann" :team "Oslo" :points 12}])}]}

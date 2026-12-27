@@ -1,0 +1,13 @@
+{:id :clojure/functional-sketch-draw
+ :title "Exercise 3: draw returns data"
+ :setup "(def size 100)\n(defn wrap [v] (mod v size))\n(defn update-shape [{:keys [x y dx dy] :as s}]\n  (assoc s :x (wrap (+ x dx)) :y (wrap (+ y dy))))\n(defn setup []\n  {:frame 0\n   :shapes [{:x 10 :y 10 :dx 5 :dy 0 :hue 0}\n            {:x 90 :y 50 :dx 20 :dy -10 :hue 120}]})\n(defn update-state [state]\n  (-> state\n      (update :frame inc)\n      (update :shapes #(mapv update-shape %))))"
+ :checks
+ [{:name "the circles of the first state"
+  :expect [{:op :circle :x 10 :y 10 :r 5 :hue 0} {:op :circle :x 90 :y 50 :r 5 :hue 120}]
+  :actual (draw-shapes (setup))}
+ {:name "the background comes first"
+  :expect [{:op :background :hue 240} {:op :circle :x 10 :y 10 :r 5 :hue 0} {:op :circle :x 90 :y 50 :r 5 :hue 120}]
+  :actual (draw (setup))}
+ {:name "no shapes: only the background"
+  :expect [{:op :background :hue 240}]
+  :actual (draw {:shapes []})}]}

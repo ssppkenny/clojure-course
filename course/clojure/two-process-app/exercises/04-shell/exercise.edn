@@ -1,0 +1,29 @@
+{:id :clojure/two-process-app-shell
+ :title "Exercise 4: the shell is the only code that knows both sides"
+ :setup "(def disk {\"kick.wav\" [0.1 0.9 0.8 0.2] \"silence.wav\" [0 0 0 0]})\n(def commands\n  {:list-tracks (fn [_] (vec (sort (keys disk))))\n   :load-track (fn [{:keys [name]}]\n                 (if-let [samples (get disk name)]\n                   {:name name :samples samples}\n                   (throw (ex-info (str \"no such file: \" name) {}))))\n   :info (fn [{:keys [name]}]\n           (if-let [samples (get disk name)]\n             {:name name :length (count samples) :peak (apply max (map #(Math/abs (double %)) samples))}\n             (throw (ex-info (str \"no such file: \" name) {}))))})\n(defn invoke [cmd args]\n  (if-let [f (get commands cmd)]\n    (try {:ok (f args)} (catch Exception e {:error (ex-message e)}))\n    {:error (str \"unknown command: \" cmd)}))\n(def idle-ui {:status :idle :track nil :error nil})\n(defn ui-update [state [kind arg]]\n  (case kind\n    :load (assoc state :status :loading :error nil)\n    :loaded (if-let [track (:ok arg)]\n              (assoc state :status :ready :track track :error nil)\n              (assoc state :status :error :track nil :error (:error arg)))\n    state))"
+ :checks
+ [{:name "a track that exists"
+  :expect {:status :ready :name "kick.wav" :error nil}
+  :actual (let [app (atom idle-ui)]
+            (handle! app [:load "kick.wav"])
+            {:status (:status @app) :name (get-in @app [:track :name]) :error (:error @app)})}
+ {:name "a track that does not exist"
+  :expect {:status :error :error "no such file: gone.wav" :track nil}
+  :actual (let [app (atom idle-ui)]
+            (handle! app [:load "gone.wav"])
+            (select-keys @app [:status :error :track]))}
+ {:name "the screen goes through loading"
+  :expect [:loading :ready]
+  :actual (let [app (atom idle-ui)
+                seen (atom [])]
+            (add-watch app :w (fn [_ _ _ new] (swap! seen conj (:status new))))
+            (handle! app [:load "kick.wav"])
+            @seen)}
+ {:name "other events leave the state alone and do not call the backend"
+  :expect idle-ui
+  :actual (let [app (atom idle-ui)]
+            (handle! app [:noise])
+            @app)}
+ {:name "handle! returns nil"
+  :expect nil
+  :actual (handle! (atom idle-ui) [:load "kick.wav"])}]}

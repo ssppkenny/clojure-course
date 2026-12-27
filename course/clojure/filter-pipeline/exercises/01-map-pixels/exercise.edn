@@ -1,0 +1,15 @@
+{:id :clojure/filter-pipeline-map-pixels
+ :title "Exercise 1: one pixel function, every pixel"
+ :checks
+ [{:name "the brightness of pure colours"
+  :expect [76 150 29]
+  :actual (mapv luma [[255 0 0] [0 255 0] [0 0 255]])}
+ {:name "white, black and grey"
+  :expect [255 0 128]
+  :actual (mapv luma [[255 255 255] [0 0 0] [128 128 128]])}
+ {:name "the frame keeps its shape"
+  :expect [[2 5] [3 6]]
+  :actual (map-pixels first [[[2 0 0] [5 0 0]] [[3 0 0] [6 0 0]]])}
+ {:name "the result is a vector of vectors"
+  :expect [true true]
+  :actual (let [r (map-pixels identity [[[1 2 3]]])] [(vector? r) (vector? (first r))])}]}

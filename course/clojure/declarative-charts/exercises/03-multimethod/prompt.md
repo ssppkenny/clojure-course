@@ -1,0 +1,2 @@
+`bars` is defined, and the multimethod `chart-svg` is declared: `(defmulti chart-svg (fn [spec data] (:type spec)))`. Write the method for `:bar`, which returns `[:svg {:width w :height h} ...rects]` with the width and height of the spec and the rects from `bars`. Then write the method for `:default`, which throws an `ex-info` with
+the message `unknown chart type ` and the type (for example `unknown chart type :pie`).

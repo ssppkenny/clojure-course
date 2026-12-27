@@ -1,0 +1,2 @@
+`beat?` is defined. The analysis state is `{:history [] :beats 0 :beat? false}`. Write `analyse`, which takes this state and a `spectrum` (a vector of numbers) and returns the new state. The **energy** is the sum of the squares of the numbers. `:beat?` is `(beat? history energy)` with the **old** history. `:beats` grows by 1 if it is a beat. The new `:history` is the old one with the energy
+added at the end, keeping only the **last 5** values.

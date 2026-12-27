@@ -1,0 +1,17 @@
+{:id :clojure/animation-from-time-animate
+ :title "Exercise 6: an animation is a list of frames"
+ :setup "(defn make-tiles [cols rows size]\n  (vec (for [r (range rows) c (range cols)]\n         {:col c :row r\n          :cx (+ (* c size) (/ size 2.0))\n          :cy (+ (* r size) (/ size 2.0))})))\n(defn wave [t phase] (+ 1.0 (* 0.5 (Math/sin (- t phase)))))\n(def scale-fns\n  {:static (fn [t tile mouse] 1.0)\n   :horizontal (fn [t {:keys [cx]} [mx _]]\n                 (wave t (/ (Math/abs (- cx mx)) 10.0)))\n   :radial (fn [t {:keys [cx cy]} [mx my]]\n             (let [dx (- cx mx) dy (- cy my)]\n               (wave t (/ (Math/sqrt (+ (* dx dx) (* dy dy))) 10.0))))})\n(defn tile-scale [mode t tile mouse]\n  ((get scale-fns mode (:static scale-fns)) t tile mouse))\n(defn frame [mode t tiles mouse]\n  (mapv #(tile-scale mode t % mouse) tiles))\n(defn glyph [s] (nth \".:oO@\" (min 4 (max 0 (int (* (- s 0.5) 5))))))\n(defn render-frame [scales cols]\n  (mapv #(apply str (map glyph %)) (partition cols scales)))\n(defn r2 [x] (/ (Math/round (* (double x) 100.0)) 100.0))"
+ :checks
+ [{:name "a wave moves along a row of four tiles"
+  :expect [["o..o"] ["@O:."]]
+  :actual (animate :horizontal [0 (/ Math/PI 2)] (make-tiles 4 1 10) [5 0] 4)}
+ {:name "any moment can be drawn alone: no history needed"
+  :expect (second (animate :horizontal [0 100.0] (make-tiles 4 1 10) [5 0] 4))
+  :actual (last (animate :horizontal [100.0] (make-tiles 4 1 10) [5 0] 4))}
+ {:name "a static wall never changes"
+  :expect [["oo" "oo"] ["oo" "oo"]]
+  :actual (animate :static [0 1] (make-tiles 2 2 10) [0 0] 2)}
+ {:name "the mouse moves the wave"
+  :expect true
+  :actual (not= (animate :radial [1.0] (make-tiles 4 4 10) [0 0] 4)
+                (animate :radial [1.0] (make-tiles 4 4 10) [35 35] 4))}]}

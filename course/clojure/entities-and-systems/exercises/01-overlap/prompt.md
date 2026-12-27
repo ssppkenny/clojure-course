@@ -1,0 +1,1 @@
+An entity has `:x :y :w :h`: the top-left corner and the size. Write `overlap?`, which takes two entities and returns true when they overlap: each one starts before the other one ends, in x **and** in y. Boxes that only touch on an edge do not overlap.

@@ -1,0 +1,15 @@
+{:id :clojure/reactive-ui-leaderboard
+ :title "Exercise 2: derived data is computed"
+ :checks
+ [{:name "the top two"
+  :expect ["Bo" "Ann"]
+  :actual (mapv :name (leaderboard [{:name "Ann" :points 12} {:name "Bo" :points 30} {:name "Cy" :points 7}] 2))}
+ {:name "more places than players"
+  :expect ["Bo" "Ann"]
+  :actual (mapv :name (leaderboard [{:name "Ann" :points 12} {:name "Bo" :points 30}] 5))}
+ {:name "nobody"
+  :expect []
+  :actual (leaderboard [] 3)}
+ {:name "the input is not changed"
+  :expect ["Ann" "Bo"]
+  :actual (let [ps [{:name "Ann" :points 1} {:name "Bo" :points 2}]] (leaderboard ps 1) (mapv :name ps))}]}

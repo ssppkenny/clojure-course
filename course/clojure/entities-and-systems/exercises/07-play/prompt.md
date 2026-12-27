@@ -1,0 +1,1 @@
+`tick` is defined. Write `play`, which takes a starting world and a sequence of **frames**. Each frame is the set of the keys held down in that frame. For each frame, put the set in `:pressed` and call `tick` with `dt` equal to 1. Return the final world.

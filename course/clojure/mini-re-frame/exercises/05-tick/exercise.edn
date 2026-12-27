@@ -1,0 +1,16 @@
+{:id :clojure/mini-re-frame-tick
+ :title "Exercise 5: the tick handler"
+ :setup "(def durations {:work 3 :short-break 2 :long-break 4})"
+ :checks
+ [{:name "three seconds left"
+  :expect {:db {:mode :work :time-remaining 2}}
+  :actual (tick-fx {:db {:mode :work :time-remaining 3}} [:tick])}
+ {:name "two seconds left"
+  :expect {:db {:time-remaining 1}}
+  :actual (tick-fx {:db {:time-remaining 2}} [:tick])}
+ {:name "the last second ends the session"
+  :expect {:dispatch [:complete-session]}
+  :actual (tick-fx {:db {:time-remaining 1}} [:tick])}
+ {:name "the old db is not changed"
+  :expect {:time-remaining 3}
+  :actual (let [db {:time-remaining 3}] (tick-fx {:db db} [:tick]) db)}]}

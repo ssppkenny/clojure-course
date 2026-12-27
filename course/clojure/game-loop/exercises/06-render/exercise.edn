@@ -1,0 +1,13 @@
+{:id :clojure/game-loop-render
+ :title "Exercise 6: draw a frame as text"
+ :setup "(def initial\n  {:width 10 :height 6\n   :ball {:x 5 :y 2 :dx 1 :dy 1}\n   :paddle {:x 6 :w 4}\n   :score 0 :running? true})"
+ :checks
+ [{:name "the first frame"
+  :expect ["..........", "..........", ".....o....", "..........", "..........", "......===="]
+  :actual (render initial)}
+ {:name "a ball on the paddle row"
+  :expect ["...", "...", "o=="]
+  :actual (render {:width 3 :height 3 :ball {:x 0 :y 2} :paddle {:x 1 :w 2}})}
+ {:name "the size"
+  :expect [6 10]
+  :actual [(count (render initial)) (count (first (render initial)))]}]}

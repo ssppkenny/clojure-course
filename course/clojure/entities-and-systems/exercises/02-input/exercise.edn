@@ -1,0 +1,17 @@
+{:id :clojure/entities-and-systems-input
+ :title "Exercise 2: the input system"
+ :setup "(def player-speed 2)\n(def bullet-speed 3)\n(def enemy-speed 0.5)\n(def world0\n  {:width 20 :height 10 :pressed #{} :score 0 :game-over? false\n   :player {:x 10 :y 9 :w 1 :h 1}\n   :bullets []\n   :enemies [{:x 5 :y 1 :w 1 :h 1} {:x 10 :y 1 :w 1 :h 1} {:x 15 :y 1 :w 1 :h 1}]})"
+ :checks
+ [{:name "left, right, nothing and both"
+  :expect [8 12 10 10]
+  :actual (mapv #(get-in (input-system (assoc world0 :pressed %) 1) [:player :x]) [#{:left} #{:right} #{} #{:left :right}])}
+ {:name "the walls"
+  :expect [0 19]
+  :actual [(get-in (input-system (assoc-in (assoc world0 :pressed #{:left}) [:player :x] 0) 1) [:player :x])
+           (get-in (input-system (assoc-in (assoc world0 :pressed #{:right}) [:player :x] 19) 1) [:player :x])]}
+ {:name "a half tick moves half as far"
+  :expect 9.0
+  :actual (get-in (input-system (assoc world0 :pressed #{:left}) 0.5) [:player :x])}
+ {:name "the rest of the world is untouched"
+  :expect (dissoc world0 :player :pressed)
+  :actual (dissoc (input-system (assoc world0 :pressed #{:left}) 1) :player :pressed)}]}

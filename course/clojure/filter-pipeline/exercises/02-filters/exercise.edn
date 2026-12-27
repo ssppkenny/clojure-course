@@ -1,0 +1,19 @@
+{:id :clojure/filter-pipeline-filters
+ :title "Exercise 2: the registry of filters"
+ :setup "(defn luma [[r g b]] (long (Math/round (+ (* 0.299 r) (* 0.587 g) (* 0.114 b)))))\n(defn map-pixels [f frame] (mapv #(mapv f %) frame))"
+ :checks
+ [{:name "invert"
+  :expect [245 235 225]
+  :actual (((:invert filters) {}) [10 20 30])}
+ {:name "grayscale"
+  :expect [[76 76 76] [150 150 150]]
+  :actual (mapv ((:grayscale filters) nil) [[255 0 0] [0 255 0]])}
+ {:name "threshold, including the level itself"
+  :expect [[255 255 255] [255 255 255] [0 0 0]]
+  :actual (mapv ((:threshold filters) {:level 100}) [[200 200 200] [100 100 100] [10 10 10]])}
+ {:name "brighter, and cut at 255"
+  :expect [60 255 255]
+  :actual (((:brightness filters) {:amount 50}) [10 220 255])}
+ {:name "darker, and cut at 0"
+  :expect [0 50 205]
+  :actual (((:brightness filters) {:amount -50}) [10 100 255])}]}

@@ -1,0 +1,22 @@
+{:id :clojure/reactive-ui-errors
+ :title "Exercise 5: one function says what is wrong"
+ :setup "(require '[hiccup2.core :as h] 'clojure.string)\n(defn html [hiccup] (str (h/html hiccup)))\n(defn player-card [{:keys [name team points]}]\n  [:div {:class \"card\"} [:h3 name] [:p team \" - \" points \" points\"]])\n(defn leaderboard [players n] (vec (take n (sort-by :points > players))))\n(defn player-cards [players]\n  [:div {:class \"cards\"} (for [p players] [player-card p])])\n(defn app [players]\n  [:div [:h1 \"Top players\"] [player-cards (leaderboard players 2)]])"
+ :checks
+ [{:name "a good form"
+  :expect []
+  :actual (errors {:name "Dee" :team "Oslo" :points 5})}
+ {:name "a blank name"
+  :expect ["Name is required"]
+  :actual (errors {:name "   " :team "" :points 5})}
+ {:name "points out of range"
+  :expect ["Points must be 0 to 100"]
+  :actual (errors {:name "Dee" :team "" :points 150})}
+ {:name "points that are not a number"
+  :expect ["Points must be 0 to 100"]
+  :actual (errors {:name "Dee" :team "" :points "abc"})}
+ {:name "both errors, the name first"
+  :expect ["Name is required" "Points must be 0 to 100"]
+  :actual (errors {:name "" :team "" :points -1})}
+ {:name "the ends are allowed"
+  :expect [[] []]
+  :actual [(errors {:name "a" :points 0}) (errors {:name "a" :points 100})]}]}

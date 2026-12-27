@@ -1,0 +1,22 @@
+{:id :clojure/entities-and-systems-move
+ :title "Exercise 4: the move system"
+ :setup "(def player-speed 2)\n(def bullet-speed 3)\n(def enemy-speed 0.5)\n(def world0\n  {:width 20 :height 10 :pressed #{} :score 0 :game-over? false\n   :player {:x 10 :y 9 :w 1 :h 1}\n   :bullets []\n   :enemies [{:x 5 :y 1 :w 1 :h 1} {:x 10 :y 1 :w 1 :h 1} {:x 15 :y 1 :w 1 :h 1}]})"
+ :checks
+ [{:name "a bullet goes up and an enemy comes down"
+  :expect {:bullets [{:x 10 :y 5 :w 1 :h 1}] :enemies [{:x 5 :y 1.5 :w 1 :h 1}]}
+  :actual (select-keys (move-system (assoc world0 :bullets [{:x 10 :y 8 :w 1 :h 1}] :enemies [{:x 5 :y 1 :w 1 :h 1}]) 1)
+                       [:bullets :enemies])}
+ {:name "a bullet that has just left the field is removed; one at the edge stays"
+  :expect [[0 0]]
+  :actual (mapv (fn [w] [(:y (first (:bullets w))) 0])
+                [(move-system (assoc world0 :bullets [{:x 1 :y 3 :w 1 :h 1} {:x 2 :y 1 :w 1 :h 1}] :enemies []) 1)])}
+ {:name "only the bullet at the edge stays"
+  :expect 1
+  :actual (count (:bullets (move-system (assoc world0 :bullets [{:x 1 :y 3 :w 1 :h 1} {:x 2 :y 1 :w 1 :h 1}] :enemies []) 1)))}
+ {:name "a shorter tick moves less"
+  :expect {:bullets [{:x 10 :y 6.5 :w 1 :h 1}] :enemies [{:x 5 :y 1.25 :w 1 :h 1}]}
+  :actual (select-keys (move-system (assoc world0 :bullets [{:x 10 :y 8 :w 1 :h 1}] :enemies [{:x 5 :y 1 :w 1 :h 1}]) 0.5)
+                       [:bullets :enemies])}
+ {:name "the vectors stay vectors"
+  :expect [true true]
+  :actual (let [w (move-system world0 1)] [(vector? (:bullets w)) (vector? (:enemies w))])}]}

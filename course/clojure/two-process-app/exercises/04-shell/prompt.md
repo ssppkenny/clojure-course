@@ -1,0 +1,2 @@
+`invoke` and `ui-update` are defined. Write `handle!`, which takes an atom `app` (holding the frontend state) and an event, and returns `nil`. It first applies `ui-update` to the atom with the event (with `swap!`). Then, **only if the event is `[:load name]`**, it asks the backend for the track:
+`(invoke :load-track {:name name})`, and applies `ui-update` to the atom with the event `[:loaded response]`.

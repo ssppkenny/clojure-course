@@ -1,0 +1,16 @@
+{:id :clojure/game-loop-handle-input
+ :title "Exercise 5: input is an event"
+ :setup "(def initial\n  {:width 10 :height 6\n   :ball {:x 5 :y 2 :dx 1 :dy 1}\n   :paddle {:x 6 :w 4}\n   :score 0 :running? true})"
+ :checks
+ [{:name "left"
+  :expect {:x 5 :w 4}
+  :actual (:paddle (handle-input initial :left))}
+ {:name "the right edge stops it"
+  :expect {:x 6 :w 4}
+  :actual (:paddle (handle-input initial :right))}
+ {:name "the left edge stops it"
+  :expect {:x 0 :w 4}
+  :actual (:paddle (handle-input (assoc initial :paddle {:x 0 :w 4}) :left))}
+ {:name "another key does nothing"
+  :expect initial
+  :actual (handle-input initial :space)}]}

@@ -1,0 +1,19 @@
+{:id :clojure/game-loop-step
+ :title "Exercise 4: the step is a pipeline"
+ :setup "(def initial\n  {:width 10 :height 6\n   :ball {:x 5 :y 2 :dx 1 :dy 1}\n   :paddle {:x 6 :w 4}\n   :score 0 :running? true})\n(defn move-ball [{:keys [ball] :as s}]\n  (assoc s :ball (-> ball (update :x + (:dx ball)) (update :y + (:dy ball)))))\n(defn bounce-walls [{:keys [width] :as s}]\n  (let [{:keys [x y dx dy]} (:ball s)\n        [x dx] (cond (< x 0) [0 (- dx)] (>= x width) [(dec width) (- dx)] :else [x dx])\n        [y dy] (if (< y 0) [0 (- dy)] [y dy])]\n    (assoc s :ball {:x x :y y :dx dx :dy dy})))\n(defn bounce-paddle [{:keys [height paddle ball] :as s}]\n  (let [{:keys [x y dy]} ball\n        hit? (and (>= y (dec height)) (pos? dy)\n                  (<= (:x paddle) x (dec (+ (:x paddle) (:w paddle)))))]\n    (if hit?\n      (-> s (assoc-in [:ball :y] (- height 2)) (assoc-in [:ball :dy] -1) (update :score inc))\n      s)))\n(defn check-miss [{:keys [height ball] :as s}]\n  (if (and (>= (:y ball) (dec height)) (pos? (:dy ball)))\n    (assoc s :running? false)\n    s))"
+ :checks
+ [{:name "a normal tick"
+  :expect {:x 6 :y 3 :dx 1 :dy 1}
+  :actual (:ball (step initial))}
+ {:name "a stopped game does not move"
+  :expect (assoc initial :running? false)
+  :actual (step (assoc initial :running? false))}
+ {:name "a tick that lands on the paddle"
+  :expect {:ball {:x 8 :y 4 :dx 1 :dy -1} :score 1 :running? true}
+  :actual (select-keys (step (assoc initial :ball {:x 7 :y 4 :dx 1 :dy 1})) [:ball :score :running?])}
+ {:name "a tick that misses the paddle"
+  :expect {:score 0 :running? false}
+  :actual (select-keys (step (assoc initial :ball {:x 7 :y 4 :dx 1 :dy 1} :paddle {:x 0 :w 4})) [:score :running?])}
+ {:name "a tick at the wall"
+  :expect {:x 9 :y 2 :dx -1 :dy -1}
+  :actual (:ball (step (assoc initial :ball {:x 9 :y 3 :dx 1 :dy -1})))}]}

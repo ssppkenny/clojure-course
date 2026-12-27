@@ -1,0 +1,20 @@
+{:id :clojure/functional-sketch-svg
+ :title "Exercise 6: the interpreter turns commands into SVG"
+ :setup "(def size 100)\n(defn wrap [v] (mod v size))\n(defn update-shape [{:keys [x y dx dy] :as s}]\n  (assoc s :x (wrap (+ x dx)) :y (wrap (+ y dy))))\n(defn setup []\n  {:frame 0\n   :shapes [{:x 10 :y 10 :dx 5 :dy 0 :hue 0}\n            {:x 90 :y 50 :dx 20 :dy -10 :hue 120}]})\n(defn update-state [state]\n  (-> state\n      (update :frame inc)\n      (update :shapes #(mapv update-shape %))))\n(defn draw-shapes [{:keys [shapes]}]\n  (mapv (fn [{:keys [x y hue]}] {:op :circle :x x :y y :r 5 :hue hue}) shapes))\n(defn draw [state]\n  (into [{:op :background :hue 240}] (draw-shapes state)))\n(defn run-sketch [{:keys [setup update draw]} n]\n  (mapv draw (take n (iterate update (setup)))))\n(require '[hiccup2.core :as h])"
+ :checks
+ [{:name "a background and a circle"
+  :expect [:svg {:viewBox "0 0 100 100"}
+           [:rect {:width 100 :height 100 :fill "hsl(240,50%,20%)"}]
+           [:circle {:cx 10 :cy 10 :r 5 :fill "hsl(0,80%,60%)"}]]
+  :actual (->svg [{:op :background :hue 240} {:op :circle :x 10 :y 10 :r 5 :hue 0}])}
+ {:name "a line"
+  :expect [:line {:x1 0 :y1 0 :x2 10 :y2 20 :stroke "white"}]
+  :actual (element {:op :line :x1 0 :y1 0 :x2 10 :y2 20})}
+ {:name "the whole sketch as HTML text"
+  :expect true
+  :actual (let [frames (run-sketch {:setup setup :update update-state :draw draw} 2)
+                text (str (h/html (->svg (second frames))))]
+            (and (.startsWith text "<svg") (= 2 (count (re-seq #"<circle" text)))))}
+ {:name "no commands: an empty picture"
+  :expect [:svg {:viewBox "0 0 100 100"}]
+  :actual (->svg [])}]}

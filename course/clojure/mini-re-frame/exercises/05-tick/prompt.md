@@ -1,0 +1,2 @@
+The state of the timer has `:time-remaining` in seconds. Write the event handler `tick-fx`, which takes coeffects `{:db db}` and an event, and returns effects. One second passes: if the time left **after** this second is more than 0, return `{:db db}` where `:time-remaining` is that smaller number. If it
+is 0 (or less), the session is over: return only `{:dispatch [:complete-session]}` (no `:db`).

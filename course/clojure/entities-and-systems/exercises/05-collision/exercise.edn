@@ -1,0 +1,25 @@
+{:id :clojure/entities-and-systems-collision
+ :title "Exercise 5: the collision system"
+ :setup "(def player-speed 2)\n(def bullet-speed 3)\n(def enemy-speed 0.5)\n(def world0\n  {:width 20 :height 10 :pressed #{} :score 0 :game-over? false\n   :player {:x 10 :y 9 :w 1 :h 1}\n   :bullets []\n   :enemies [{:x 5 :y 1 :w 1 :h 1} {:x 10 :y 1 :w 1 :h 1} {:x 15 :y 1 :w 1 :h 1}]})\n(defn overlap? [a b]\n  (and (< (:x a) (+ (:x b) (:w b))) (< (:x b) (+ (:x a) (:w a)))\n       (< (:y a) (+ (:y b) (:h b))) (< (:y b) (+ (:y a) (:h a)))))"
+ :checks
+ [{:name "a hit removes both and scores"
+  :expect {:bullets [] :enemies [{:x 5 :y 1 :w 1 :h 1}] :score 10}
+  :actual (select-keys (collision-system (assoc world0 :bullets [{:x 10 :y 1.5 :w 1 :h 1}]
+                                                :enemies [{:x 5 :y 1 :w 1 :h 1} {:x 10 :y 1 :w 1 :h 1}]) 1)
+                       [:bullets :enemies :score])}
+ {:name "a miss changes nothing"
+  :expect world0
+  :actual (collision-system world0 1)}
+ {:name "one bullet between two enemies kills both"
+  :expect {:bullets [] :enemies [] :score 20}
+  :actual (select-keys (collision-system (assoc world0 :bullets [{:x 5.5 :y 1 :w 1 :h 1}]
+                                                :enemies [{:x 5 :y 1 :w 1 :h 1} {:x 6 :y 1 :w 1 :h 1}]) 1)
+                       [:bullets :enemies :score])}
+ {:name "two bullets on one enemy: it counts once"
+  :expect {:bullets [] :enemies [] :score 10}
+  :actual (select-keys (collision-system (assoc world0 :bullets [{:x 5 :y 1 :w 1 :h 1} {:x 5.2 :y 1.1 :w 1 :h 1}]
+                                                :enemies [{:x 5 :y 1 :w 1 :h 1}]) 1)
+                       [:bullets :enemies :score])}
+ {:name "a bullet that flies on stays"
+  :expect 1
+  :actual (count (:bullets (collision-system (assoc world0 :bullets [{:x 0 :y 5 :w 1 :h 1}]) 1)))}]}

@@ -1,0 +1,17 @@
+{:id :clojure/filter-pipeline-render
+ :title "Exercise 5: the renderer is chosen by a key"
+ :setup "(def ramp \" .:-=+*#%@\")\n(defn render-values [frame] (mapv (fn [row] (mapv first row)) frame))"
+ :checks
+ [{:name "dark, medium and bright"
+  :expect [" +@"]
+  :actual (render-ascii [[[0 0 0] [128 128 128] [255 255 255]]])}
+ {:name "two rows"
+  :expect ["@ " " @"]
+  :actual (render-ascii [[[255 0 0] [0 0 0]] [[0 0 0] [255 0 0]]])}
+ {:name "the values renderer"
+  :expect [[0 128 255]]
+  :actual (render :values [[[0 0 0] [128 128 128] [255 255 255]]])}
+ {:name "the ascii renderer by key, and as the default"
+  :expect [[" +@"] [" +@"]]
+  :actual [(render :ascii [[[0 0 0] [128 128 128] [255 255 255]]])
+           (render :hologram [[[0 0 0] [128 128 128] [255 255 255]]])]}]}

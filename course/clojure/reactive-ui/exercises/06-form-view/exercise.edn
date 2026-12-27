@@ -1,0 +1,16 @@
+{:id :clojure/reactive-ui-form-view
+ :title "Exercise 6: the view follows the form"
+ :setup "(require '[hiccup2.core :as h] 'clojure.string)\n(defn html [hiccup] (str (h/html hiccup)))\n(defn player-card [{:keys [name team points]}]\n  [:div {:class \"card\"} [:h3 name] [:p team \" - \" points \" points\"]])\n(defn leaderboard [players n] (vec (take n (sort-by :points > players))))\n(defn player-cards [players]\n  [:div {:class \"cards\"} (for [p players] [player-card p])])\n(defn app [players]\n  [:div [:h1 \"Top players\"] [player-cards (leaderboard players 2)]])\n(defn errors [{:keys [name points]}]\n  (cond-> []\n    (clojure.string/blank? name) (conj \"Name is required\")\n    (not (and (number? points) (<= 0 points 100))) (conj \"Points must be 0 to 100\")))\n(def empty-form {:name \"\" :team \"\" :points 0})"
+ :checks
+ [{:name "a valid form: the button is on"
+  :expect [:form {:class "add"} [:button {:disabled false} "Add"]]
+  :actual (form-view {:name "Dee" :team "" :points 5})}
+ {:name "an invalid form: errors and a disabled button"
+  :expect [:form {:class "add"}
+           [:p {:class "error"} "Name is required"]
+           [:p {:class "error"} "Points must be 0 to 100"]
+           [:button {:disabled true} "Add"]]
+  :actual (form-view {:name "" :team "" :points 500})}
+ {:name "the view is plain data"
+  :expect true
+  :actual (vector? (form-view empty-form))}]}

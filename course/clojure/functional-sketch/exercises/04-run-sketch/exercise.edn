@@ -1,0 +1,14 @@
+{:id :clojure/functional-sketch-run-sketch
+ :title "Exercise 4: the library's loop"
+ :setup "(def size 100)\n(defn wrap [v] (mod v size))\n(defn update-shape [{:keys [x y dx dy] :as s}]\n  (assoc s :x (wrap (+ x dx)) :y (wrap (+ y dy))))\n(defn setup []\n  {:frame 0\n   :shapes [{:x 10 :y 10 :dx 5 :dy 0 :hue 0}\n            {:x 90 :y 50 :dx 20 :dy -10 :hue 120}]})\n(defn update-state [state]\n  (-> state\n      (update :frame inc)\n      (update :shapes #(mapv update-shape %))))\n(defn draw-shapes [{:keys [shapes]}]\n  (mapv (fn [{:keys [x y hue]}] {:op :circle :x x :y y :r 5 :hue hue}) shapes))\n(defn draw [state]\n  (into [{:op :background :hue 240}] (draw-shapes state)))"
+ :checks
+ [{:name "the circles move from frame to frame"
+  :expect [[10 90] [15 10] [20 30]]
+  :actual (let [sketch {:setup setup :update update-state :draw draw}]
+            (mapv (fn [d] (mapv :x (rest d))) (run-sketch sketch 3)))}
+ {:name "no frames"
+  :expect []
+  :actual (run-sketch {:setup setup :update update-state :draw draw} 0)}
+ {:name "any sketch will do: a counter that draws its number"
+  :expect [[0] [1] [2] [3]]
+  :actual (run-sketch {:setup (fn [] 0) :update inc :draw (fn [n] [n])} 4)}]}

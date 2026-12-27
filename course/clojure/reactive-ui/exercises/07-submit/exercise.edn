@@ -1,0 +1,18 @@
+{:id :clojure/reactive-ui-submit
+ :title "Exercise 7: submitting changes the atom"
+ :setup "(require '[hiccup2.core :as h] 'clojure.string)\n(defn html [hiccup] (str (h/html hiccup)))\n(defn player-card [{:keys [name team points]}]\n  [:div {:class \"card\"} [:h3 name] [:p team \" - \" points \" points\"]])\n(defn leaderboard [players n] (vec (take n (sort-by :points > players))))\n(defn player-cards [players]\n  [:div {:class \"cards\"} (for [p players] [player-card p])])\n(defn app [players]\n  [:div [:h1 \"Top players\"] [player-cards (leaderboard players 2)]])\n(defn errors [{:keys [name points]}]\n  (cond-> []\n    (clojure.string/blank? name) (conj \"Name is required\")\n    (not (and (number? points) (<= 0 points 100))) (conj \"Points must be 0 to 100\")))\n(def empty-form {:name \"\" :team \"\" :points 0})"
+ :checks
+ [{:name "a valid form is added"
+  :expect {:players [{:name "Dee" :team "Oslo" :points 5}] :form {:name "" :team "" :points 0}}
+  :actual (submit {:players [] :form {:name "Dee" :team "Oslo" :points 5}})}
+ {:name "at the end of the list"
+  :expect ["Ann" "Dee"]
+  :actual (mapv :name (:players (submit {:players [{:name "Ann" :team "" :points 1}] :form {:name "Dee" :team "" :points 5}})))}
+ {:name "an invalid form changes nothing"
+  :expect {:players [] :form {:name "" :team "x" :points 5}}
+  :actual (submit {:players [] :form {:name "" :team "x" :points 5}})}
+ {:name "it works with the atom, as the click handler would"
+  :expect 1
+  :actual (let [db (atom {:players [] :form {:name "Dee" :team "" :points 5}})]
+            (swap! db submit)
+            (count (:players @db)))}]}

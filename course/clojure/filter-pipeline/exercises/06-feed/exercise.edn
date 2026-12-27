@@ -1,0 +1,32 @@
+{:id :clojure/filter-pipeline-feed
+ :title "Exercise 6: a stream of frames and events"
+ :setup "(defn luma [[r g b]] (long (Math/round (+ (* 0.299 r) (* 0.587 g) (* 0.114 b)))))\n(defn map-pixels [f frame] (mapv #(mapv f %) frame))\n(defn clamp255 [v] (max 0 (min 255 v)))\n(def filters\n  {:invert (fn [_] (fn [px] (mapv #(- 255 %) px)))\n   :grayscale (fn [_] (fn [px] (let [g (luma px)] [g g g])))\n   :threshold (fn [{:keys [level]}]\n                (fn [px] (if (>= (luma px) level) [255 255 255] [0 0 0])))\n   :brightness (fn [{:keys [amount]}]\n                 (fn [px] (mapv #(clamp255 (+ % amount)) px)))})\n(defn apply-pipeline [steps frame]\n  (reduce (fn [fr {:keys [filter params]}]\n            (let [make (get filters filter)]\n              (when-not make (throw (ex-info (str \"unknown filter \" filter) {})))\n              (map-pixels (make params) fr)))\n          frame\n          steps))\n(def presets\n  {:noir [{:filter :grayscale} {:filter :threshold :params {:level 128}}]\n   :negative [{:filter :invert}]})\n(defn update-settings [settings [kind & args]]\n  (case kind\n    :preset (if-let [steps (presets (first args))] (assoc settings :steps steps) settings)\n    :param (let [[idx k v] args] (assoc-in settings [:steps idx :params k] v))\n    :renderer (assoc settings :renderer (first args))\n    settings))\n(def ramp \" .:-=+*#%@\")\n(defn render-ascii [frame]\n  (mapv (fn [row] (apply str (map (fn [px] (nth ramp (quot (* (first px) 10) 256))) row))) frame))\n(defn render-values [frame] (mapv (fn [row] (mapv first row)) frame))\n(def renderers {:ascii render-ascii :values render-values})\n(defn render [renderer frame] ((get renderers renderer render-ascii) frame))"
+ :checks
+ [{:name "a plain feed"
+  :expect [[" +@"] [" +@"]]
+  :actual (let [f [[[0 0 0] [128 128 128] [255 255 255]]]]
+            (process-feed {:steps [] :renderer :ascii} [{:frame f :events []} {:frame f :events []}]))}
+ {:name "the negative preset is chosen on the second frame and stays"
+  :expect [[" +@"] ["@= "] ["@= "]]
+  :actual (let [f [[[0 0 0] [128 128 128] [255 255 255]]]]
+            (process-feed {:steps [] :renderer :ascii}
+                          [{:frame f :events []}
+                           {:frame f :events [[:preset :negative]]}
+                           {:frame f :events []}]))}
+ {:name "the noir preset"
+  :expect [[" @@"]]
+  :actual (let [f [[[0 0 0] [128 128 128] [255 255 255]]]]
+            (process-feed {:steps [] :renderer :ascii} [{:frame f :events [[:preset :noir]]}]))}
+ {:name "switching the renderer on the fly"
+  :expect [[" +@"] [[0 128 255]]]
+  :actual (let [f [[[0 0 0] [128 128 128] [255 255 255]]]]
+            (process-feed {:steps [] :renderer :ascii}
+                          [{:frame f :events []} {:frame f :events [[:renderer :values]]}]))}
+ {:name "several events before one frame, one after the other"
+  :expect [["@= "]]
+  :actual (let [f [[[0 0 0] [128 128 128] [255 255 255]]]]
+            (process-feed {:steps [] :renderer :ascii}
+                          [{:frame f :events [[:preset :negative] [:preset :nope] [:param 0 :unused 1] [:preset :negative]]}]))}
+ {:name "an empty feed"
+  :expect []
+  :actual (process-feed {:steps [] :renderer :ascii} [])}]}

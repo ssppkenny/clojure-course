@@ -1,0 +1,23 @@
+{:id :clojure/mini-re-frame-event-db
+ :title "Exercise 1: events change one db"
+ :setup "(def app-db (atom {}))\n(def db-handlers (atom {}))"
+ :checks
+ [{:name "an event without arguments"
+  :expect {:n 2}
+  :actual (do (reset! app-db {:n 0})
+              (reg-event-db :inc (fn [db _] (update db :n inc)))
+              (dispatch! [:inc])
+              (dispatch! [:inc])
+              @app-db)}
+ {:name "an event with an argument"
+  :expect {:n 15}
+  :actual (do (reset! app-db {:n 10})
+              (reg-event-db :add (fn [db [_ k]] (update db :n + k)))
+              (dispatch! [:add 5])
+              @app-db)}
+ {:name "an unknown event"
+  :expect "no handler for :nope"
+  :actual (try (dispatch! [:nope]) (catch Exception e (ex-message e)))}
+ {:name "dispatch! returns nil"
+  :expect nil
+  :actual (do (reg-event-db :noop (fn [db _] db)) (dispatch! [:noop]))}]}

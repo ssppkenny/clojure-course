@@ -1,0 +1,19 @@
+{:id :clojure/two-process-app-invoke
+ :title "Exercise 1: the only way across is invoke"
+ :setup "(def disk {\"kick.wav\" [0.1 0.9 0.8 0.2] \"silence.wav\" [0 0 0 0]})\n(def commands\n  {:list-tracks (fn [_] (vec (sort (keys disk))))\n   :load-track (fn [{:keys [name]}]\n                 (if-let [samples (get disk name)]\n                   {:name name :samples samples}\n                   (throw (ex-info (str \"no such file: \" name) {}))))\n   :info (fn [{:keys [name]}]\n           (if-let [samples (get disk name)]\n             {:name name :length (count samples) :peak (apply max (map #(Math/abs (double %)) samples))}\n             (throw (ex-info (str \"no such file: \" name) {}))))})"
+ :checks
+ [{:name "a command that answers"
+  :expect {:ok ["kick.wav" "silence.wav"]}
+  :actual (invoke :list-tracks {})}
+ {:name "a command with arguments"
+  :expect {:ok {:name "kick.wav" :samples [0.1 0.9 0.8 0.2]}}
+  :actual (invoke :load-track {:name "kick.wav"})}
+ {:name "a command that fails: the error is data"
+  :expect {:error "no such file: nope.wav"}
+  :actual (invoke :load-track {:name "nope.wav"})}
+ {:name "a command that does not exist"
+  :expect {:error "unknown command: :delete-all"}
+  :actual (invoke :delete-all {})}
+ {:name "the answer survives being written as text and read again"
+  :expect true
+  :actual (let [r (invoke :load-track {:name "kick.wav"})] (= r (read-string (pr-str r))))}]}

@@ -1,0 +1,16 @@
+{:id :clojure/training-loop-boundary
+ :title "Exercise 5: where does the model say yes?"
+ :setup "(defn dot [w x] (reduce + (map * w x)))\n(defn predict [{:keys [w b]} x] (if (>= (+ (dot w x) b) 0) 1 0))\n(defn learn-one [{:keys [w b] :as m} lr [x t]]\n  (let [err (- t (predict m x))]\n    {:w (mapv (fn [wi xi] (+ wi (* lr err xi))) w x) :b (+ b (* lr err))}))\n(def AND [[[0 0] 0] [[0 1] 0] [[1 0] 0] [[1 1] 1]])\n(def OR [[[0 0] 0] [[0 1] 1] [[1 0] 1] [[1 1] 1]])\n(def XOR [[[0 0] 0] [[0 1] 1] [[1 0] 1] [[1 1] 0]])"
+ :checks
+ [{:name "OR: a diagonal edge"
+  :expect ["###" ".##" "..#"]
+  :actual (boundary {:w [1 1] :b -1} 3)}
+ {:name "AND: only the corner where both are one"
+  :expect ["..#" "..." "..."]
+  :actual (boundary {:w [2 1] :b -3} 3)}
+ {:name "the model that XOR training ends with: a wall at the left"
+  :expect ["#.." "#.." "#.."]
+  :actual (boundary {:w [-1 0] :b 0} 3)}
+ {:name "the size"
+  :expect [5 5]
+  :actual (let [b (boundary {:w [1 1] :b -1} 5)] [(count b) (count (first b))])}]}

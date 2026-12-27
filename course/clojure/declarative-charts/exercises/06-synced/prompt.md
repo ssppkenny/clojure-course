@@ -1,0 +1,2 @@
+`dashboard` is defined. A **brush** is a range `[from to]` of row numbers that the user has selected. Write `visible`, which takes the data (a vector) and a range `[from to]` and returns the rows from index `from` up to but not including `to`; if `to` is more than the number of rows, stop at the end.
+Write `synced-dashboard`, which takes the specs, the data and the range and returns the dashboard of the **visible** rows, so that all the charts show the same slice.

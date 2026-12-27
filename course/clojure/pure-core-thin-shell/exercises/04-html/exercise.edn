@@ -1,0 +1,13 @@
+{:id :clojure/pure-core-thin-shell-html
+ :title "Exercise 4: from data to HTML"
+ :setup "(def initial {:temp 18 :target 21 :heating? false})\n(defn update-state [state [kind arg]]\n  (case kind\n    :set-target (assoc state :target arg)\n    :tick (let [heating? (< (:temp state) (:target state))]\n            (assoc state\n                   :heating? heating?\n                   :temp (if heating? (inc (:temp state)) (dec (:temp state)))))\n    state))\n(defn view [{:keys [temp target heating?]}]\n  [:div {:class \"thermostat\"}\n   [:p \"Now: \" temp]\n   [:p \"Target: \" target]\n   [:p {:class (if heating? \"on\" \"off\")} (if heating? \"Heating\" \"Idle\")]])\n(require '[hiccup2.core :as h])"
+ :checks
+ [{:name "an idle thermostat"
+  :expect "<div class=\"thermostat\"><p>Now: 18</p><p>Target: 21</p><p class=\"off\">Idle</p></div>"
+  :actual (html initial)}
+ {:name "a heating thermostat"
+  :expect "<div class=\"thermostat\"><p>Now: 19</p><p>Target: 21</p><p class=\"on\">Heating</p></div>"
+  :actual (html (update-state initial [:tick]))}
+ {:name "it is a string"
+  :expect true
+  :actual (string? (html initial))}]}

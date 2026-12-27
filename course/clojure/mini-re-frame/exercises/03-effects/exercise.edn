@@ -1,0 +1,32 @@
+{:id :clojure/mini-re-frame-effects
+ :title "Exercise 3: effects are data that the shell performs"
+ :setup "(def app-db (atom {}))\n(def handlers (atom {}))\n(def fx-handlers (atom {}))\n(declare do-effects!)\n(defn reg-event-fx [id f] (swap! handlers assoc id f))\n(defn reg-event-db [id f]\n  (reg-event-fx id (fn [{:keys [db]} event] {:db (f db event)})))\n(defn dispatch! [event]\n  (let [f (get @handlers (first event))]\n    (when-not f (throw (ex-info (str \"no handler for \" (first event)) {:event event})))\n    (do-effects! (f {:db @app-db} event))\n    nil))"
+ :checks
+ [{:name "the :db effect"
+  :expect {:a 1}
+  :actual (do (reset! app-db {}) (do-effects! {:db {:a 1}}) @app-db)}
+ {:name "a registered effect runs with its value"
+  :expect ["hello"]
+  :actual (let [out (atom [])]
+            (reg-fx :log (fn [msg] (swap! out conj msg)))
+            (reset! app-db {})
+            (reg-event-fx :say (fn [_ [_ m]] {:log m}))
+            (dispatch! [:say "hello"])
+            @out)}
+ {:name "a handler can send a follow-up event"
+  :expect {:a true :b true}
+  :actual (do (reset! app-db {})
+              (reg-event-fx :a (fn [{:keys [db]} _] {:db (assoc db :a true) :dispatch [:b]}))
+              (reg-event-db :b (fn [db _] (assoc db :b true)))
+              (dispatch! [:a])
+              @app-db)}
+ {:name "the db is set before the follow-up event runs"
+  :expect {:a 1 :copy 1}
+  :actual (do (reset! app-db {})
+              (reg-event-fx :first (fn [_ _] {:db {:a 1} :dispatch [:second]}))
+              (reg-event-db :second (fn [db _] (assoc db :copy (:a db))))
+              (dispatch! [:first])
+              @app-db)}
+ {:name "an effect that nobody registered"
+  :expect "no effect handler for :nope"
+  :actual (try (do-effects! {:nope 1}) (catch Exception e (ex-message e)))}]}

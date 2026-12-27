@@ -1,0 +1,1 @@
+`learn-one` is defined: `(learn-one model lr [x target])` returns the model after learning from one example. Write `train-epoch`, which takes a model, the data and the learning rate `lr`, and returns the model after learning from **every** example once, in order, each one starting from the model that the one before it left.

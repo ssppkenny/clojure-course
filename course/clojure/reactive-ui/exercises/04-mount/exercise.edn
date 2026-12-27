@@ -1,0 +1,29 @@
+{:id :clojure/reactive-ui-mount
+ :title "Exercise 4: a change of the atom draws again"
+ :setup "(require '[hiccup2.core :as h] 'clojure.string)\n(defn html [hiccup] (str (h/html hiccup)))\n(defn player-card [{:keys [name team points]}]\n  [:div {:class \"card\"} [:h3 name] [:p team \" - \" points \" points\"]])\n(defn leaderboard [players n] (vec (take n (sort-by :points > players))))\n(defn player-cards [players]\n  [:div {:class \"cards\"} (for [p players] [player-card p])])\n(defn app [players]\n  [:div [:h1 \"Top players\"] [player-cards (leaderboard players 2)]])\n(defn expand [x]\n  (cond\n    (and (vector? x) (fn? (first x))) (expand (apply (first x) (rest x)))\n    (vector? x)\n    (let [[tag & more] x\n          attrs (when (map? (first more)) [(first more)])\n          children (if attrs (rest more) more)]\n      (into (into [tag] attrs)\n            (mapcat (fn [c] (if (seq? c) (map expand c) [(expand c)])))\n            children))\n    :else x))"
+ :checks
+ [{:name "the first picture"
+  :expect ["<div><h1>Top players</h1><div class=\"cards\"><div class=\"card\"><h3>Ann</h3><p>Oslo - 12 points</p></div></div></div>"]
+  :actual (let [players (atom [{:name "Ann" :team "Oslo" :points 12}])
+                log (atom [])]
+            (mount! players app #(swap! log conj %))
+            @log)}
+ {:name "adding a player draws again, and the leader is first"
+  :expect "<div><h1>Top players</h1><div class=\"cards\"><div class=\"card\"><h3>Bo</h3><p>Rome - 30 points</p></div><div class=\"card\"><h3>Ann</h3><p>Oslo - 12 points</p></div></div></div>"
+  :actual (let [players (atom [{:name "Ann" :team "Oslo" :points 12}])
+                log (atom [])]
+            (mount! players app #(swap! log conj %))
+            (swap! players conj {:name "Bo" :team "Rome" :points 30})
+            (last @log))}
+ {:name "three changes make four pictures"
+  :expect 4
+  :actual (let [players (atom [])
+                log (atom [])]
+            (mount! players app #(swap! log conj %))
+            (swap! players conj {:name "A" :team "x" :points 1})
+            (swap! players conj {:name "B" :team "x" :points 2})
+            (reset! players [])
+            (count @log))}
+ {:name "mount! returns nil"
+  :expect nil
+  :actual (mount! (atom []) app (fn [_] nil))}]}

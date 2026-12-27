@@ -1,0 +1,12 @@
+{:id :clojure/reactive-ui-card
+ :title "Exercise 1: a component is a function"
+ :checks
+ [{:name "a card"
+  :expect [:div {:class "card"} [:h3 "Ann"] [:p "Oslo" " - " 12 " points"]]
+  :actual (player-card {:name "Ann" :team "Oslo" :points 12})}
+ {:name "another player"
+  :expect [:div {:class "card"} [:h3 "Bo"] [:p "Rome" " - " 0 " points"]]
+  :actual (player-card {:name "Bo" :team "Rome" :points 0})}
+ {:name "the same data gives the same hiccup"
+  :expect true
+  :actual (= (player-card {:name "Cy" :team "X" :points 1}) (player-card {:name "Cy" :team "X" :points 1}))}]}

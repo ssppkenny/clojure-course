@@ -1,0 +1,32 @@
+{:id :clojure/mini-re-frame-session
+ :title "Exercise 7: run the whole timer"
+ :setup "(def app-db (atom {}))\n(def handlers (atom {}))\n(def fx-handlers (atom {}))\n(declare do-effects!)\n(defn reg-event-fx [id f] (swap! handlers assoc id f))\n(defn reg-event-db [id f]\n  (reg-event-fx id (fn [{:keys [db]} event] {:db (f db event)})))\n(defn dispatch! [event]\n  (let [f (get @handlers (first event))]\n    (when-not f (throw (ex-info (str \"no handler for \" (first event)) {:event event})))\n    (do-effects! (f {:db @app-db} event))\n    nil))\n(defn reg-fx [id f] (swap! fx-handlers assoc id f))\n(defn do-effects! [effects]\n  (when-let [db (:db effects)] (reset! app-db db))\n  (doseq [[k v] (dissoc effects :db)]\n    (if (= k :dispatch)\n      (dispatch! v)\n      (if-let [f (get @fx-handlers k)]\n        (f v)\n        (throw (ex-info (str \"no effect handler for \" k) {}))))))\n(def app-db (atom {}))\n(def sub-handlers (atom {}))\n(defn reg-sub [id f] (swap! sub-handlers assoc id f))\n(defn subscribe [query]\n  (let [f (get @sub-handlers (first query))]\n    (when-not f (throw (ex-info (str \"no subscription for \" (first query)) {:query query})))\n    (f @app-db query)))\n(def durations {:work 3 :short-break 2 :long-break 4})\n(defn tick-fx [{:keys [db]} _]\n  (let [t (dec (:time-remaining db))]\n    (if (<= t 0)\n      {:dispatch [:complete-session]}\n      {:db (assoc db :time-remaining t)})))\n(defn complete-fx [{:keys [db]} _]\n  (let [{:keys [mode pomodoros-completed]} db\n        done (if (= mode :work) (inc pomodoros-completed) pomodoros-completed)\n        next-mode (cond (not= mode :work) :work\n                        (zero? (mod done 4)) :long-break\n                        :else :short-break)]\n    {:db (assoc db :mode next-mode :time-remaining (durations next-mode)\n                :running? false :pomodoros-completed done)\n     :timer :stop}))\n(def timer-log (atom []))\n(declare mmss)\n(defn setup-pomodoro! []\n  (reset! app-db {:mode :work :time-remaining (durations :work) :running? false :pomodoros-completed 0})\n  (reset! handlers {}) (reset! fx-handlers {}) (reset! sub-handlers {}) (reset! timer-log [])\n  (reg-fx :timer (fn [cmd] (swap! timer-log conj cmd)))\n  (reg-event-fx :tick tick-fx)\n  (reg-event-fx :complete-session complete-fx)\n  (reg-event-fx :start-timer (fn [{:keys [db]} _] {:db (assoc db :running? true) :timer :start}))\n  (reg-sub :mode (fn [db _] (:mode db)))\n  (reg-sub :done (fn [db _] (:pomodoros-completed db)))\n  (reg-sub :time-display (fn [db _] (mmss (:time-remaining db)))))"
+ :checks
+ [{:name "the clock text"
+  :expect ["25:00" "01:05" "00:00" "59:59"]
+  :actual (mapv mmss [1500 65 0 3599])}
+ {:name "one work session of three seconds ends in a short break"
+  :expect {:mode :short-break :clock "00:02" :done 1 :timer [:start :stop]}
+  :actual (do (setup-pomodoro!)
+              (dispatch! [:start-timer])
+              (dotimes [_ 3] (dispatch! [:tick]))
+              {:mode (subscribe [:mode]) :clock (subscribe [:time-display])
+               :done (subscribe [:done]) :timer @timer-log})}
+ {:name "halfway through a session"
+  :expect {:mode :work :clock "00:01" :timer [:start]}
+  :actual (do (setup-pomodoro!)
+              (dispatch! [:start-timer])
+              (dispatch! [:tick])
+              (dispatch! [:tick])
+              {:mode (subscribe [:mode]) :clock (subscribe [:time-display]) :timer @timer-log})}
+ {:name "four work sessions and three short breaks lead to a long break"
+  :expect {:mode :long-break :clock "00:04" :done 4 :effects 14}
+  :actual (do (setup-pomodoro!)
+              (dotimes [i 4]
+                (dispatch! [:start-timer])
+                (dotimes [_ 3] (dispatch! [:tick]))
+                (when (< i 3)
+                  (dispatch! [:start-timer])
+                  (dotimes [_ 2] (dispatch! [:tick]))))
+              {:mode (subscribe [:mode]) :clock (subscribe [:time-display])
+               :done (subscribe [:done]) :effects (count @timer-log)})}]}

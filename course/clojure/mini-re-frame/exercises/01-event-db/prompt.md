@@ -1,0 +1,2 @@
+`app-db` is an atom with the state, and `db-handlers` is an atom with a map from an event id to a handler. Write `reg-event-db`, which takes an id (a keyword) and a handler function `(fn [db event] new-db)` and stores it in `db-handlers`.
+Write `dispatch!`, which takes an event (a vector) and applies the handler of its first item to the value of `app-db` (with `swap!`; the handler gets the db and the whole event). If no handler is registered, throw an `ex-info` with the message `"no handler for "` followed by the id (for example `no handler for :nope`). It returns `nil`.

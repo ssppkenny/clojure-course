@@ -1,0 +1,2 @@
+`predict` is defined. Write `boundary`, which takes a model and a number `n` (at least 2) and returns a vector of `n` strings with `n` characters each: a picture of the square from 0 to 1 in x and in y. Row `j` (from the top, `j = 0, 1, ...`) has `y = 1 − j/(n−1)`, and column `i` has `x = i/(n−1)`
+(use `(double (dec n))` for the divisor). A character is `"#"` where `(predict model [x y])` is 1 and `"."` where it is 0.

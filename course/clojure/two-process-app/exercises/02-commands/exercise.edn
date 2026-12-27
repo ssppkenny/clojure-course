@@ -1,0 +1,23 @@
+{:id :clojure/two-process-app-commands
+ :title "Exercise 2: the backend is a map of commands"
+ :setup "(def disk {\"kick.wav\" [0.1 0.9 0.8 0.2] \"silence.wav\" [0 0 0 0]})"
+ :checks
+ [{:name "the list"
+  :expect ["kick.wav" "silence.wav"]
+  :actual ((:list-tracks commands) {})}
+ {:name "load a track"
+  :expect {:name "kick.wav" :samples [0.1 0.9 0.8 0.2]}
+  :actual ((:load-track commands) {:name "kick.wav"})}
+ {:name "info about a track"
+  :expect {:name "kick.wav" :length 4 :peak 0.9}
+  :actual ((:info commands) {:name "kick.wav"})}
+ {:name "info about silence"
+  :expect {:name "silence.wav" :length 4 :peak 0.0}
+  :actual ((:info commands) {:name "silence.wav"})}
+ {:name "a missing file"
+  :expect ["no such file: x.wav" "no such file: y.wav"]
+  :actual [(try ((:load-track commands) {:name "x.wav"}) (catch Exception e (ex-message e)))
+           (try ((:info commands) {:name "y.wav"}) (catch Exception e (ex-message e)))]}
+ {:name "the command names"
+  :expect #{:list-tracks :load-track :info}
+  :actual (set (keys commands))}]}

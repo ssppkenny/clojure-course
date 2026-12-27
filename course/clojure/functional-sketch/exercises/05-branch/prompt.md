@@ -1,0 +1,2 @@
+Write `branch`, which takes `x`, `y`, `len`, `angle` (radians) and `depth`, and returns a vector of line commands `{:op :line :x1 :y1 :x2 :y2}`. At depth 0 it returns `[]`. Otherwise the first line goes from `(x, y)` to
+`(x + len·cos(angle), y + len·sin(angle))`; then come all the lines of two sub-branches that start at the end of that line, with a length of `len × 0.7` and a depth one smaller: one with the angle `angle − 0.5` and one with `angle + 0.5`.

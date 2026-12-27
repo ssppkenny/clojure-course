@@ -1,0 +1,18 @@
+{:id :clojure/two-process-app-beat
+ :title "Exercise 5: is this frame louder than the recent past?"
+ :checks
+ [{:name "much louder than a quiet past"
+  :expect true
+  :actual (beat? [1 1 1] 2)}
+ {:name "a little louder: not a beat"
+  :expect false
+  :actual (beat? [1 1 1] 1.2)}
+ {:name "too little history, however loud"
+  :expect [false false]
+  :actual [(beat? [1 1] 100) (beat? [] 100)]}
+ {:name "the threshold follows the average of 2.0 (1.3 times it is 2.6)"
+  :expect [true false]
+  :actual [(beat? [1 2 3] 2.7) (beat? [1 2 3] 2.5)]}
+ {:name "silence is not a beat"
+  :expect false
+  :actual (beat? [0 0 0] 0)}]}

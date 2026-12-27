@@ -1,0 +1,2 @@
+Write `controls`, which takes a trainer state and returns `[:div {:class "trainer"} start stop status]`. `start` is `[:button {:disabled running?} "Start"]` (disabled while running). `stop` is `[:button {:disabled (not running?)} "Stop"]`. `status` is `[:p text]`, where text is `"Epoch "`, the epoch, `", accuracy "` and then the last number in `:history` as a
+whole percent with a `%` sign (`0.75` becomes `75%`), or `-` when the history is empty. Make `text` a single string with `str`.

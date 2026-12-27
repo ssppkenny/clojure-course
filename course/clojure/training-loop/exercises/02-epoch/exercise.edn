@@ -1,0 +1,16 @@
+{:id :clojure/training-loop-epoch
+ :title "Exercise 2: one epoch"
+ :setup "(defn dot [w x] (reduce + (map * w x)))\n(defn predict [{:keys [w b]} x] (if (>= (+ (dot w x) b) 0) 1 0))\n(defn learn-one [{:keys [w b] :as m} lr [x t]]\n  (let [err (- t (predict m x))]\n    {:w (mapv (fn [wi xi] (+ wi (* lr err xi))) w x) :b (+ b (* lr err))}))\n(def AND [[[0 0] 0] [[0 1] 0] [[1 0] 0] [[1 1] 1]])\n(def OR [[[0 0] 0] [[0 1] 1] [[1 0] 1] [[1 1] 1]])\n(def XOR [[[0 0] 0] [[0 1] 1] [[1 0] 1] [[1 1] 0]])"
+ :checks
+ [{:name "the first epoch on AND"
+  :expect {:w [1 1] :b 0}
+  :actual (train-epoch {:w [0 0] :b 0} AND 1)}
+ {:name "the second epoch"
+  :expect {:w [2 1] :b -1}
+  :actual (train-epoch (train-epoch {:w [0 0] :b 0} AND 1) AND 1)}
+ {:name "no data, no change"
+  :expect {:w [3 4] :b 5}
+  :actual (train-epoch {:w [3 4] :b 5} [] 1)}
+ {:name "five epochs on AND find the answer"
+  :expect {:w [2 1] :b -3}
+  :actual (nth (iterate #(train-epoch % AND 1) {:w [0 0] :b 0}) 5)}]}

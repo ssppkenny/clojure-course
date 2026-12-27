@@ -1,0 +1,26 @@
+{:id :clojure/pure-core-thin-shell-shell
+ :title "Exercise 6: the thin shell"
+ :setup "(def initial {:temp 18 :target 21 :heating? false})\n(defn update-state [state [kind arg]]\n  (case kind\n    :set-target (assoc state :target arg)\n    :tick (let [heating? (< (:temp state) (:target state))]\n            (assoc state\n                   :heating? heating?\n                   :temp (if heating? (inc (:temp state)) (dec (:temp state)))))\n    state))\n(defn view [{:keys [temp target heating?]}]\n  [:div {:class \"thermostat\"}\n   [:p \"Now: \" temp]\n   [:p \"Target: \" target]\n   [:p {:class (if heating? \"on\" \"off\")} (if heating? \"Heating\" \"Idle\")]])\n(defn states [init events] (vec (reductions update-state init events)))"
+ :checks
+ [{:name "the first view is drawn at once"
+  :expect [(view initial)]
+  :actual (let [log (atom [])]
+            (start! initial update-state view #(swap! log conj %))
+            @log)}
+ {:name "each event draws a new view"
+  :expect 3
+  :actual (let [log (atom [])
+                dispatch! (start! initial update-state view #(swap! log conj %))]
+            (dispatch! [:tick])
+            (dispatch! [:set-target 30])
+            (count @log))}
+ {:name "the drawn views are the views of the replayed states"
+  :expect true
+  :actual (let [log (atom [])
+                dispatch! (start! initial update-state view #(swap! log conj %))]
+            (dispatch! [:tick])
+            (dispatch! [:set-target 30])
+            (= @log (mapv view (states initial [[:tick] [:set-target 30]]))))}
+ {:name "dispatch! returns nil"
+  :expect nil
+  :actual ((start! initial update-state view (fn [_] nil)) [:tick])}]}

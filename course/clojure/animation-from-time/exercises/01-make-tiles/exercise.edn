@@ -1,0 +1,13 @@
+{:id :clojure/animation-from-time-make-tiles
+ :title "Exercise 1: the tiles are data"
+ :checks
+ [{:name "a grid of three by two"
+  :expect [{:col 0 :row 0 :cx 5.0 :cy 5.0} {:col 1 :row 0 :cx 15.0 :cy 5.0} {:col 2 :row 0 :cx 25.0 :cy 5.0}
+           {:col 0 :row 1 :cx 5.0 :cy 15.0} {:col 1 :row 1 :cx 15.0 :cy 15.0} {:col 2 :row 1 :cx 25.0 :cy 15.0}]
+  :actual (make-tiles 3 2 10)}
+ {:name "the number of tiles"
+  :expect 20
+  :actual (count (make-tiles 5 4 24))}
+ {:name "no tiles"
+  :expect []
+  :actual (make-tiles 0 3 10)}]}

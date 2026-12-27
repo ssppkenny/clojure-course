@@ -1,0 +1,2 @@
+The frontend state is `{:status :idle :track nil :error nil}`. Write `ui-update`, which takes the state and an event (a vector) and returns the new state. `[:load name]` sets `:status` to `:loading` and `:error` to `nil`. `[:loaded response]`, where the response is what `invoke` returned: if it has `:ok`, set `:status` to `:ready`, `:track` to
+that value and `:error` to `nil`; if it has `:error`, set `:status` to `:error`, `:track` to `nil` and `:error` to the message. Any other event changes nothing.

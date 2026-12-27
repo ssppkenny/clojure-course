@@ -1,0 +1,15 @@
+{:id :clojure/declarative-charts-linear
+ :title "Exercise 1: a scale is a function that makes a function"
+ :checks
+ [{:name "the middle"
+  :expect 50.0
+  :actual ((linear [0 10] [0 100]) 5)}
+ {:name "the ends"
+  :expect [0.0 100.0]
+  :actual (let [f (linear [0 10] [0 100])] [(f 0) (f 10)])}
+ {:name "a flipped range, as in a chart where y grows downwards"
+  :expect [50.0 0.0 25.0]
+  :actual (let [f (linear [0 10] [50 0])] [(f 0) (f 10) (f 5)])}
+ {:name "a domain that does not start at zero"
+  :expect [0.0 0.5 1.0]
+  :actual (let [f (linear [10 20] [0 1])] [(f 10) (f 15) (f 20)])}]}

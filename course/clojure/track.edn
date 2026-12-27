@@ -21,4 +21,9 @@
              "data-sql" "data-sql-summaries"]}
   {:title "Part VI: Ideas from SICP"
    :lessons ["iterative-improvement" "processes-and-growth" "streams" "sequence-pipelines"
-             "symbolic-data" "tiny-lisp"]}]}
+             "symbolic-data" "tiny-lisp"]}
+  {:title "Part VII: How apps are built"
+   :lessons ["pure-core-thin-shell" "game-loop" "animation-from-time" "functional-sketch"
+             "reactive-ui" "mini-re-frame"
+             "declarative-charts" "filter-pipeline" "entities-and-systems"
+             "training-loop" "two-process-app"]}]}

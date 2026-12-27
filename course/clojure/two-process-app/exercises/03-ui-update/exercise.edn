@@ -1,0 +1,18 @@
+{:id :clojure/two-process-app-ui-update
+ :title "Exercise 3: the frontend state machine"
+ :checks
+ [{:name "loading"
+  :expect {:status :loading :track nil :error nil}
+  :actual (ui-update {:status :idle :track nil :error nil} [:load "kick.wav"])}
+ {:name "an answer arrives"
+  :expect {:status :ready :track {:name "kick.wav" :samples [0.1]} :error nil}
+  :actual (ui-update {:status :loading :track nil :error nil} [:loaded {:ok {:name "kick.wav" :samples [0.1]}}])}
+ {:name "an error arrives"
+  :expect {:status :error :track nil :error "no such file: x.wav"}
+  :actual (ui-update {:status :loading :track nil :error nil} [:loaded {:error "no such file: x.wav"}])}
+ {:name "loading again clears the old error"
+  :expect {:status :loading :track nil :error nil}
+  :actual (ui-update {:status :error :track nil :error "boom"} [:load "other.wav"])}
+ {:name "an unknown event"
+  :expect {:status :idle :track nil :error nil}
+  :actual (ui-update {:status :idle :track nil :error nil} [:dance])}]}

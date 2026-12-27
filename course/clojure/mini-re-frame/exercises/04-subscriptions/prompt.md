@@ -1,0 +1,2 @@
+`app-db` and `sub-handlers` (an atom with a map) are defined. Write `reg-sub`, which stores a function `(fn [db query] value)` under an id. Write `subscribe`, which takes a query (a vector such as `[:items-over 5]`) and returns the value of the registered function for the **current** value of `app-db`,
+called with the db and the whole query. An unknown query throws an `ex-info` with the message `no subscription for ` and the id (for example `no subscription for :nope`).

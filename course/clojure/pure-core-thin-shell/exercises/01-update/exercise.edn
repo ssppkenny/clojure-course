@@ -1,0 +1,19 @@
+{:id :clojure/pure-core-thin-shell-update
+ :title "Exercise 1: the update function"
+ :setup "(def initial {:temp 18 :target 21 :heating? false})"
+ :checks
+ [{:name "set the target"
+  :expect {:temp 18 :target 25 :heating? false}
+  :actual (update-state initial [:set-target 25])}
+ {:name "a cold room starts heating"
+  :expect {:temp 19 :target 21 :heating? true}
+  :actual (update-state initial [:tick])}
+ {:name "a room at the target stops heating and cools"
+  :expect {:temp 20 :target 21 :heating? false}
+  :actual (update-state {:temp 21 :target 21 :heating? true} [:tick])}
+ {:name "an unknown event changes nothing"
+  :expect {:temp 18 :target 21 :heating? false}
+  :actual (update-state initial [:dance])}
+ {:name "the old state is not changed (it is data)"
+  :expect {:temp 18 :target 21 :heating? false}
+  :actual (do (update-state initial [:tick]) initial)}]}

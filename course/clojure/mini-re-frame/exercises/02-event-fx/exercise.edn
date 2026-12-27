@@ -1,0 +1,37 @@
+{:id :clojure/mini-re-frame-event-fx
+ :title "Exercise 2: handlers return effects"
+ :setup "(def app-db (atom {}))\n(def handlers (atom {}))\n(defn do-effects! [effects]\n  (when-let [db (:db effects)] (reset! app-db db)))"
+ :checks
+ [{:name "a handler that returns an effect map"
+  :expect {:n 5}
+  :actual (do (reset! app-db {:n 0})
+              (reg-event-fx :set (fn [{:keys [db]} [_ v]] {:db (assoc db :n v)}))
+              (dispatch! [:set 5])
+              @app-db)}
+ {:name "the handler can read the db"
+  :expect {:n 3 :double 6}
+  :actual (do (reset! app-db {:n 3})
+              (reg-event-fx :dbl (fn [{:keys [db]} _] {:db (assoc db :double (* 2 (:n db)))}))
+              (dispatch! [:dbl])
+              @app-db)}
+ {:name "reg-event-db still works"
+  :expect {:n 1}
+  :actual (do (reset! app-db {:n 0})
+              (reg-event-db :inc (fn [db _] (update db :n inc)))
+              (dispatch! [:inc])
+              @app-db)}
+ {:name "an effect map without :db changes nothing"
+  :expect {:n 0}
+  :actual (do (reset! app-db {:n 0})
+              (reg-event-fx :nothing (fn [_ _] {}))
+              (dispatch! [:nothing])
+              @app-db)}
+ {:name "no effects at all (nil) is fine"
+  :expect {:n 0}
+  :actual (do (reset! app-db {:n 0})
+              (reg-event-fx :nil (fn [_ _] nil))
+              (dispatch! [:nil])
+              @app-db)}
+ {:name "an unknown event"
+  :expect "no handler for :nope"
+  :actual (try (dispatch! [:nope]) (catch Exception e (ex-message e)))}]}

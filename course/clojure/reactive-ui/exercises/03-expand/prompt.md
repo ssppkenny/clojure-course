@@ -1,0 +1,3 @@
+Reagent lets you write `[player-card p]`: a vector whose first item is a **function**. You will write the part that makes this work. `expand` takes hiccup and returns plain hiccup (with no functions in it).
+Rules: a vector whose first item is a function (test it with `fn?`) is replaced by `(expand (apply f args))`, where `args` are the other items. Any other vector keeps its tag and its attribute map (if its second item is a map) as they are, and its **children** are expanded; a child
+that is a **sequence** (the result of `for`) is spliced in: its items become children. Everything else (strings, numbers, nil) stays as it is.

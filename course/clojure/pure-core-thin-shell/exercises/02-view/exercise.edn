@@ -1,0 +1,13 @@
+{:id :clojure/pure-core-thin-shell-view
+ :title "Exercise 2: the view is data"
+ :setup "(def initial {:temp 18 :target 21 :heating? false})"
+ :checks
+ [{:name "an idle thermostat"
+  :expect [:div {:class "thermostat"} [:p "Now: " 18] [:p "Target: " 21] [:p {:class "off"} "Idle"]]
+  :actual (view {:temp 18 :target 21 :heating? false})}
+ {:name "a heating thermostat"
+  :expect [:div {:class "thermostat"} [:p "Now: " 20] [:p "Target: " 24] [:p {:class "on"} "Heating"]]
+  :actual (view {:temp 20 :target 24 :heating? true})}
+ {:name "the view is a plain vector"
+  :expect [true :div]
+  :actual (let [v (view {:temp 1 :target 2 :heating? false})] [(vector? v) (first v)])}]}

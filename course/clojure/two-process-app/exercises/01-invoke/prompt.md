@@ -1,0 +1,2 @@
+`commands` is the backend: a map from a keyword to a function of one argument (a map). Write `invoke`, which takes a command keyword and an argument map and returns **data**: `{:ok value}` with the result of the command; `{:error message}` if the command throws an exception (the message is `(ex-message e)`);
+and `{:error "unknown command: "}` followed by the keyword if there is no such command (for example `unknown command: :delete-all`).
