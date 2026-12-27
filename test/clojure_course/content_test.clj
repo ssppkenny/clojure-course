@@ -1,7 +1,8 @@
 (ns clojure-course.content-test
   "Self-test of the course content: every exercise's solution must pass all its
   checks, and its starter must not. Runs real code in the worker JVM."
-  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+  (:require [clojure-course.examples :as examples]
+            [clojure.test :refer [deftest is testing use-fixtures]]
             [clojure-course.content :as content]
             [clojure-course.eval :as ev]))
 
@@ -48,3 +49,16 @@
         (is (every? :ok? (:results sol)) (str "solution results: " (pr-str (remove :ok? (:results sol)))))
         (is (:pass? sol))
         (is (not (:pass? start)) "the starter must not already pass")))))
+
+(deftest prompt-examples-are-true
+  ;; a ```clojure example block in a prompt shows `expression` and then `; => value`: the solution must give it
+  (doseq [track course
+          l (:lessons track)
+          e (:exercises l)
+          :let [exs (examples/examples (:prompt e))]
+          :when (seq exs)]
+    (testing (:key e)
+      (is (not-any? #(= "?" (:value %)) exs) "an example that is not filled in")
+      (let [r (ev/check-code! (:key e) (:setup e) (:solution e) (examples/->checks exs) (:timeout-ms e))]
+        (is (= :ok (:status r)) (pr-str (select-keys r [:status :error])))
+        (is (every? :ok? (:results r)) (pr-str (remove :ok? (:results r))))))))
