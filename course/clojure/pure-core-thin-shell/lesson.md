@@ -22,7 +22,7 @@ the book is the source of the idea only.
 - **State** is one piece of plain data (usually a map). The whole truth about the app at one moment.
 - **Events** are data too: `[:tick]`, `[:set-target 25]`. They say *what happened*, not what to do.
 - **update** is a pure function `(state, event) → new state`. It never draws, never reads the clock, never prints.
-- **view** is a pure function `state → data` (for the web: hiccup, a vector that stands for HTML).
+- **view** is a pure function `state → data` (for the web: **hiccup**, explained below: a vector that stands for HTML).
 - **The shell** is the thin part that is *not* pure: it holds the state in an atom, listens to the world, turns events into calls
   to `update`, and draws what `view` returns. It is a few lines long and it is the same in every app.
 
@@ -39,6 +39,52 @@ The state says how warm it is, what you want, and whether the heater is on:
 
 Two events: `[:set-target n]` changes what you want; `[:tick]` is one minute going by, and then the heater warms the room by one
 degree if it is colder than the target, and the room cools by one degree if not.
+
+## Hiccup: a page written as data
+
+The `view` of a web app has to return *something that stands for HTML*. In Clojure that something is **hiccup** (the name comes from the
+library that made it popular). A piece of HTML becomes a plain vector, and there are only three rules:
+
+1. The vector starts with a keyword, the **tag**: `:p`, `:div`, `:h1`, `:ul`.
+2. Then, if you want, a **map of attributes**: `{:class "big" :id "title"}`.
+3. Then the **children**: text, numbers, or more hiccup vectors. They can be nested as deeply as you like.
+
+```clojure
+[:p "Hello"]                              ; <p>Hello</p>
+[:p {:class "big"} "Hello"]               ; <p class="big">Hello</p>
+[:p "Now: " 18]                           ; <p>Now: 18</p>
+[:div [:h1 "Title"] [:p "Some text"]]     ; <div><h1>Title</h1><p>Some text</p></div>
+```
+
+The comment on each line is the HTML it stands for. The vectors themselves are ordinary data: you can build them with `let`, `if`,
+`assoc` and every other function, and you can compare two of them with `=`. That is why a `view` is so easy to test.
+
+```clojure
+(defn badge [name online?]
+  [:span {:class (if online? "on" "off")} name])
+
+(badge "Ann" true)    ; => [:span {:class "on"} "Ann"]
+```
+
+To make many children from a collection, put a `for` (or a `map`) inside the vector:
+
+```clojure
+[:ul (for [x ["tea" "milk"]] [:li x])]
+; => [:ul ([:li "tea"] [:li "milk"])]       the HTML is <ul><li>tea</li><li>milk</li></ul>
+```
+
+Hiccup stays data until the very end. The last step, which belongs to the shell, turns it into HTML text. On the JVM the library
+`hiccup2.core` does it: `(str (h/html [:p {:class "x"} "hi"]))` is the string `"<p class=\"x\">hi</p>"`. In the browser the shell does the equivalent and
+changes the page. The core never sees any of this: it only returns the vector.
+
+For the thermostat, `view` takes the state and returns hiccup like this:
+
+```clojure
+[:div {:class "thermostat"}
+  [:p "Now: " 18]
+  [:p "Target: " 21]
+  [:p {:class "off"} "Idle"]]
+```
 
 ## Effects: say it, don't do it
 
