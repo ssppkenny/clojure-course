@@ -1,0 +1,35 @@
+{:id :clojure/rule-engine-match-patterns
+ :title "Exercise 2: all the patterns of a rule (a join)"
+ :setup "(require 'clojure.string)\n(defn variable? [x] (and (keyword? x) (clojure.string/starts-with? (name x) \"?\")))\n(defn match-pattern [pattern fact bindings]\n  (reduce-kv\n   (fn [b k v]\n     (let [fv (get fact k ::missing)]\n       (cond\n         (= fv ::missing) (reduced nil)\n         (variable? v) (cond (not (contains? b v)) (assoc b v fv)\n                             (= (b v) fv) b\n                             :else (reduced nil))\n         (= v fv) b\n         :else (reduced nil))))\n   bindings pattern))"
+ :checks
+ [{:name "one pattern: one binding map for each fact that matches"
+  :expect [{:?p "Ann" :?n 12} {:?p "Eve" :?n 11}]
+  :actual (match-patterns [{:type :purchase :person :?p :items :?n}]
+                          [{:type :purchase :person "Ann" :items 12}
+                           {:type :membership :person "Bob"}
+                           {:type :purchase :person "Eve" :items 11}]
+                          {})}
+ {:name "two patterns with the same variable: a join"
+  :expect [{:?p "Bob" :?y 2015}]
+  :actual (match-patterns [{:type :purchase :person :?p} {:type :membership :person :?p :since :?y}]
+                          [{:type :purchase :person "Ann"} {:type :purchase :person "Bob"}
+                           {:type :membership :person "Bob" :since 2015} {:type :membership :person "Cy" :since 2020}]
+                          {})}
+ {:name "every pair that fits is a result"
+  :expect [{:?a 1 :?b 3} {:?a 1 :?b 4} {:?a 2 :?b 3} {:?a 2 :?b 4}]
+  :actual (match-patterns [{:t :x :v :?a} {:t :y :v :?b}]
+                          [{:t :x :v 1} {:t :x :v 2} {:t :y :v 3} {:t :y :v 4}] {})}
+ {:name "nothing matches: an empty vector"
+  :expect []
+  :actual (match-patterns [{:type :nope}] [{:type :purchase}] {})}
+ {:name "no patterns: one result, the starting bindings"
+  :expect [{:?q 1}]
+  :actual (match-patterns [] [{:type :purchase}] {:?q 1})}
+ {:name "the starting bindings count"
+  :expect [{:?p "Bob" :?n 3}]
+  :actual (match-patterns [{:person :?p :items :?n}]
+                          [{:person "Ann" :items 12} {:person "Bob" :items 3}]
+                          {:?p "Bob"})}
+ {:name "the result is a vector"
+  :expect true
+  :actual (vector? (match-patterns [{:a :?x}] [{:a 1}] {}))}]}

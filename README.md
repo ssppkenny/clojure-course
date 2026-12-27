@@ -82,11 +82,17 @@ that loads a library takes a few seconds.
 
 ## Ideas from SICP
 
-Part VI has six lessons that take problems from *Structure and Interpretation of Computer Programs* by Abelson and
+Part VI has seven lessons. Six of them take problems from *Structure and Interpretation of Computer Programs* by Abelson and
 Sussman, a book written in Scheme, and solve them in Clojure: improving a guess and functions that build functions,
 how the work of a function grows, streams as lazy sequences, searching with `for` (permutations, the eight queens),
 symbolic differentiation and Huffman trees, and a small Lisp interpreter. SICP is licensed CC BY-SA 4.0; the text,
 examples and exercises here are original and only follow its ideas, and each lesson says so.
+
+The seventh lesson, "A Mini Rule Engine", is about the kind of program that [Clara Rules](https://www.clara-rules.org/) is: you
+write business rules as separate data (facts, rules, and "given this, then that"), and an engine applies them again and
+again until nothing new follows. You write the core of such an engine in about thirty lines (matching with variables,
+joining patterns, chaining, `:not`) and then write the rules of a shop's VIP policy. The code is original; Clara is
+only the inspiration, and the lesson compares the two.
 
 ## The architecture of *The ClojureScript Playbook*
 

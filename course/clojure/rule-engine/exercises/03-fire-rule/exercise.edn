@@ -1,0 +1,29 @@
+{:id :clojure/rule-engine-fire-rule
+ :title "Exercise 3: one rule, one round"
+ :setup "(require 'clojure.string)\n(defn variable? [x] (and (keyword? x) (clojure.string/starts-with? (name x) \"?\")))\n(defn match-pattern [pattern fact bindings]\n  (reduce-kv\n   (fn [b k v]\n     (let [fv (get fact k ::missing)]\n       (cond\n         (= fv ::missing) (reduced nil)\n         (variable? v) (cond (not (contains? b v)) (assoc b v fv)\n                             (= (b v) fv) b\n                             :else (reduced nil))\n         (= v fv) b\n         :else (reduced nil))))\n   bindings pattern))\n(defn match-patterns [patterns facts bindings]\n  (reduce (fn [bs pattern]\n            (vec (for [b bs f facts :let [nb (match-pattern pattern f b)] :when nb] nb)))\n          [bindings] patterns))\n(def vip-by-items\n  {:name :vip-by-items\n   :given [{:type :purchase :person :?p :items :?n}]\n   :where (fn [b] (> (:?n b) 10))\n   :then (fn [b] [{:type :vip :person (:?p b)}])})\n(def invite\n  {:name :invite\n   :given [{:type :vip :person :?p}]\n   :then (fn [b] [{:type :invitation :person (:?p b)}])})"
+ :checks
+ [{:name "a rule without :where gives its facts"
+  :expect [{:type :invitation :person "Ann"}]
+  :actual (fire-rule invite [{:type :vip :person "Ann"} {:type :purchase :person "Bob"}])}
+ {:name ":where keeps only the bindings that pass"
+  :expect [{:type :vip :person "Ann"}]
+  :actual (fire-rule vip-by-items [{:type :purchase :person "Ann" :items 12} {:type :purchase :person "Bob" :items 3}])}
+ {:name "nothing matches: no new facts"
+  :expect []
+  :actual (fire-rule vip-by-items [{:type :purchase :person "Bob" :items 3}])}
+ {:name "a fact that is already there is not new"
+  :expect [{:type :invitation :person "Bob"}]
+  :actual (fire-rule invite [{:type :vip :person "Ann"} {:type :vip :person "Bob"} {:type :invitation :person "Ann"}])}
+ {:name "the same new fact twice is given once"
+  :expect [{:type :vip :person "Ann"}]
+  :actual (fire-rule vip-by-items [{:type :purchase :person "Ann" :items 12} {:type :purchase :person "Ann" :items 30}])}
+ {:name "the new facts come in the order of the matches"
+  :expect [{:type :invitation :person "Bob"} {:type :invitation :person "Ann"}]
+  :actual (fire-rule invite [{:type :vip :person "Bob"} {:type :vip :person "Ann"}])}
+ {:name "a :then may give several facts, or none"
+  :expect [[{:type :a :n 1} {:type :b :n 1}] []]
+  :actual [(fire-rule {:given [{:type :x :n :?n}] :then (fn [b] [{:type :a :n (:?n b)} {:type :b :n (:?n b)}])} [{:type :x :n 1}])
+           (fire-rule {:given [{:type :x :n :?n}] :then (fn [b] [])} [{:type :x :n 1}])]}
+ {:name "the result is a vector"
+  :expect true
+  :actual (vector? (fire-rule invite []))}]}

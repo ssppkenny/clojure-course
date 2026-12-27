@@ -1,0 +1,31 @@
+{:id :clojure/rule-engine-match-pattern
+ :title "Exercise 1: does a pattern match a fact?"
+ :setup "(require 'clojure.string)\n(defn variable? [x] (and (keyword? x) (clojure.string/starts-with? (name x) \"?\")))"
+ :checks
+ [{:name "constants that are equal match, with nothing to bind"
+  :expect {}
+  :actual (match-pattern {:type :purchase} {:type :purchase :items 3} {})}
+ {:name "a variable binds the value of the fact"
+  :expect {:?p "Ann"}
+  :actual (match-pattern {:type :purchase :person :?p} {:type :purchase :person "Ann" :items 12} {})}
+ {:name "two variables"
+  :expect {:?p "Ann" :?n 12}
+  :actual (match-pattern {:type :purchase :person :?p :items :?n} {:type :purchase :person "Ann" :items 12} {})}
+ {:name "a constant that is different: no match"
+  :expect nil
+  :actual (match-pattern {:type :membership :person :?p} {:type :purchase :person "Ann"} {})}
+ {:name "the fact has no such key: no match"
+  :expect nil
+  :actual (match-pattern {:type :purchase :level :?l} {:type :purchase :person "Ann"} {})}
+ {:name "old bindings are kept and the new ones are added"
+  :expect {:?q 1 :?p "Ann"}
+  :actual (match-pattern {:person :?p} {:person "Ann"} {:?q 1})}
+ {:name "a variable that is already bound must match the same value"
+  :expect {:?p "Ann"}
+  :actual (match-pattern {:person :?p} {:person "Ann"} {:?p "Ann"})}
+ {:name "a variable that is already bound to another value: no match"
+  :expect nil
+  :actual (match-pattern {:person :?p} {:person "Ann"} {:?p "Bob"})}
+ {:name "the same variable twice in one pattern"
+  :expect [{:?x 1} nil]
+  :actual [(match-pattern {:a :?x :b :?x} {:a 1 :b 1} {}) (match-pattern {:a :?x :b :?x} {:a 1 :b 2} {})]}]}

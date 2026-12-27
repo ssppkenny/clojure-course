@@ -1,0 +1,28 @@
+{:id :clojure/rule-engine-run-rules
+ :title "Exercise 4: chaining until nothing is new"
+ :setup "(require 'clojure.string)\n(defn variable? [x] (and (keyword? x) (clojure.string/starts-with? (name x) \"?\")))\n(defn match-pattern [pattern fact bindings]\n  (reduce-kv\n   (fn [b k v]\n     (let [fv (get fact k ::missing)]\n       (cond\n         (= fv ::missing) (reduced nil)\n         (variable? v) (cond (not (contains? b v)) (assoc b v fv)\n                             (= (b v) fv) b\n                             :else (reduced nil))\n         (= v fv) b\n         :else (reduced nil))))\n   bindings pattern))\n(defn match-patterns [patterns facts bindings]\n  (reduce (fn [bs pattern]\n            (vec (for [b bs f facts :let [nb (match-pattern pattern f b)] :when nb] nb)))\n          [bindings] patterns))\n(defn fire-rule [{:keys [given where then]} facts]\n  (->> (match-patterns given facts {})\n       (filter (or where (constantly true)))\n       (mapcat then)\n       distinct\n       (remove (set facts))\n       vec))\n(def vip-by-items\n  {:name :vip-by-items\n   :given [{:type :purchase :person :?p :items :?n}]\n   :where (fn [b] (> (:?n b) 10))\n   :then (fn [b] [{:type :vip :person (:?p b)}])})\n(def invite\n  {:name :invite\n   :given [{:type :vip :person :?p}]\n   :then (fn [b] [{:type :invitation :person (:?p b)}])})\n(def a->b {:given [{:type :a :n :?n}] :then (fn [b] [{:type :b :n (:?n b)}])})\n(def b->c {:given [{:type :b :n :?n}] :then (fn [b] [{:type :c :n (:?n b)}])})"
+ :checks
+ [{:name "one rule, one round"
+  :expect #{{:type :a :n 1} {:type :b :n 1}}
+  :actual (run-rules [a->b] [{:type :a :n 1}])}
+ {:name "a chain of two rules: the second one uses the result of the first"
+  :expect #{{:type :a :n 1} {:type :b :n 1} {:type :c :n 1}}
+  :actual (run-rules [a->b b->c] [{:type :a :n 1}])}
+ {:name "the order of the rules does not matter"
+  :expect #{{:type :a :n 1} {:type :b :n 1} {:type :c :n 1}}
+  :actual (run-rules [b->c a->b] [{:type :a :n 1}])}
+ {:name "the VIP policy: a purchase gives a VIP who gets an invitation"
+  :expect #{{:type :purchase :person "Ann" :items 12} {:type :vip :person "Ann"} {:type :invitation :person "Ann"}}
+  :actual (run-rules [vip-by-items invite] [{:type :purchase :person "Ann" :items 12}])}
+ {:name "no rules: the facts, as a set"
+  :expect #{{:type :a :n 1}}
+  :actual (run-rules [] [{:type :a :n 1}])}
+ {:name "no facts: nothing happens"
+  :expect #{}
+  :actual (run-rules [a->b b->c] [])}
+ {:name "a rule that would give the same fact again does not run for ever"
+  :expect #{{:type :a :n 1} {:type :b :n 1}}
+  :actual (run-rules [a->b {:given [{:type :b :n :?n}] :then (fn [b] [{:type :b :n (:?n b)}])}] [{:type :a :n 1} {:type :a :n 1}])}
+ {:name "each fact gets its own chain"
+  :expect #{{:type :a :n 1} {:type :b :n 1} {:type :c :n 1} {:type :a :n 2} {:type :b :n 2} {:type :c :n 2}}
+  :actual (run-rules [a->b b->c] [{:type :a :n 1} {:type :a :n 2}])}]}

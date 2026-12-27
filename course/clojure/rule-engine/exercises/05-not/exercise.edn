@@ -1,0 +1,30 @@
+{:id :clojure/rule-engine-not
+ :title "Exercise 5: a fact that must not exist"
+ :setup "(require 'clojure.string)\n(defn variable? [x] (and (keyword? x) (clojure.string/starts-with? (name x) \"?\")))\n(defn match-pattern [pattern fact bindings]\n  (reduce-kv\n   (fn [b k v]\n     (let [fv (get fact k ::missing)]\n       (cond\n         (= fv ::missing) (reduced nil)\n         (variable? v) (cond (not (contains? b v)) (assoc b v fv)\n                             (= (b v) fv) b\n                             :else (reduced nil))\n         (= v fv) b\n         :else (reduced nil))))\n   bindings pattern))\n(declare match-patterns)\n(defn fire-rule [{:keys [given where then]} facts]\n  (->> (match-patterns given facts {})\n       (filter (or where (constantly true)))\n       (mapcat then)\n       distinct\n       (remove (set facts))\n       vec))\n(defn run-rules [rules facts]\n  (loop [fs (set facts)]\n    (let [new (into #{} (mapcat #(fire-rule % fs)) rules)]\n      (if (empty? new) fs (recur (into fs new))))))"
+ :checks
+ [{:name "normal patterns still work"
+  :expect [{:?p "Ann"} {:?p "Bob"}]
+  :actual (match-patterns [{:type :purchase :person :?p}] [{:type :purchase :person "Ann"} {:type :purchase :person "Bob"}] {})}
+ {:name "buyers who are not members"
+  :expect [{:?p "Ann"} {:?p "Eve"}]
+  :actual (match-patterns [{:type :purchase :person :?p} [:not {:type :membership :person :?p}]]
+                          [{:type :purchase :person "Ann"} {:type :purchase :person "Bob"} {:type :purchase :person "Eve"}
+                           {:type :membership :person "Bob"}]
+                          {})}
+ {:name "a :not with nothing to find keeps everything"
+  :expect [{:?p "Ann"}]
+  :actual (match-patterns [{:type :purchase :person :?p} [:not {:type :refund :person :?p}]]
+                          [{:type :purchase :person "Ann"}] {})}
+ {:name "a :not that finds a fact removes the binding"
+  :expect []
+  :actual (match-patterns [{:type :purchase :person :?p} [:not {:type :refund :person :?p}]]
+                          [{:type :purchase :person "Ann"} {:type :refund :person "Ann"}] {})}
+ {:name "a :not with only constants: it is about the whole set of facts"
+  :expect [[] [{}]]
+  :actual [(match-patterns [[:not {:type :alarm}]] [{:type :alarm}] {})
+           (match-patterns [[:not {:type :alarm}]] [{:type :ok}] {})]}
+ {:name "a rule with :not, run by the engine"
+  :expect #{{:type :purchase :person "Ann"} {:type :purchase :person "Bob"} {:type :membership :person "Bob"} {:type :offer :person "Ann"}}
+  :actual (run-rules [{:given [{:type :purchase :person :?p} [:not {:type :membership :person :?p}]]
+                       :then (fn [b] [{:type :offer :person (:?p b)}])}]
+                     [{:type :purchase :person "Ann"} {:type :purchase :person "Bob"} {:type :membership :person "Bob"}])}]}

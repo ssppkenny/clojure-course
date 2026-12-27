@@ -1,0 +1,29 @@
+{:id :clojure/rule-engine-policy
+ :title "Exercise 6: write the rules"
+ :setup "(require 'clojure.string)\n(defn variable? [x] (and (keyword? x) (clojure.string/starts-with? (name x) \"?\")))\n(defn match-pattern [pattern fact bindings]\n  (reduce-kv\n   (fn [b k v]\n     (let [fv (get fact k ::missing)]\n       (cond\n         (= fv ::missing) (reduced nil)\n         (variable? v) (cond (not (contains? b v)) (assoc b v fv)\n                             (= (b v) fv) b\n                             :else (reduced nil))\n         (= v fv) b\n         :else (reduced nil))))\n   bindings pattern))\n(defn match-patterns [patterns facts bindings]\n  (reduce (fn [bs pattern]\n            (if (and (vector? pattern) (= :not (first pattern)))\n              (vec (filter (fn [b] (empty? (match-patterns [(second pattern)] facts b))) bs))\n              (vec (for [b bs f facts :let [nb (match-pattern pattern f b)] :when nb] nb))))\n          [bindings] patterns))\n(defn fire-rule [{:keys [given where then]} facts]\n  (->> (match-patterns given facts {})\n       (filter (or where (constantly true)))\n       (mapcat then)\n       distinct\n       (remove (set facts))\n       vec))\n(defn run-rules [rules facts]\n  (loop [fs (set facts)]\n    (let [new (into #{} (mapcat #(fire-rule % fs)) rules)]\n      (if (empty? new) fs (recur (into fs new))))))\n(defn invited [facts]\n  (vec (sort (map :person (filter #(= :invitation (:type %)) facts)))))\n(def shop-facts\n  [{:type :purchase :person \"Ann\" :items 12}\n   {:type :purchase :person \"Bob\" :items 3}\n   {:type :purchase :person \"Eve\" :items 11}\n   {:type :membership :person \"Bob\" :level :gold :since 2015}\n   {:type :membership :person \"Cy\" :level :gold :since 2020}\n   {:type :membership :person \"Di\" :level :silver :since 2010}])"
+ :checks
+ [{:name "the shop: Ann and Eve bought a lot, Bob is an old gold member"
+  :expect ["Ann" "Bob" "Eve"]
+  :actual (invited (run-rules rules shop-facts))}
+ {:name "10 items is not more than 10"
+  :expect []
+  :actual (invited (run-rules rules [{:type :purchase :person "Fay" :items 10}]))}
+ {:name "gold since 2018 is not before 2018; silver does not count"
+  :expect []
+  :actual (invited (run-rules rules [{:type :membership :person "Gus" :level :gold :since 2018}
+                                     {:type :membership :person "Hal" :level :silver :since 2000}]))}
+ {:name "a person who is a VIP twice gets one invitation"
+  :expect ["Bob"]
+  :actual (invited (run-rules rules [{:type :purchase :person "Bob" :items 20}
+                                     {:type :membership :person "Bob" :level :gold :since 2015}]))}
+ {:name "no facts, no invitations"
+  :expect []
+  :actual (invited (run-rules rules []))}
+ {:name "the VIPs are facts too"
+  :expect #{{:type :vip :person "Ann"} {:type :vip :person "Bob"} {:type :vip :person "Eve"}}
+  :actual (set (filter #(= :vip (:type %)) (run-rules rules shop-facts)))}
+ {:name "a new rule can be added to the data without touching the others"
+  :expect ["Ann" "Bob" "Eve" "Zed"]
+  :actual (invited (run-rules (conj rules {:given [{:type :student :person :?p}]
+                                           :then (fn [b] [{:type :vip :person (:?p b)}])})
+                              (conj shop-facts {:type :student :person "Zed"})))}]}
