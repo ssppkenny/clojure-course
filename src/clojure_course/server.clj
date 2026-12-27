@@ -118,6 +118,7 @@
        ["/api/scratch/run" {:post (fn [req] (html (render/scratch-fragment (ev/scratch! (slurp (:body req)) 5000))))}]
        ["/api/scratch/steps" {:post (fn [req] (html (render/steps-fragment (ev/scratch-steps! (slurp (:body req)) 5000))))}]
        ["/parinfer-setup.js" {:get (static "parinfer-setup.js" "text/javascript")}]
+       ["/structure.js" {:get (static "structure.js" "text/javascript")}]
        ["/vendor/*path" {:get vendor}]
        ["/lesson/:track/:lesson"
         {:get (with-lesson (fn [l _] (html (render/lesson-page (course-fn) l))))}]

@@ -6,6 +6,7 @@
     const pre = code.parentElement;
     if (pre && pre.tagName === 'PRE') pre.classList.add('cm-s-default');
     CodeMirror.runMode(code.textContent, 'clojure', code);
+    courseStructure.colorBlock(code);
   }
   function highlightAll(root) {
     for (const c of root.querySelectorAll('pre > code.language-clojure')) highlight(c);
@@ -39,6 +40,7 @@
     });
     editor.on('change', () => localStorage.setItem(draftKey, editor.getValue()));
     courseParinfer.attach(editor);
+    courseStructure.attach(editor);
 
     async function send(kind) {
       out.innerHTML = '<p>Running…</p>';

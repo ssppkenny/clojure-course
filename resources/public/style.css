@@ -75,3 +75,35 @@ li.solved a.tile { border-color: #2a7; background: #f3fbf7; }
 li.solved a.tile .count { color: #1a6; }
 li.solved a.tile .count::after { content: " \2713"; }
 body:has(.part) { max-width: 960px; }
+
+/* Structure: brackets coloured by depth, the form at the cursor shaded, a panel with its parts */
+body:not(.no-structure) .cm-rb0 { color: #c62828; font-weight: bold; }
+body:not(.no-structure) .cm-rb1 { color: #1565c0; font-weight: bold; }
+body:not(.no-structure) .cm-rb2 { color: #2e7d32; font-weight: bold; }
+body:not(.no-structure) .cm-rb3 { color: #8e24aa; font-weight: bold; }
+body:not(.no-structure) .cm-rb4 { color: #e65100; font-weight: bold; }
+body:not(.no-structure) .cm-rb5 { color: #00838f; font-weight: bold; }
+body:not(.no-structure) .cm-form-out { background: #eef4fc; }
+body:not(.no-structure) .cm-form-in { background: #fff1b8; }
+body:not(.no-structure) .cm-form-edge { background: #ffd54a; border-radius: 2px; }
+body:not(.no-structure) .cm-form-hover { background: #b9d7ff; outline: 1px solid #5b9be8; }
+.structure-panel { font-size: .9em; margin: 0 0 .6rem; padding: .4rem .7rem; border: 1px solid #e3e3e3; border-radius: 4px; background: #fafafa; }
+.no-structure .structure-panel, .structure-panel[hidden] { display: none; }
+.structure-panel p { margin: .2rem 0; }
+.structure-panel .empty { color: #777; }
+.structure-panel .crumb { text-decoration: none; font-family: ui-monospace, monospace; }
+.structure-panel .crumb.here { font-weight: bold; }
+.structure-panel .sep { color: #999; }
+.structure-panel ol.parts { list-style: none; margin: .3rem 0 0; padding: 0; }
+.structure-panel ol.parts li { display: flex; gap: .8rem; padding: .1rem .3rem; cursor: pointer; border-radius: 3px; }
+.structure-panel ol.parts li:hover { background: #dbe8fa; }
+.structure-panel .role { min-width: 7em; color: #555; font-style: italic; }
+.structure-panel code { font-family: ui-monospace, monospace; }
+
+/* the bracket next to the cursor and its pair keep their depth colour */
+body:not(.no-structure) .CodeMirror-matchingbracket.cm-rb0 { color: #c62828 !important; }
+body:not(.no-structure) .CodeMirror-matchingbracket.cm-rb1 { color: #1565c0 !important; }
+body:not(.no-structure) .CodeMirror-matchingbracket.cm-rb2 { color: #2e7d32 !important; }
+body:not(.no-structure) .CodeMirror-matchingbracket.cm-rb3 { color: #8e24aa !important; }
+body:not(.no-structure) .CodeMirror-matchingbracket.cm-rb4 { color: #e65100 !important; }
+body:not(.no-structure) .CodeMirror-matchingbracket.cm-rb5 { color: #00838f !important; }

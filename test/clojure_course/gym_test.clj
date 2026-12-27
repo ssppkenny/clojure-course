@@ -101,3 +101,9 @@
       (let [{:keys [exit out err]} (sh/sh "node" "test/js/paredit-test.mjs" (str f))]
         (is (= 0 exit) (str out err)))
       (finally (.delete f)))))
+
+(deftest structure-help-test
+  ;; resources/public/structure.js (bracket colours by depth, the form at the cursor, the parts panel):
+  ;; the reading of forms is tested under Node; test/browser/editor-test.mjs tests it in the page
+  (let [{:keys [exit out err]} (sh/sh "node" "test/js/structure-test.mjs")]
+    (is (= 0 exit) (str out err))))

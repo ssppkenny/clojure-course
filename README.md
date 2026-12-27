@@ -34,6 +34,14 @@ your code doesn't call, it uses the calls made by the exercise's checks.
 brackets (shown dimmed). **Tab** and **Shift+Tab** move a line into or out of the form above it. The **Parinfer**
 checkbox at the top of a page turns it off, and brackets then close themselves as you type them.
 
+**Structure** is on too, and helps you see which bracket goes with which. Every pair of brackets has a colour by its
+depth (six colours, repeating), so a `(` and its `)` have the same colour, also in the code blocks of the lessons. The
+form around the cursor is shaded yellow, with its two brackets marked, and the form around that is shaded blue. A panel
+under the editor says where you are (`defn leaky-relu › if`), what kind of form it is, and lists its parts with their
+roles (the test, the then and the else of an `if`; the names and values of a `let`). Point at a part to see it in the
+code, click it to select it. The **Structure** checkbox at the top of a page turns it all off. The reading of the
+forms is `resources/public/structure.js`, on top of the parser in `paredit.js`.
+
 ## The Scratchpad
 
 `http://127.0.0.1:8080/scratch` is for trying small things. **Shift+Enter** runs the pad and every expression shows its

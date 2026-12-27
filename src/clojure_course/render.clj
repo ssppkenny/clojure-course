@@ -94,6 +94,12 @@
             (str "/vendor/codemirror/" f))
           ["/vendor/parinfer/parinfer.js" "/vendor/parinfer/parinfer-codemirror.js" "/parinfer-setup.js"]))
 
+(def ^:private structure-scripts ["/paredit.js" "/structure.js"])
+
+(def ^:private structure-switch
+  [:label.parinfer {:title "Colour the brackets by depth, shade the form around the cursor, and list its parts under the editor."}
+   [:input {:type "checkbox" :id "structure"}] " Structure"])
+
 (def ^:private parinfer-switch
   [:label.parinfer {:title "Indent, and the closing brackets follow. Tab and Shift+Tab move code in and out."}
    [:input {:type "checkbox" :id "parinfer"}] " Parinfer"])
@@ -109,12 +115,12 @@
              (when prev [:span " | " [:a {:href (str "/lesson/" track "/" (:slug prev))} "Previous"]])
              (when next [:span " | " [:a {:href (str "/lesson/" track "/" (:slug next))} "Next"]])
              [:span " | " [:a {:href "/scratch" :target "_blank"} "Scratchpad"]]
-             (when (seq exercises) [:span " | " parinfer-switch])]
+             [:span " | " (when (seq exercises) [:span parinfer-switch " "]) structure-switch]]
             [:h1 title]
             [:div.theory (md theory)]
             (map-indexed (fn [i e] (exercise-section lesson i e)) exercises)
             ;; the editor (CodeMirror, bundled so that the course works offline), then our script
-            (for [f editor-scripts]
+            (for [f (concat editor-scripts structure-scripts)]
               [:script {:src f}])
             [:script {:src "/app.js"}])))
 
@@ -331,7 +337,7 @@
 
 (defn scratch-page []
   (layout "Scratchpad | Clojure course"
-          [:p.nav [:a {:href "/"} "All lessons"] " | " [:a {:href "/gym"} "Gym"] " | " parinfer-switch]
+          [:p.nav [:a {:href "/"} "All lessons"] " | " [:a {:href "/gym"} "Gym"] " | " parinfer-switch " " structure-switch]
           [:h1 "Scratchpad"]
           [:p "Try things out. Each run starts fresh, so keep a " [:code "def"] " in the pad for as long as you need it. "
            [:code "str/"] " and " [:code "set/"] " are ready to use."]
@@ -342,7 +348,7 @@
             [:button.steps {:title "Show the value after each step of a -> or ->> pipeline"} "Steps"] " "
             [:button.clear "Clear"]]
            [:div.output]]
-          (for [f editor-scripts]
+          (for [f (concat editor-scripts structure-scripts)]
             [:script {:src f}])
           [:script {:src "/scratch.js"}]))
 

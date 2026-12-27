@@ -98,6 +98,21 @@ await focus(0); await typeText('(a');
 check('with Parinfer off the brackets still close themselves', (await value(0)) === '(a)', JSON.stringify(await value(0)));
 await ev(`document.getElementById('parinfer').click()`);
 
+// --- structure: colours by depth, the form at the cursor, the parts panel
+await ev(`(() => { const cm = ${CM(0)}; cm.setValue('(defn f [x]\\n  (if (pos? x) x (- x)))'); cm.focus(); cm.setCursor({line: 1, ch: 6}); })()`); await sleep(200);
+check('brackets are coloured by depth', (await ev(`new Set([...document.querySelectorAll('section.exercise')[0].querySelectorAll('[class*="cm-rb"]')].map(e => e.className.match(/cm-rb\\d/)[0])).size`)) === 3);
+check('a bracket and its pair have the same colour', (await ev(`(() => { const e = [...document.querySelectorAll('section.exercise')[0].querySelectorAll('.CodeMirror-line .cm-bracket')]; return e[0].className.match(/cm-rb\\d/)[0] === e[e.length - 1].className.match(/cm-rb\\d/)[0]; })()`)));
+check('the form around the cursor is shaded', (await ev(`document.querySelectorAll('section.exercise')[0].querySelectorAll('.cm-form-in').length`)) >= 1);
+const panelText = await ev(`document.querySelectorAll('section.exercise')[0].querySelector('.structure-panel').textContent`);
+check('the panel names the form and its parts', panelText.includes('defn f') && panelText.includes('You are in') , panelText);
+await ev(`document.querySelectorAll('section.exercise')[0].querySelector('.structure-panel .parts li').dispatchEvent(new MouseEvent('click', {bubbles: true}))`); await sleep(100);
+check('a click on a part selects it in the editor', (await ev(`${CM(0)}.getSelection()`)) === 'if', await ev(`${CM(0)}.getSelection()`));
+await ev(`document.getElementById('structure').click()`); await sleep(100);
+check('the Structure switch turns the colours and the panel off', (await ev(`getComputedStyle(document.querySelectorAll('section.exercise')[0].querySelector('.structure-panel')).display`)) === 'none');
+await ev(`document.getElementById('structure').click()`);
+const blockColours = await ev(`document.querySelectorAll('.theory pre code [class*="cm-rb"]').length`);
+check('code blocks in the lesson text get the depth colours too', blockColours > 0, String(blockColours));
+
 // --- keys
 await focus(0); await key('Tab', { code: 'Tab', windowsVirtualKeyCode: 9 });
 check('Tab inserts two spaces', (await value(0)) === '  ', JSON.stringify(await value(0)));

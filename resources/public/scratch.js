@@ -18,6 +18,7 @@
   });
   editor.on('change', () => localStorage.setItem('scratch', editor.getValue()));
   courseParinfer.attach(editor);
+  courseStructure.attach(editor);
   editor.focus();
 
   async function send(kind) {
@@ -28,6 +29,7 @@
       for (const code of out.querySelectorAll('pre > code.language-clojure')) {
         code.parentElement.classList.add('cm-s-default');
         CodeMirror.runMode(code.textContent, 'clojure', code);
+        courseStructure.colorBlock(code);
       }
     } catch (e) { out.textContent = 'Request failed: ' + e; }
   }
