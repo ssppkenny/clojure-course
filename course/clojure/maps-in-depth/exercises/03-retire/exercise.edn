@@ -1,0 +1,15 @@
+{:id :clojure/maps-retire
+ :title "Exercise 3: retire items"
+ :checks
+ [{:name "removes every listed item"
+   :expect {:screws 120}
+   :actual (retire {:screws 120 :nails 0 :glue 4} [:nails :glue])}
+  {:name "an empty vector removes nothing"
+   :expect {:screws 120}
+   :actual (retire {:screws 120} [])}
+  {:name "an item that is not there is ignored"
+   :expect {:screws 120}
+   :actual (retire {:screws 120} [:tape])}
+  {:name "everything can go"
+   :expect {}
+   :actual (retire {:a 1 :b 2} [:a :b])}]}

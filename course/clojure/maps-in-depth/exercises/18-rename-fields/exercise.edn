@@ -1,0 +1,16 @@
+{:id :clojure/maps-rename-fields
+ :title "Exercise 18: rename keys"
+ :setup "(require '[clojure.set :as set])"
+ :checks
+ [{:name "both names are changed"
+   :expect {:first-name "Ann" :last-name "Lee" :age 30}
+   :actual (rename-fields {:fname "Ann" :lname "Lee" :age 30})}
+  {:name "a row without those keys is unchanged"
+   :expect {:age 30}
+   :actual (rename-fields {:age 30})}
+  {:name "only one of them present"
+   :expect {:first-name "Bo"}
+   :actual (rename-fields {:fname "Bo"})}
+  {:name "an empty map"
+   :expect {}
+   :actual (rename-fields {})}]}

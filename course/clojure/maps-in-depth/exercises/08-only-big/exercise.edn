@@ -1,0 +1,18 @@
+{:id :clojure/maps-only-big
+ :title "Exercise 8: filter a map and get a map"
+ :checks
+ [{:name "the entries with a count of at least n"
+   :expect {:screws 120 :glue 4}
+   :actual (only-big {:screws 120 :nails 0 :glue 4} 4)}
+  {:name "a high limit leaves an empty map"
+   :expect {}
+   :actual (only-big {:screws 120 :nails 0 :glue 4} 1000)}
+  {:name "a low limit keeps everything"
+   :expect {:a 1 :b 2}
+   :actual (only-big {:a 1 :b 2} 0)}
+  {:name "the result is a map, not a list of pairs"
+   :expect true
+   :actual (map? (only-big {:a 1 :b 2} 2))}
+  {:name "the old map is not changed"
+   :expect [{:b 2} {:a 1 :b 2}]
+   :actual (let [m {:a 1 :b 2}] [(only-big m 2) m])}]}

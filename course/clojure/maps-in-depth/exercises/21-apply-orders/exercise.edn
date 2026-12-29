@@ -1,0 +1,25 @@
+{:id :clojure/maps-apply-orders
+ :title "Exercise 21: apply a list of orders to a stock map"
+ :checks
+ [{:name "a delivery raises a count, a sale lowers it"
+   :expect {:screws 15 :nails 3}
+   :actual (apply-orders {:screws 10 :nails 3}
+                         [{:item :screws :qty 10} {:item :screws :qty -5}])}
+  {:name "a delivery of a new item adds it"
+   :expect {:screws 10 :glue 4}
+   :actual (apply-orders {:screws 10} [{:item :glue :qty 4}])}
+  {:name "an item that reaches 0 is removed"
+   :expect {:screws 10}
+   :actual (apply-orders {:screws 10 :nails 3} [{:item :nails :qty -3}])}
+  {:name "an item that would go below 0 is removed too"
+   :expect {}
+   :actual (apply-orders {:nails 3} [{:item :nails :qty -5}])}
+  {:name "items that no order touches are kept"
+   :expect {:screws 10 :nails 3}
+   :actual (apply-orders {:screws 10 :nails 3} [])}
+  {:name "an item that is untouched but already 0 is removed"
+   :expect {:screws 10}
+   :actual (apply-orders {:screws 10 :nails 0} [])}
+  {:name "the old stock is not changed"
+   :expect [{:a 6} {:a 5}]
+   :actual (let [inv {:a 5}] [(apply-orders inv [{:item :a :qty 1}]) inv])}]}

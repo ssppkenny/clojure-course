@@ -1,0 +1,18 @@
+{:id :clojure/maps-restock
+ :title "Exercise 2: restock an item"
+ :checks
+ [{:name "adds to an existing count"
+   :expect {:screws 15}
+   :actual (restock {:screws 10} :screws 5)}
+  {:name "an item that is not there starts from 0"
+   :expect {:screws 10 :nails 5}
+   :actual (restock {:screws 10} :nails 5)}
+  {:name "from an empty map"
+   :expect {:glue 1}
+   :actual (restock {} :glue 1)}
+  {:name "a key that holds nil also starts from 0"
+   :expect {:glue 3}
+   :actual (restock {:glue nil} :glue 3)}
+  {:name "the old map is not changed"
+   :expect [{:a 2} {:a 1}]
+   :actual (let [inv {:a 1}] [(restock inv :a 1) inv])}]}

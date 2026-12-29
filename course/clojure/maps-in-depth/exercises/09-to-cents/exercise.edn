@@ -1,0 +1,15 @@
+{:id :clojure/maps-to-cents
+ :title "Exercise 9: change every value"
+ :checks
+ [{:name "dollars to cents"
+   :expect {:tea 150 :cake 225}
+   :actual (to-cents {:tea 1.5 :cake 2.25})}
+  {:name "rounds to a whole number of cents"
+   :expect {:bun 70 :roll 110}
+   :actual (to-cents {:bun 0.7 :roll 1.1})}
+  {:name "an empty map"
+   :expect {}
+   :actual (to-cents {})}
+  {:name "the keys stay the same"
+   :expect [:a :b]
+   :actual (vec (keys (to-cents {:a 1.0 :b 2.0})))}]}

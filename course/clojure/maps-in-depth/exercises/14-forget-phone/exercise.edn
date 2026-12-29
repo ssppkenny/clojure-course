@@ -1,0 +1,15 @@
+{:id :clojure/maps-forget-phone
+ :title "Exercise 14: remove a key deep inside"
+ :checks
+ [{:name "the phone is removed from the profile"
+   :expect {:name "Ann" :profile {:age 30}}
+   :actual (forget-phone {:name "Ann" :profile {:age 30 :phone "555"}})}
+  {:name "a profile without a phone is unchanged"
+   :expect {:name "Ann" :profile {:age 30}}
+   :actual (forget-phone {:name "Ann" :profile {:age 30}})}
+  {:name "a user without a profile is unchanged: no :profile nil appears"
+   :expect {:name "Bo"}
+   :actual (forget-phone {:name "Bo"})}
+  {:name "other keys of the user are kept"
+   :expect {:name "Ann" :tags #{:vip} :profile {}}
+   :actual (forget-phone {:name "Ann" :tags #{:vip} :profile {:phone "555"}})}]}

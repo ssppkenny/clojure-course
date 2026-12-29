@@ -1,0 +1,110 @@
+{:id "maps"
+ :title "Maps: one call for each job"
+ :rule "To **read or change one map**, the map comes **first**. To **walk with your own function** (`reduce-kv`, `keep`, `sort-by`), the function comes first and the thing last."
+ :setup "(require '[clojure.set :as set])"
+ :cards
+ [{:id "assoc-two" :fn assoc
+   :task "In `inv`, set `:nails` to `50` and `:tape` to `3`, in one call."
+   :given "(def inv {:screws 120 :nails 0 :glue 4})"
+   :answer "(assoc inv :nails 50 :tape 3)"
+   :sig "(assoc map key val key val ...)"}
+  {:id "dissoc-two" :fn dissoc
+   :task "Remove both `:nails` and `:glue` from `inv`, in one call."
+   :given "(def inv {:screws 120 :nails 0 :glue 4})"
+   :answer "(dissoc inv :nails :glue)"
+   :sig "(dissoc map key key ...)"}
+  {:id "apply-dissoc" :fn apply
+   :task "The keys to remove are in the vector `gone`. Remove them from `inv`."
+   :given "(def inv {:screws 120 :nails 0 :glue 4})\n(def gone [:nails :glue])"
+   :answer "(apply dissoc inv gone)"
+   :sig "(apply dissoc map keys-vector)"}
+  {:id "conj-pair" :fn conj
+   :task "Add the entry `[:tape 3]` to `inv`, using `conj`."
+   :given "(def inv {:screws 120 :nails 0 :glue 4})"
+   :answer "(conj inv [:tape 3])"
+   :sig "(conj map [key val])"}
+  {:id "keys" :fn keys
+   :task "Get the keys of `inv`."
+   :given "(def inv {:screws 120 :nails 0 :glue 4})"
+   :answer "(keys inv)"
+   :sig "(keys map)"}
+  {:id "vals" :fn vals
+   :task "Get the values of `inv`."
+   :given "(def inv {:screws 120 :nails 0 :glue 4})"
+   :answer "(vals inv)"
+   :sig "(vals map)"}
+  {:id "update-minus" :fn update
+   :task "Take 1 away from the `:glue` count of `inv`, using `-`."
+   :given "(def inv {:screws 120 :nails 0 :glue 4})"
+   :answer "(update inv :glue - 1)"
+   :sig "(update map key f arg)   ; calls (f old arg)"}
+  {:id "update-fnil" :fn update
+   :task "Add 3 to the `:tape` count of `inv`. There is no `:tape` yet: it counts as 0."
+   :given "(def inv {:screws 120 :nails 0 :glue 4})"
+   :answer "(update inv :tape (fnil + 0) 3)"
+   :sig "(update map key (fnil f default) arg)"}
+  {:id "update-vals" :fn update-vals
+   :task "Add 1 to every count in `inv`."
+   :given "(def inv {:screws 120 :nails 0 :glue 4})"
+   :answer "(update-vals inv inc)"
+   :sig "(update-vals map f)"}
+  {:id "update-keys" :fn update-keys
+   :task "Turn every key of `inv` from a keyword into a string, using `name`."
+   :given "(def inv {:screws 120 :nails 0 :glue 4})"
+   :answer "(update-keys inv name)"
+   :sig "(update-keys map f)"}
+  {:id "get-in-default" :fn get-in
+   :task "Get the city of `user`, at the path `[:profile :address :city]`, or `\"unknown\"` if the path is not there."
+   :given "(def user {:name \"Ann\" :profile {:age 30 :address {:city \"Oslo\"}}})"
+   :answer "(get-in user [:profile :address :city] \"unknown\")"
+   :sig "(get-in map path not-found)"}
+  {:id "update-in-minus" :fn update-in
+   :task "Take 4 away from the age of `user`, at the path `[:profile :age]`, using `-`."
+   :given "(def user {:name \"Ann\" :profile {:age 30 :phone \"555\"}})"
+   :answer "(update-in user [:profile :age] - 4)"
+   :sig "(update-in map path f arg)   ; calls (f old arg)"}
+  {:id "update-dissoc" :fn update
+   :task "Remove `:phone` from the `:profile` of `user`, with `update` and `dissoc`."
+   :given "(def user {:name \"Ann\" :profile {:age 30 :phone \"555\"}})"
+   :answer "(update user :profile dissoc :phone)"
+   :sig "(update map key dissoc key-to-remove)"}
+  {:id "reduce-kv-sum" :fn reduce-kv
+   :task "Add up all the counts of `inv`, with `reduce-kv` starting from 0."
+   :given "(def inv {:screws 120 :nails 0 :glue 4})"
+   :answer "(reduce-kv (fn [sum k v] (+ sum v)) 0 inv)"
+   :sig "(reduce-kv f start map)   ; f takes (result key value)"}
+  {:id "into-filter" :fn into
+   :task "Keep only the entries of `inv` whose count is above 0, and get a **map** back. Use `into {}` with `(filter ...)` as the middle argument."
+   :given "(def inv {:screws 120 :nails 0 :glue 4})"
+   :answer "(into {} (filter (fn [[k v]] (pos? v))) inv)"
+   :sig "(into {} (filter pred) map)"}
+  {:id "sort-by-val" :fn sort-by
+   :task "Sort the entries of `inv` by their count, largest first."
+   :given "(def inv {:screws 120 :nails 0 :glue 4})"
+   :answer "(sort-by val > inv)"
+   :sig "(sort-by key-fn compare-fn coll)"}
+  {:id "zipmap-index" :fn zipmap
+   :task "Build a map from the `:id` of each order to the whole order."
+   :given "(def orders [{:id 1 :customer \"Ann\"} {:id 2 :customer \"Bo\"}])"
+   :answer "(zipmap (map :id orders) orders)"
+   :sig "(zipmap keys vals)"}
+  {:id "update-vals-count" :fn update-vals
+   :task "Group `orders` by customer, then replace each group by the **number** of orders in it."
+   :given "(def orders [{:customer \"Ann\" :total 12} {:customer \"Bo\" :total 5} {:customer \"Ann\" :total 8}])"
+   :answer "(update-vals (group-by :customer orders) count)"
+   :sig "(update-vals map f)"}
+  {:id "frequencies" :fn frequencies
+   :task "Count how many times each word occurs in `words`."
+   :given "(def words [\"to\" \"be\" \"or\" \"not\" \"to\" \"be\"])"
+   :answer "(frequencies words)"
+   :sig "(frequencies coll)"}
+  {:id "map-invert" :fn set/map-invert
+   :task "Swap the keys and the values of `codes`."
+   :given "(def codes {:r \"red\" :g \"green\"})"
+   :answer "(set/map-invert codes)"
+   :sig "(set/map-invert map)"}
+  {:id "keep-lookup" :fn keep
+   :task "Turn the codes in `codes` into their names with the map `names`, and drop the codes that have no name."
+   :given "(def names {:r \"red\" :g \"green\"})\n(def codes [:r :x :g])"
+   :answer "(keep names codes)"
+   :sig "(keep f coll)   ; a map works as f"}]}

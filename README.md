@@ -48,12 +48,19 @@ forms is `resources/public/structure.js`, on top of the parser in `paredit.js`.
 own result and output; **Steps** works as in the exercises. Each run starts fresh and has a time limit of five seconds.
 `str/`, `set/` and `doc` are ready to use. The text is kept in the browser.
 
+## Maps
+
+The lesson "Maps: Every Operation" (Part II, after Destructuring) goes through all the operations on maps, grouped by the
+job you want done: make, ask, add and remove, change a value, merge, nested maps, walk, reshape, lists of maps, and a map
+used as a function. It starts with the rule for where the map goes in the argument list. It has 21 exercises, one function
+at a time, and the last one combines them. The Gym has a matching deck, "Maps: one call for each job".
+
 ## The Gym
 
 `http://127.0.0.1:8080/gym` has short drills for remembering argument order. Each card names one function and asks for
 one call, typed from memory and run on the JVM. The decks group functions that order their arguments the same way:
-thing first, function first, number first, string first, pattern first, reference first, function builders, and the
-exceptions. A round is 10 cards, from one deck or mixed. **Enter** checks and then moves on, **Shift+Enter** makes a
+thing first, function first, number first, string first, pattern first, reference first, function builders, the
+exceptions, and one deck on maps (one call for each job). A round is 10 cards, from one deck or mixed. **Enter** checks and then moves on, **Shift+Enter** makes a
 new line. A missed card comes back a few cards later; a right answer rests the card for 1, 3, 7, 21 and then 60 days.
 
 The cards are in `course/gym/`, one file per deck.

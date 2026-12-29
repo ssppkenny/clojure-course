@@ -1,0 +1,15 @@
+{:id :clojure/maps-split-stock
+ :title "Exercise 4: split a stock list in two"
+ :checks
+ [{:name "the wanted items and the rest"
+   :expect [{:glue 4} {:screws 120 :nails 0}]
+   :actual (split-stock {:screws 120 :nails 0 :glue 4} [:glue :tape])}
+  {:name "nothing wanted"
+   :expect [{} {:a 1}]
+   :actual (split-stock {:a 1} [])}
+  {:name "everything wanted"
+   :expect [{:a 1 :b 2} {}]
+   :actual (split-stock {:a 1 :b 2} [:a :b])}
+  {:name "the result is a vector of two maps"
+   :expect [true 2]
+   :actual (let [r (split-stock {:a 1} [:a])] [(vector? r) (count r)])}]}

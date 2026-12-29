@@ -1,0 +1,16 @@
+{:id :clojure/maps-label-keys
+ :title "Exercise 10: change every key"
+ :setup "(require '[clojure.string :as str])"
+ :checks
+ [{:name "keywords become upper-case strings"
+   :expect {"SCREWS" 120 "NAILS" 0}
+   :actual (label-keys {:screws 120 :nails 0})}
+  {:name "a key with a dash"
+   :expect {"WOOD-GLUE" 4}
+   :actual (label-keys {:wood-glue 4})}
+  {:name "an empty map"
+   :expect {}
+   :actual (label-keys {})}
+  {:name "the values stay the same"
+   :expect [1 2]
+   :actual (vec (vals (label-keys {:a 1 :b 2})))}]}

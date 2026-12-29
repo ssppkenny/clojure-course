@@ -1,0 +1,16 @@
+{:id :clojure/maps-code-for
+ :title "Exercise 19: look up by value"
+ :setup "(require '[clojure.set :as set])"
+ :checks
+ [{:name "the key of a value"
+   :expect :g
+   :actual (code-for {:r "red" :g "green" :b "blue"} "green")}
+  {:name "the first of the entries"
+   :expect :r
+   :actual (code-for {:r "red" :g "green"} "red")}
+  {:name "a value that is not there gives nil"
+   :expect nil
+   :actual (code-for {:r "red"} "pink")}
+  {:name "an empty map"
+   :expect nil
+   :actual (code-for {} "red")}]}

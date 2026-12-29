@@ -1,0 +1,15 @@
+{:id :clojure/maps-relocate
+ :title "Exercise 12: write deep inside a map"
+ :checks
+ [{:name "the city is replaced, the rest is kept"
+   :expect {:name "Ann" :profile {:age 30 :address {:city "Rome" :zip "0150"}}}
+   :actual (relocate {:name "Ann" :profile {:age 30 :address {:city "Oslo" :zip "0150"}}} "Rome")}
+  {:name "a profile without an address gets one"
+   :expect {:name "Ann" :profile {:age 30 :address {:city "Rome"}}}
+   :actual (relocate {:name "Ann" :profile {:age 30}} "Rome")}
+  {:name "a user with nothing but a name"
+   :expect {:name "Bo" :profile {:address {:city "Rome"}}}
+   :actual (relocate {:name "Bo"} "Rome")}
+  {:name "the old map is not changed"
+   :expect [{:profile {:address {:city "Rome"}}} {:profile {:address {:city "Oslo"}}}]
+   :actual (let [u {:profile {:address {:city "Oslo"}}}] [(relocate u "Rome") u])}]}

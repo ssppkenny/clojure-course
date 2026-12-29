@@ -1,0 +1,18 @@
+{:id :clojure/maps-stock-status
+ :title "Exercise 1: is it in stock?"
+ :checks
+ [{:name "a positive count is :in-stock"
+   :expect :in-stock
+   :actual (stock-status {:screws 120 :nails 0 :glue nil} :screws)}
+  {:name "a count of 0 is :empty"
+   :expect :empty
+   :actual (stock-status {:screws 120 :nails 0 :glue nil} :nails)}
+  {:name "a key that holds nil is :empty"
+   :expect :empty
+   :actual (stock-status {:screws 120 :nails 0 :glue nil} :glue)}
+  {:name "a key that is not in the map is :unlisted"
+   :expect :unlisted
+   :actual (stock-status {:screws 120 :nails 0 :glue nil} :tape)}
+  {:name "nil value and missing key are different answers"
+   :expect [:empty :unlisted]
+   :actual [(stock-status {:glue nil} :glue) (stock-status {} :glue)]}]}

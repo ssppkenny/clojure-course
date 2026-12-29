@@ -1,0 +1,15 @@
+{:id :clojure/maps-index-by
+ :title "Exercise 15: build an index"
+ :checks
+ [{:name "orders by id"
+   :expect {1 {:id 1 :n "a"} 2 {:id 2 :n "b"}}
+   :actual (index-by :id [{:id 1 :n "a"} {:id 2 :n "b"}])}
+  {:name "any function can make the key: the first letter"
+   :expect {\a "avocado" \b "bean"}
+   :actual (index-by first ["apple" "avocado" "bean"])}
+  {:name "an empty list gives an empty map"
+   :expect {}
+   :actual (index-by :id [])}
+  {:name "the index finds an item by its key"
+   :expect "b"
+   :actual (:n (get (index-by :id [{:id 1 :n "a"} {:id 2 :n "b"}]) 2))}]}

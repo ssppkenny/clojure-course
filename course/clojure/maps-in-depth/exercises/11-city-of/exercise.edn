@@ -1,0 +1,18 @@
+{:id :clojure/maps-city-of
+ :title "Exercise 11: read deep inside a map"
+ :checks
+ [{:name "the city is found"
+   :expect "Oslo"
+   :actual (city-of {:name "Ann" :profile {:age 30 :address {:city "Oslo"}}})}
+  {:name "no address"
+   :expect "unknown"
+   :actual (city-of {:name "Ann" :profile {:age 30}})}
+  {:name "no profile at all"
+   :expect "unknown"
+   :actual (city-of {:name "Bo"})}
+  {:name "an empty map"
+   :expect "unknown"
+   :actual (city-of {})}
+  {:name "a city that is stored as nil stays nil: the key is there"
+   :expect nil
+   :actual (city-of {:profile {:address {:city nil}}})}]}

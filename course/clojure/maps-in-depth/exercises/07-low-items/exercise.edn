@@ -1,0 +1,21 @@
+{:id :clojure/maps-low-items
+ :title "Exercise 7: which items are running low?"
+ :checks
+ [{:name "the items below the limit, sorted"
+   :expect [:glue :nails :tape]
+   :actual (low-items {:screws 120 :nails 0 :glue 4 :tape 7} 10)}
+  {:name "a lower limit"
+   :expect [:glue :nails]
+   :actual (low-items {:screws 120 :nails 0 :glue 4 :tape 7} 5)}
+  {:name "the limit itself is not low"
+   :expect [:a]
+   :actual (low-items {:a 4 :b 5} 5)}
+  {:name "nothing is low"
+   :expect []
+   :actual (low-items {:a 100} 5)}
+  {:name "an empty map"
+   :expect []
+   :actual (low-items {} 5)}
+  {:name "the result is a vector"
+   :expect true
+   :actual (vector? (low-items {:a 1} 5))}]}

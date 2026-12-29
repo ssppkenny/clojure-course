@@ -1,0 +1,15 @@
+{:id :clojure/maps-translate
+ :title "Exercise 20: a map as a lookup function"
+ :checks
+ [{:name "known codes become names, unknown ones are dropped"
+   :expect ["red" "green"]
+   :actual (vec (translate {:r "red" :g "green" :b "blue"} [:r :x :g]))}
+  {:name "all unknown"
+   :expect []
+   :actual (vec (translate {:r "red"} [:x :y]))}
+  {:name "the order of the codes is kept"
+   :expect ["blue" "red"]
+   :actual (vec (translate {:r "red" :b "blue"} [:b :r]))}
+  {:name "an empty list"
+   :expect []
+   :actual (vec (translate {:r "red"} []))}]}

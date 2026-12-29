@@ -1,0 +1,15 @@
+{:id :clojure/maps-younger
+ :title "Exercise 13: change a value deep inside, using the old value"
+ :checks
+ [{:name "four years younger"
+   :expect {:name "Ann" :profile {:age 26}}
+   :actual (younger {:name "Ann" :profile {:age 30}} 4)}
+  {:name "zero years"
+   :expect {:profile {:age 30}}
+   :actual (younger {:profile {:age 30}} 0)}
+  {:name "other keys of the profile are kept"
+   :expect {:profile {:age 20 :phone "555"}}
+   :actual (younger {:profile {:age 30 :phone "555"}} 10)}
+  {:name "the years are taken away, not the age from the years"
+   :expect 1
+   :actual (get-in (younger {:profile {:age 3}} 2) [:profile :age])}]}

@@ -1,0 +1,15 @@
+{:id :clojure/maps-combine-stock
+ :title "Exercise 5: add two stock lists"
+ :checks
+ [{:name "counts of the same item are added, other items are kept"
+   :expect {:screws 10 :nails 25 :glue 1}
+   :actual (combine-stock {:screws 10 :nails 5} {:nails 20 :glue 1})}
+  {:name "with an empty map"
+   :expect {:a 1}
+   :actual (combine-stock {} {:a 1})}
+  {:name "the same map twice doubles it"
+   :expect {:a 2 :b 4}
+   :actual (combine-stock {:a 1 :b 2} {:a 1 :b 2})}
+  {:name "no common keys: a plain union"
+   :expect {:a 1 :b 2}
+   :actual (combine-stock {:a 1} {:b 2})}]}

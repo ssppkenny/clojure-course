@@ -1,0 +1,19 @@
+{:id :clojure/maps-with-defaults
+ :title "Exercise 6: settings with defaults"
+ :setup "(def defaults {:theme :light :font 12 :lang \"en\"})"
+ :checks
+ [{:name "a choice replaces the default"
+   :expect {:theme :light :font 16 :lang "en"}
+   :actual (with-defaults {:font 16})}
+  {:name "no choices: the defaults"
+   :expect {:theme :light :font 12 :lang "en"}
+   :actual (with-defaults {})}
+  {:name "nil choices (nothing saved yet): the defaults"
+   :expect {:theme :light :font 12 :lang "en"}
+   :actual (with-defaults nil)}
+  {:name "a key that has no default is kept"
+   :expect {:theme :dark :font 12 :lang "en" :beta true}
+   :actual (with-defaults {:theme :dark :beta true})}
+  {:name "defaults itself does not change"
+   :expect {:theme :light :font 12 :lang "en"}
+   :actual (do (with-defaults {:font 99}) defaults)}]}

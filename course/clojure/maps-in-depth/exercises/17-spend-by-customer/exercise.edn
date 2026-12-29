@@ -1,0 +1,15 @@
+{:id :clojure/maps-spend-by-customer
+ :title "Exercise 17: group and add up"
+ :checks
+ [{:name "totals per customer"
+   :expect {"Ann" 20 "Bo" 5}
+   :actual (spend-by-customer [{:customer "Ann" :total 12} {:customer "Bo" :total 5} {:customer "Ann" :total 8}])}
+  {:name "one order"
+   :expect {"Cy" 7}
+   :actual (spend-by-customer [{:customer "Cy" :total 7}])}
+  {:name "no orders"
+   :expect {}
+   :actual (spend-by-customer [])}
+  {:name "other keys of an order do not matter"
+   :expect {"Ann" 12}
+   :actual (spend-by-customer [{:id 9 :customer "Ann" :total 12 :note "gift"}])}]}

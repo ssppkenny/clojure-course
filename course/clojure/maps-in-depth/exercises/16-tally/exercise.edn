@@ -1,0 +1,15 @@
+{:id :clojure/maps-tally
+ :title "Exercise 16: count with a map"
+ :checks
+ [{:name "counts words"
+   :expect {"to" 2 "be" 2 "or" 1 "not" 1}
+   :actual (tally ["to" "be" "or" "not" "to" "be"])}
+  {:name "an empty list"
+   :expect {}
+   :actual (tally [])}
+  {:name "one value many times"
+   :expect {:a 3}
+   :actual (tally [:a :a :a])}
+  {:name "works on characters of a string"
+   :expect {\a 2 \b 1}
+   :actual (tally "aba")}]}
