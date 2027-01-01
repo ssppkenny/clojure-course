@@ -1,0 +1,30 @@
+{:id :clojure/lazy-in-practice-all-rows
+ :title "Exercise 7: read page after page, only as needed"
+ :timeout-ms 5000
+ :checks
+ [{:name "all the rows of all the pages, in order"
+   :expect [1 2 3 4 5 6 7]
+   :actual (vec (all-rows (fn [n] (get [[1 2 3] [4 5 6] [7]] n []))))}
+  {:name "no pages at all"
+   :expect []
+   :actual (vec (all-rows (constantly [])))}
+  {:name "an endless source: take a part"
+   :expect [0 0 1 1 2]
+   :actual (vec (take 5 (all-rows (fn [n] [n n]))))}
+  {:name "two rows need only the first page (at most 3 fetches)"
+   :expect [[1 2] true]
+   :actual (let [calls (atom 0)
+                 fetch (fn [n] (swap! calls inc) (get [[1 2 3] [4 5 6] [7]] n []))]
+             [(vec (take 2 (all-rows fetch))) (<= @calls 3)])}
+  {:name "nothing is fetched until the sequence is read"
+   :expect 0
+   :actual (let [calls (atom 0)
+                 fetch (fn [n] (swap! calls inc) (get [[1 2 3]] n []))]
+             (all-rows fetch)
+             @calls)}
+  {:name "four rows of endless pages of 3 rows: at most 3 fetches, not 32"
+   :expect true
+   :actual (let [calls (atom 0)
+                 fetch (fn [n] (swap! calls inc) [n n n])]
+             (doall (take 4 (all-rows fetch)))
+             (<= @calls 3))}]}

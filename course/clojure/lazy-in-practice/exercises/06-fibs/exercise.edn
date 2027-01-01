@@ -1,0 +1,19 @@
+{:id :clojure/lazy-in-practice-fibs
+ :title "Exercise 6: an endless sequence, made by a function"
+ :timeout-ms 5000
+ :checks
+ [{:name "the first ten"
+   :expect [0 1 1 2 3 5 8 13 21 34]
+   :actual (vec (take 10 (fibs)))}
+  {:name "the first one is 0"
+   :expect 0
+   :actual (first (fibs))}
+  {:name "far away, without a stack overflow"
+   :expect 12586269025
+   :actual (nth (fibs) 50)}
+  {:name "each call gives a sequence that starts again"
+   :expect [[0 1 1] [0 1 1]]
+   :actual [(vec (take 3 (fibs))) (vec (take 3 (fibs)))]}
+  {:name "it is a lazy sequence, not a function result to call"
+   :expect true
+   :actual (sequential? (fibs))}]}

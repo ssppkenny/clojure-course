@@ -62,12 +62,20 @@ collection", the runners `into`, `transduce`, `sequence` and `eduction`, and the
 with many results, stopping early on an endless source, reading a file line by line, batching, flattening, counting with your
 own reducing function, and writing a step by hand. It has 16 exercises, and the Gym has a matching deck.
 
+## Lazy sequences in practice
+
+The lesson "Lazy Sequences: Patterns and Traps" (Part II, after the first lazy lesson) shows a lazy sequence as a recipe plus a memory,
+which functions are lazy and which are not, chunking, and how to force work on purpose. The patterns are generate-and-take,
+first match, `iterate` for simulation, `reductions`, sliding windows, `tree-seq`, and reading pages on demand. The traps are late
+errors, lost `binding`s, `with-open`, and a `def` that holds the head. It has 14 exercises (two of them fix a buggy function),
+and the Gym has a matching deck.
+
 ## The Gym
 
 `http://127.0.0.1:8080/gym` has short drills for remembering argument order. Each card names one function and asks for
 one call, typed from memory and run on the JVM. The decks group functions that order their arguments the same way:
 thing first, function first, number first, string first, pattern first, reference first, function builders, the
-exceptions, and decks on maps (one call for each job) and on transducers. A round is 10 cards, from one deck or mixed. **Enter** checks and then moves on, **Shift+Enter** makes a
+exceptions, and decks on maps (one call for each job), transducers and lazy sequences. A round is 10 cards, from one deck or mixed. **Enter** checks and then moves on, **Shift+Enter** makes a
 new line. A missed card comes back a few cards later; a right answer rests the card for 1, 3, 7, 21 and then 60 days.
 
 The cards are in `course/gym/`, one file per deck.

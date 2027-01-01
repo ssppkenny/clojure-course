@@ -1,0 +1,19 @@
+{:id :clojure/lazy-in-practice-first-over
+ :title "Exercise 1: find the first match"
+ :timeout-ms 5000
+ :checks
+ [{:name "first number over 10 in a vector"
+   :expect 12
+   :actual (first-over 10 [3 12 7 40])}
+  {:name "no match in a finite sequence gives nil"
+   :expect nil
+   :actual (first-over 100 [1 2 3])}
+  {:name "works on an endless sequence"
+   :expect 1024
+   :actual (first-over 1000 (iterate #(* 2 %) 1))}
+  {:name "an empty sequence"
+   :expect nil
+   :actual (first-over 0 [])}
+  {:name "the item itself must be over n, not equal to it"
+   :expect 6
+   :actual (first-over 5 [5 6 7])}]}

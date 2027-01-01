@@ -1,0 +1,19 @@
+{:id :clojure/lazy-in-practice-scaled-by
+ :title "Exercise 10: fix the binding that is gone"
+ :setup "(def ^:dynamic *scale* 1)"
+ :checks
+ [{:name "the numbers are scaled by the factor"
+   :expect [10 20]
+   :actual (vec (scaled-by 10 [1 2]))}
+  {:name "another factor"
+   :expect [3 6 9]
+   :actual (vec (scaled-by 3 [1 2 3]))}
+  {:name "an empty input"
+   :expect []
+   :actual (vec (scaled-by 5 []))}
+  {:name "the binding does not leak: *scale* is 1 again"
+   :expect 1
+   :actual (do (scaled-by 10 [1]) *scale*)}
+  {:name "many items (chunks)"
+   :expect 1000
+   :actual (reduce + (scaled-by 10 (repeat 100 1)))}]}

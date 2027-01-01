@@ -1,0 +1,21 @@
+{:id :clojure/lazy-in-practice-numbers-in
+ :title "Exercise 13: walk a nested structure"
+ :checks
+ [{:name "the numbers of a nested vector, in order"
+   :expect [1 2 3 4]
+   :actual (numbers-in [1 [2 [3 :x]] 4])}
+  {:name "an empty vector"
+   :expect []
+   :actual (numbers-in [])}
+  {:name "deep nesting"
+   :expect [5]
+   :actual (numbers-in [[[[5]]]])}
+  {:name "no numbers"
+   :expect []
+   :actual (numbers-in [:a "b" [:c]])}
+  {:name "a number on its own"
+   :expect [7]
+   :actual (numbers-in 7)}
+  {:name "decimals and negatives count as numbers"
+   :expect [1.5 -2]
+   :actual (numbers-in [[1.5] [[-2]]])}]}

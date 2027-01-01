@@ -1,0 +1,16 @@
+{:id :clojure/lazy-in-practice-converge
+ :title "Exercise 12: iterate until it settles"
+ :timeout-ms 5000
+ :checks
+ [{:name "halving settles just below the tolerance"
+   :expect 0.0009765625
+   :actual (converge #(/ % 2) 1.0 0.001)}
+  {:name "Newton's square root of 2"
+   :expect true
+   :actual (< (abs (- (converge #(/ (+ % (/ 2 %)) 2) 1.0 1e-9) (Math/sqrt 2))) 1e-6)}
+  {:name "a function that is already at rest"
+   :expect 5
+   :actual (converge identity 5 0.1)}
+  {:name "a cosine fixed point is near 0.739"
+   :expect true
+   :actual (< (abs (- (converge #(Math/cos %) 1.0 1e-10) 0.7390851332)) 1e-6)}]}

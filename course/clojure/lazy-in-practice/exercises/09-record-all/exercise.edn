@@ -1,0 +1,19 @@
+{:id :clojure/lazy-in-practice-record-all
+ :title "Exercise 9: fix the function that does nothing"
+ :setup "(def seen (atom []))\n(defn record! [x] (swap! seen conj x) x)"
+ :checks
+ [{:name "every item is recorded as soon as the function returns"
+   :expect [1 2 3]
+   :actual (do (reset! seen []) (record-all [1 2 3]) @seen)}
+  {:name "also for more than 32 items (chunks)"
+   :expect 100
+   :actual (do (reset! seen []) (record-all (range 100)) (count @seen))}
+  {:name "nothing is recorded twice"
+   :expect [1 2]
+   :actual (do (reset! seen []) (record-all [1 2]) @seen)}
+  {:name "the results of record! are returned, as a vector"
+   :expect [true [:a :b]]
+   :actual (let [r (record-all [:a :b])] [(vector? r) r])}
+  {:name "an empty input records nothing"
+   :expect [[] []]
+   :actual (do (reset! seen []) [(record-all []) @seen])}]}

@@ -1,0 +1,19 @@
+{:id :clojure/lazy-in-practice-collatz-path
+ :title "Exercise 2: run a process forward until it ends"
+ :setup "(defn collatz [n] (if (even? n) (/ n 2) (inc (* 3 n))))"
+ :checks
+ [{:name "the path of 6, ending with 1"
+   :expect [6 3 10 5 16 8 4 2 1]
+   :actual (collatz-path 6)}
+  {:name "a power of two goes straight down"
+   :expect [8 4 2 1]
+   :actual (collatz-path 8)}
+  {:name "1 is already the end"
+   :expect [1]
+   :actual (collatz-path 1)}
+  {:name "a longer path"
+   :expect 112
+   :actual (count (collatz-path 27))}
+  {:name "the result is a vector"
+   :expect true
+   :actual (vector? (collatz-path 3))}]}

@@ -353,7 +353,7 @@ card really drills the order.
 
 ### Structural editing drill
 
-A Gym deck with `:kind :keys` (`course/gym/13-structural-editing.edn`) is played in the browser instead of being run as
+A Gym deck with `:kind :keys` (`course/gym/14-structural-editing.edn`) is played in the browser instead of being run as
 code. A card is `{:id :task :before :after :commands}`: `:before` and `:after` are text with `|` for the cursor, and
 `:commands` are the names of the editing commands that reach `:after`, in order. `resources/public/paredit.js` is a small
 engine (a bracket-aware reader, then slurp, barf, splice, raise, split, join, kill, wrap and move over forms) with the

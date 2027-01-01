@@ -1,0 +1,18 @@
+{:id :clojure/lazy-in-practice-safe-inverses
+ :title "Exercise 8: catch an error where it happens"
+ :checks
+ [{:name "inverses, and :div-by-zero for 0"
+   :expect [1 1/2 :div-by-zero]
+   :actual (safe-inverses [1 2 0])}
+  {:name "several zeros"
+   :expect [:div-by-zero :div-by-zero]
+   :actual (safe-inverses [0 0])}
+  {:name "an empty vector"
+   :expect []
+   :actual (safe-inverses [])}
+  {:name "a failing item does not stop the others"
+   :expect [:div-by-zero 1/4]
+   :actual (safe-inverses [0 4])}
+  {:name "the result is a vector, with all the work already done"
+   :expect true
+   :actual (vector? (safe-inverses [1 2 3]))}]}

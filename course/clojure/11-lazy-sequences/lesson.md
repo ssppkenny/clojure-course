@@ -144,6 +144,8 @@ reads once, look for a name that still refers to the head.
 
 ## Summary
 
+*The next lesson, [Lazy Sequences: Patterns and Traps](/lesson/clojure/lazy-in-practice), covers chunking, forcing, use-case patterns and the traps in more depth.*
+
 - A lazy sequence computes its items when they are asked for. Infinite ones (`repeat`, `cycle`, `iterate`,
   `range` with no end) are fine as long as you `take` a finite part.
 - `map`, `filter` and friends are lazy, so pipelines on infinite sources work.

@@ -1,0 +1,18 @@
+{:id :clojure/lazy-in-practice-moving-average
+ :title "Exercise 4: a sliding window"
+ :checks
+ [{:name "windows of 3"
+   :expect [2.0 3.0 4.0]
+   :actual (moving-average 3 [1 2 3 4 5])}
+  {:name "windows of 2"
+   :expect [1.5 2.5]
+   :actual (moving-average 2 [1 2 3])}
+  {:name "a window of 1 is the numbers themselves"
+   :expect [4.0 6.0]
+   :actual (moving-average 1 [4 6])}
+  {:name "fewer items than the window: nothing"
+   :expect []
+   :actual (moving-average 5 [1 2])}
+  {:name "the result is a vector"
+   :expect true
+   :actual (vector? (moving-average 2 [1 2 3]))}]}

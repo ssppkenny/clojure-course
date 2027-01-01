@@ -1,0 +1,22 @@
+{:id :clojure/lazy-in-practice-days-to-reach
+ :title "Exercise 14: combine running totals with a search"
+ :timeout-ms 5000
+ :checks
+ [{:name "the day the total reaches the goal, counted from 1"
+   :expect 3
+   :actual (days-to-reach 10 [4 4 4])}
+  {:name "exactly on the goal counts"
+   :expect 2
+   :actual (days-to-reach 8 [4 4 4])}
+  {:name "an endless source"
+   :expect 5
+   :actual (days-to-reach 30 (repeat 7))}
+  {:name "never reached in a finite sequence: nil"
+   :expect nil
+   :actual (days-to-reach 100 [4 4 4])}
+  {:name "no days at all: nil"
+   :expect nil
+   :actual (days-to-reach 5 [])}
+  {:name "reached on the first day"
+   :expect 1
+   :actual (days-to-reach 3 [10 1])}]}

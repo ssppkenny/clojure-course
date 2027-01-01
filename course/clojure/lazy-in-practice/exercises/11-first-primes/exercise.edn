@@ -1,0 +1,20 @@
+{:id :clojure/lazy-in-practice-first-primes
+ :title "Exercise 11: generate, filter, take"
+ :timeout-ms 5000
+ :setup "(defn prime? [n] (and (> n 1) (not-any? #(zero? (mod n %)) (take-while #(<= (* % %) n) (iterate inc 2)))))"
+ :checks
+ [{:name "the first ten primes"
+   :expect [2 3 5 7 11 13 17 19 23 29]
+   :actual (first-primes 10)}
+  {:name "none"
+   :expect []
+   :actual (first-primes 0)}
+  {:name "one"
+   :expect [2]
+   :actual (first-primes 1)}
+  {:name "a bigger one: the 100th prime is 541"
+   :expect 541
+   :actual (last (first-primes 100))}
+  {:name "the result is a vector"
+   :expect true
+   :actual (vector? (first-primes 3))}]}

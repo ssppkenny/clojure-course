@@ -1,0 +1,18 @@
+{:id :clojure/lazy-in-practice-diffs
+ :title "Exercise 5: each item against the one before"
+ :checks
+ [{:name "differences of neighbours"
+   :expect [3 5 7]
+   :actual (diffs [1 4 9 16])}
+  {:name "going down gives negative numbers"
+   :expect [-2 -3]
+   :actual (diffs [10 8 5])}
+  {:name "one item: no neighbours"
+   :expect []
+   :actual (diffs [5])}
+  {:name "no items"
+   :expect []
+   :actual (diffs [])}
+  {:name "the result is a vector"
+   :expect true
+   :actual (vector? (diffs [1 2 3]))}]}
