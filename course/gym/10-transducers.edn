@@ -37,11 +37,6 @@
    :given "(def xs [1 2 3])"
    :answer "(sequence (map inc) xs)"
    :sig "(sequence step coll)"}
-  {:id "eduction" :fn reduce
-   :task "Add up `(map :total)` over `orders`, by giving `reduce` an `eduction` as its collection."
-   :given "(def orders [{:total 12} {:total 5} {:total 8}])"
-   :answer "(reduce + (eduction (map :total) orders))"
-   :sig "(eduction step coll)"}
   {:id "partition-all" :fn into
    :task "Cut `xs` into vectors of 2 items (the last may be shorter), with a transducer."
    :given "(def xs [1 2 3 4 5])"

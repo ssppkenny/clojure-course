@@ -76,9 +76,9 @@ order you would write in `->>`. So **read a `comp` of transducers from left to r
 In the first, the numbers become `2 3 4 5` and then the even ones are kept. In the second, the even ones (`2 4`) are
 kept first and then made bigger.
 
-## The runners: into, transduce, sequence, eduction
+## The runners: into, transduce, sequence
 
-There are four runners you will use. They differ in **what comes out**. The step (`xf`) always comes **before** the
+There are three runners you will use. They differ in **what comes out**. The step (`xf`) always comes **before** the
 source of the items.
 
 | Runner | Shape | What you get |
@@ -86,14 +86,11 @@ source of the items.
 | `into` | `(into to xf from)` | a collection of the same kind as `to` |
 | `transduce` | `(transduce xf f coll)` or `(transduce xf f init coll)` | whatever the function `f` builds, often one number |
 | `sequence` | `(sequence xf coll)` | a lazy sequence |
-| `eduction` | `(eduction xf coll)` | the pipeline and its source in one value; the work is done at each read |
 
 ```clojure
 (transduce (map :total) + orders)                 ; => 25
 (transduce (map :total) + 100 orders)             ; => 125
 (sequence (map inc) [1 2 3])                      ; => (2 3 4)
-(vec (eduction (filter even?) (map inc) [1 2 3])) ; => [3]
-(reduce + (eduction (map :total) orders))         ; => 25
 ```
 
 `transduce` is `reduce` with a step in front: `(transduce xf f init coll)` is like `(reduce f init coll)`, with
@@ -104,72 +101,6 @@ every item first passed through `xf`. Without `init` it starts from `(f)`, the c
 (transduce (map inc) conj [1 2 3])                ; => [2 3 4]
 (transduce (filter odd?) max 0 [1 5 3])           ; => 5
 ```
-
-### Eduction: a pipeline you can hand around
-
-The other three runners **do the work and give you the result**. `eduction` does **not** do the work. It gives you
-the **pipeline and its source, packed together in one value**, and the work happens later, each time someone reads
-it. Think of a **recipe card clipped to a bag of ingredients**:
-
-- a **vector** is the finished meal, kept on the table: you can eat from it as often as you like;
-- a lazy **`sequence`** is a meal that is cooked as you eat, and then kept: cooked once, remembered;
-- an **`eduction`** is the card and the bag. Nothing is cooked or kept. **Every time you ask for the food, it is
-  cooked again from the bag.**
-
-The next lines count how often the function inside the pipeline is called. A lazy `map` remembers its results,
-so two reads cost three calls. An eduction cooks again, so two reads cost six:
-
-```clojure
-(def calls (atom 0))
-(defn counted [x] (swap! calls inc) x)
-(def remembered (map counted [1 2 3]))
-(def cooked-again (eduction (map counted) [1 2 3]))
-(reset! calls 0)
-(reduce + remembered)                ; => 6
-(reduce + remembered)                ; => 6
-@calls                               ; => 3
-(reset! calls 0)
-(reduce + cooked-again)              ; => 6
-(reduce + cooked-again)              ; => 6
-@calls                               ; => 6
-```
-
-**Why would you want that?** For two reasons. First, **nothing is stored**: no vector, no cache of results, so a
-big pipeline that is read **once** uses no extra memory. Second, it is a **value you can return from a function or
-pass to another function**, with the steps already attached. The reader then chooses the result, just as with any
-transducer:
-
-```clojure
-(defn paid-totals [orders] (eduction (filter :paid?) (map :total) orders))
-(reduce + (paid-totals orders))      ; => 20
-(into [] (paid-totals orders))       ; => [12 8]
-(reduce max 0 (paid-totals orders))  ; => 12
-```
-
-`paid-totals` does not decide whether you want a sum, a vector or the biggest. It says only **what the items are**.
-
-**When to use which:**
-
-| I will ... | Use |
-|---|---|
-| read it **once**, and it is big | `eduction`: no storage |
-| read it **many times** and the steps are slow | `(into [] ...)`: do it once, keep the vector |
-| read only **a few items** from it, as they are needed | `sequence`: lazy, and it remembers |
-| need the **count**, or `get`, or to look at it in the REPL | `(into [] ...)` first |
-
-**What accepts an eduction.** An eduction can be read like a collection, and most functions accept it: `reduce`,
-`transduce`, `into`, `run!`, `doseq`, `vec`, `set`, `first`, `last`, `nth`, `some`, `every?`, `apply`, `sort`,
-`frequencies`, `group-by`, and plain `map`, `filter` and `take`. The ones that take the whole thing at once
-(`reduce`, `transduce`, `into`, `run!`) are the best fit, because they read it directly without making a
-sequence. Three things do **not** work as you might expect:
-
-- `(count an-eduction)` throws an `UnsupportedOperationException`, because the size is not known without cooking
-  it. Use `(count (into [] an-eduction))`.
-- `(get an-eduction 1)` gives `nil`: it is not a vector.
-- Printing it with `str` gives an object name. `pr-str` or the REPL shows `(2 4 6)`.
-
-The name is not a typo for "reduction". It comes from *educe*, to draw out: an eduction **draws its results out
-of the source** when something reads it. (`reduce`, `reductions` and `transduce` are different functions.)
 
 ### Maps too: into {}
 
@@ -401,8 +332,8 @@ so that every run starts fresh:
 - `(map f)`, `(filter p)`, `(take n)` with **no collection** are **steps**. A step works on one item at a time and
   does not know its source or its result.
 - `comp` joins steps; the items flow **left to right**.
-- Run a pipeline with `(into to xf from)`, `(transduce xf f init coll)`, `(sequence xf coll)` or
-  `(eduction xf coll)`. The step always comes before the source.
+- Run a pipeline with `(into to xf from)`, `(transduce xf f init coll)` or `(sequence xf coll)`.
+  The step always comes before the source.
 - The same steps work on vectors, lines of a file, endless sequences and channels, and can end in a vector, a set,
   a map, a number or a string.
 - `take`, `take-while` and `halt-when` stop the run early.

@@ -58,7 +58,7 @@ at a time, and the last one combines them. The Gym has a matching deck, "Maps: o
 ## Transducers
 
 The lesson "Transducers: One Pipeline, Many Uses" (Part II, after the maps lesson) explains a step as "a collection function without the
-collection", the runners `into`, `transduce`, `sequence` and `eduction`, and the order of `comp`. It shows the patterns: one recipe
+collection", the runners `into`, `transduce` and `sequence`, and the order of `comp`. It shows the patterns: one recipe
 with many results, stopping early on an endless source, reading a file line by line, batching, flattening, counting with your
 own reducing function, and writing a step by hand. It has 16 exercises, and the Gym has a matching deck.
 
