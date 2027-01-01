@@ -1,0 +1,16 @@
+{:id :clojure/core-async-in-use-await-callback
+ :title "Exercise 2: a callback as a plain value"
+ :timeout-ms 5000
+ :checks
+ [{:name "a callback that runs at once"
+   :expect 42
+   :actual (await-callback (fn [cb] (cb 42)) 500)}
+  {:name "a callback that runs later, on another thread"
+   :expect :late
+   :actual (await-callback (fn [cb] (future (Thread/sleep 50) (cb :late))) 1000)}
+  {:name "a callback that never runs gives :timed-out"
+   :expect :timed-out
+   :actual (await-callback (fn [cb] nil) 100)}
+  {:name "a falsey value still counts as an answer"
+   :expect nil
+   :actual (await-callback (fn [cb] (cb nil)) 500)}]}

@@ -1,0 +1,21 @@
+{:id :clojure/core-async-in-use-run-chain-errors
+ :title "Exercise 6: errors travel back up the stack"
+ :setup "(defn step [k] {:name k :enter (fn [ctx] (update ctx :trace conj (keyword (str (name k) \"-in\")))) :leave (fn [ctx] (update ctx :trace conj (keyword (str (name k) \"-out\")))) :error (fn [ctx] (-> ctx (dissoc :error) (update :trace conj (keyword (str (name k) \"-recovered\")))))}) (def boom {:name :boom :enter (fn [ctx] (throw (ex-info \"boom\" {})))}) (def plain (fn [k] (dissoc (step k) :error)))"
+ :checks
+ [{:name "without errors it works as before"
+   :expect {:trace [:a-in :b-in :b-out :a-out]}
+   :actual (run-chain [(step :a) (step :b)] {:trace []})}
+  {:name "an error stops going down, and the error handler recovers"
+   :expect {:trace [:a-in :b-in :a-recovered]}
+   :actual (run-chain [(step :a) (plain :b) boom (plain :never)] {:trace []})}
+  {:name "an unhandled error stays in the context as :error"
+   :expect {:trace [:a-in :b-in] :error "boom"}
+   :actual (run-chain [(plain :a) (plain :b) boom] {:trace []})}
+  {:name "after a recovery the outer :leave functions run again"
+   :expect {:trace [:z-in :a-in :a-recovered :z-out]}
+   :actual (run-chain [(plain :z) (step :a) boom] {:trace []})}
+  {:name "the interceptor that threw gets its own :error function called first"
+   :expect {:trace [:z-in :c-recovered :z-out]}
+   :actual (run-chain [(plain :z)
+                       (assoc boom :error (fn [ctx] (-> ctx (dissoc :error) (update :trace conj :c-recovered))))]
+                      {:trace []})}]}

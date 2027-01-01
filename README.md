@@ -70,6 +70,15 @@ first match, `iterate` for simulation, `reductions`, sliding windows, `tree-seq`
 errors, lost `binding`s, `with-open`, and a `def` that holds the head. It has 14 exercises (two of them fix a buggy function),
 and the Gym has a matching deck.
 
+## core.async in use
+
+The lesson "core.async in Use: Patterns and a Pure Core" (Part III, after the core.async lesson) is built from the ideas of the
+talk "Core.Async in Use" by Timothy Baldridge; the text and exercises are original. It asks when to use channels and how little
+of a program should touch them. It shows the smells (a hand-written loop, callbacks turned into channels, asynchrony that spreads
+to every function) and five patterns: do not be asynchronous, one callback with a transducer and a reducing function, components
+that declare their data needs, the call stack as a vector of interceptors, and a graph of pure nodes. It has 11 exercises, and the
+Gym has no deck for it because the exercises are about design, not argument order.
+
 ## The Gym
 
 `http://127.0.0.1:8080/gym` has short drills for remembering argument order. Each card names one function and asks for

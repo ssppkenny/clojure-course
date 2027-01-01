@@ -1,0 +1,15 @@
+{:id :clojure/core-async-in-use-feeders
+ :title "Exercise 10: a graph that answers questions about itself"
+ :checks
+ [{:name "two nodes feed :d"
+   :expect #{:b :c}
+   :actual (feeders {:in [:a] :a [:b :c] :b [:d] :c [:d] :d [:out]} :d)}
+  {:name "one node feeds :a, and it is the input"
+   :expect #{:in}
+   :actual (feeders {:in [:a] :a [:b :c] :b [:d] :c [:d] :d [:out]} :a)}
+  {:name "the output is fed by the last node"
+   :expect #{:d}
+   :actual (feeders {:in [:a] :a [:b :c] :b [:d] :c [:d] :d [:out]} :out)}
+  {:name "nothing feeds a node that is not connected"
+   :expect #{}
+   :actual (feeders {:in [:a] :a [:out]} :zzz)}]}

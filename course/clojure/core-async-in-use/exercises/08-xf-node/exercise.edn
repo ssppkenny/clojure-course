@@ -1,0 +1,21 @@
+{:id :clojure/core-async-in-use-xf-node
+ :title "Exercise 8: a transducer as a graph node"
+ :checks
+ [{:name "a filter node passes matching messages on"
+   :expect [nil [2]]
+   :actual ((:step (xf->node (filter even?))) nil 2)}
+  {:name "a filter node sends nothing for the others"
+   :expect [nil []]
+   :actual ((:step (xf->node (filter even?))) nil 3)}
+  {:name "a map node sends one message"
+   :expect [nil [11]]
+   :actual ((:step (xf->node (map #(+ % 10)))) nil 1)}
+  {:name "a mapcat node can send several"
+   :expect [nil [1 1 1]]
+   :actual ((:step (xf->node (mapcat #(repeat 3 %)))) nil 1)}
+  {:name "the state is handed back unchanged"
+   :expect [{:a 1} [2]]
+   :actual ((:step (xf->node (map inc))) {:a 1} 1)}
+  {:name ":init gives the starting state"
+   :expect nil
+   :actual ((:init (xf->node (map inc))))}]}

@@ -1,0 +1,27 @@
+{:id :clojure/core-async-in-use-run-chain-async
+ :title "Exercise 7: waiting in one place"
+ :setup "(require '[clojure.core.async :as a :refer [chan close! timeout go go-loop <! >!]]) (require '[clojure-course.worker :refer [takes-within]]) (defn chan? [x] (instance? clojure.core.async.impl.channels.ManyToManyChannel x)) (defn note [k] (fn [ctx] (update ctx :trace conj k))) (defn later [k] (fn [ctx] (go (<! (timeout 30)) (update ctx :trace conj k))))"
+ :timeout-ms 5000
+ :checks
+ [{:name "only synchronous steps: same result as run-chain"
+   :expect {:trace [:a-in :b-in :b-out :a-out]}
+   :actual (takes-within
+            (run-chain-async [{:enter (note :a-in) :leave (note :a-out)}
+                              {:enter (note :b-in) :leave (note :b-out)}]
+                             {:trace []}))}
+  {:name "a step that returns a channel is waited for"
+   :expect {:trace [:a-in :b-in :b-out :a-out]}
+   :actual (takes-within
+            (run-chain-async [{:enter (note :a-in) :leave (later :a-out)}
+                              {:enter (later :b-in) :leave (note :b-out)}]
+                             {:trace []}))}
+  {:name "the order is still down, then back up"
+   :expect {:trace [:1-in :2-in :3-in :3-out :2-out :1-out]}
+   :actual (takes-within
+            (run-chain-async (for [k [:1 :2 :3]]
+                               {:enter (later (keyword (str (name k) "-in")))
+                                :leave (later (keyword (str (name k) "-out")))})
+                             {:trace []}))}
+  {:name "returns a channel"
+   :expect true
+   :actual (chan? (run-chain-async [] {}))}]}

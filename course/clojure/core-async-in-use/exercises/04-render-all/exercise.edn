@@ -1,0 +1,25 @@
+{:id :clojure/core-async-in-use-render-all
+ :title "Exercise 4: components that only declare what they need"
+ :setup "(def user-card {:query (fn [{:keys [id]}] [[:user id]]) :render (fn [{:keys [id]} data] [:p (get data [:user id])])}) (def total-card {:query (fn [_] [[:total] [:user 1]]) :render (fn [_ data] [:b (get data [:total])])})"
+ :checks
+ [{:name "renders every component with its data"
+   :expect [[:p "Ann"] [:b 2] [:p "Bob"]]
+   :actual (render-all [[user-card {:id 1}] [total-card {}] [user-card {:id 2}]]
+                       (fn [qs] {[:user 1] "Ann" [:user 2] "Bob" [:total] 2}))}
+  {:name "asks for all the data in ONE call"
+   :expect 1
+   :actual (let [calls (atom 0)]
+             (render-all [[user-card {:id 1}] [user-card {:id 2}]]
+                         (fn [qs] (swap! calls inc) {[:user 1] "Ann" [:user 2] "Bob"}))
+             @calls)}
+  {:name "the queries are joined, without repeats, in order"
+   :expect [[:user 1] [:total] [:user 2]]
+   :actual (let [seen (atom nil)]
+             (render-all [[user-card {:id 1}] [total-card {}] [user-card {:id 2}]]
+                         (fn [qs] (reset! seen qs) {}))
+             @seen)}
+  {:name "no components, no request data"
+   :expect [[] []]
+   :actual (let [seen (atom :none)
+                 out (render-all [] (fn [qs] (reset! seen qs) {}))]
+             [out @seen])}]}

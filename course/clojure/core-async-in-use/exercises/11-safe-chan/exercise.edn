@@ -1,0 +1,20 @@
+{:id :clojure/core-async-in-use-safe-chan
+ :title "Exercise 11: errors inside a channel's transducer"
+ :setup "(require '[clojure.core.async :as a :refer [chan close! go go-loop <! >!]]) (require '[clojure-course.worker :refer [takes-within]])"
+ :timeout-ms 5000
+ :checks
+ [{:name "good values pass through the transducer"
+   :expect [2 3]
+   :actual (let [c (safe-chan 5 (map inc))]
+             (a/onto-chan!! c [1 2])
+             (takes-within (a/into [] c) 2000))}
+  {:name "an exception becomes an {:error message} value"
+   :expect [2 {:error "Divide by zero"} 5]
+   :actual (let [c (safe-chan 10 (map #(/ 10 %)))]
+             (a/onto-chan!! c [5 0 2])
+             (takes-within (a/into [] c) 2000))}
+  {:name "the channel keeps working after an error"
+   :expect [{:error "Divide by zero"} {:error "Divide by zero"} 10]
+   :actual (let [c (safe-chan 10 (map #(/ 10 %)))]
+             (a/onto-chan!! c [0 0 1])
+             (takes-within (a/into [] c) 2000))}]}

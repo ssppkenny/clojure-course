@@ -1,0 +1,29 @@
+{:id :clojure/core-async-in-use-run-graph
+ :title "Exercise 9: running a graph of pure nodes"
+ :setup "(defn xf->node [xf] {:init (fn [] nil) :step (fn [state msg] [state (into [] xf [msg])])}) (def distinct-node {:init (fn [] #{}) :step (fn [seen msg] (if (seen msg) [seen []] [(conj seen msg) [msg]]))})"
+ :checks
+ [{:name "a line of nodes"
+   :expect [1 4 9]
+   :actual (run-graph {:dedupe distinct-node
+                       :square (xf->node (map #(* % %)))}
+                      {:in [:dedupe] :dedupe [:square] :square [:out]}
+                      [1 2 2 3 1])}
+  {:name "a node keeps its own state between messages"
+   :expect [1 2 3]
+   :actual (run-graph {:dedupe distinct-node}
+                      {:in [:dedupe] :dedupe [:out]}
+                      [1 1 2 1 3 2])}
+  {:name "one node feeds two nodes"
+   :expect [1 2 3 4]
+   :actual (run-graph {:even (xf->node (filter even?))
+                       :odd (xf->node (filter odd?))}
+                      {:in [:even :odd] :even [:out] :odd [:out]}
+                      [1 2 3 4])}
+  {:name "a node can send several messages"
+   :expect [1 1 2 2]
+   :actual (run-graph {:twice (xf->node (mapcat (fn [x] [x x])))}
+                      {:in [:twice] :twice [:out]}
+                      [1 2])}
+  {:name "no messages, no output"
+   :expect []
+   :actual (run-graph {:n (xf->node (map inc))} {:in [:n] :n [:out]} [])}]}

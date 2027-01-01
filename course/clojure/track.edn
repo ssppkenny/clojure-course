@@ -13,7 +13,7 @@
              "maps-in-depth" "transducers" "13-records-and-protocols" "multimethods" "14-tests" "15-spec" "domain-modeling"]}
   {:title "Part III: Clojure and the wider world"
    :lessons ["16-interoperating-with-java" "17-threads-promises-and-futures" "18-state"
-             "core-async" "components"]}
+             "core-async" "core-async-in-use" "components"]}
   {:title "Part IV: The language itself"
    :lessons ["19-read-and-eval" "20-macros" "performance" "21-conclusion"]}
   {:title "Part V: Working with data"

@@ -1,0 +1,19 @@
+{:id :clojure/core-async-in-use-rebatcher
+ :title "Exercise 1: rebatching without a loop"
+ :setup "(require '[clojure.core.async :as a :refer [chan close! go go-loop <! >!]]) (require '[clojure-course.worker :refer [takes-within]])"
+ :timeout-ms 5000
+ :checks
+ [{:name "uneven chunks become chunks of 3"
+   :expect [[1 2 3] [4 5 6] [7]]
+   :actual (into [] (rebatcher 3) [[1 2] [3] [4 5 6 7]])}
+  {:name "nothing in, nothing out"
+   :expect []
+   :actual (into [] (rebatcher 3) [])}
+  {:name "chunks of 1"
+   :expect [[1] [2] [3]]
+   :actual (into [] (rebatcher 1) [[1 2] [3]])}
+  {:name "works as the transducer of a channel"
+   :expect [[1 2] [3 4] [5]]
+   :actual (let [c (chan 5 (rebatcher 2))]
+             (a/onto-chan!! c [[1] [2 3 4] [5]])
+             (takes-within (a/into [] c) 2000))}]}

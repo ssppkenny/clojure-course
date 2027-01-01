@@ -1,0 +1,22 @@
+{:id :clojure/core-async-in-use-run-chain
+ :title "Exercise 5: the call stack as data"
+ :setup "(defn step [k] {:name k :enter (fn [ctx] (update ctx :trace conj (keyword (str (name k) \"-in\")))) :leave (fn [ctx] (update ctx :trace conj (keyword (str (name k) \"-out\"))))})"
+ :checks
+ [{:name "down with :enter, back up with :leave"
+   :expect {:trace [:a-in :b-in :c-in :c-out :b-out :a-out]}
+   :actual (run-chain [(step :a) (step :b) (step :c)] {:trace []})}
+  {:name "an interceptor may have only one of the two functions"
+   :expect {:trace [:a-in :x :a-out]}
+   :actual (run-chain [(step :a)
+                       {:name :x :leave (fn [ctx] (update ctx :trace conj :x))}]
+                      {:trace []})}
+  {:name "the example chain from the lesson"
+   :expect {:params {:id 7} :response "{:user 7}"}
+   :actual (run-chain
+            [{:name :params :enter (fn [ctx] (assoc ctx :params {:id 7}))}
+             {:name :json :leave (fn [ctx] (update ctx :response pr-str))}
+             {:name :handler :enter (fn [ctx] (assoc ctx :response {:user (get-in ctx [:params :id])}))}]
+            {})}
+  {:name "an empty chain returns the context"
+   :expect {:a 1}
+   :actual (run-chain [] {:a 1})}]}

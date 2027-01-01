@@ -1,0 +1,26 @@
+{:id :clojure/core-async-in-use-collect-all
+ :title "Exercise 3: one callback, stop early, errors as a value"
+ :setup "(declare collect-all) (defn fake-pages [index callback] (callback (if (< index 4) (vec (range (* 5 index) (* 5 (inc index)))) []))) (defn run-collect [fetch xf rf init] (let [p (promise) calls (atom 0)] (collect-all fetch xf rf init (fn [r] (swap! calls inc) (deliver p r))) [(deref p 1000 :timed-out) @calls]))"
+ :timeout-ms 5000
+ :checks
+ [{:name "filters and maps the items of all the pages"
+   :expect [[1 3 5 7 9 11 13 15 17 19] 1]
+   :actual (run-collect fake-pages (comp (filter even?) (map inc)) conj [])}
+  {:name "stops fetching as soon as take is satisfied"
+   :expect [[0 1 2 3 4 5 6] 2]
+   :actual (let [fetched (atom 0)
+                 fetch (fn [i cb] (swap! fetched inc) (fake-pages i cb))
+                 r (run-collect fetch (take 7) conj [])]
+             [(first r) @fetched])}
+  {:name "the callback runs once, also after stopping early"
+   :expect 1
+   :actual (second (run-collect fake-pages (take 3) conj []))}
+  {:name "an exception in the steps becomes {:error message}"
+   :expect [{:error "Divide by zero"} 1]
+   :actual (run-collect fake-pages (map #(/ 10 %)) conj [])}
+  {:name "a failed fetch becomes {:error message}"
+   :expect [{:error "network down"} 1]
+   :actual (run-collect (fn [i cb] (if (= i 1)
+                                     (cb (ex-info "network down" {}))
+                                     (fake-pages i cb)))
+                        (map identity) conj [])}]}
