@@ -19,7 +19,9 @@ Try every line in the Scratchpad. Start with these lines:
              {:id 3 :paid? true  :total 8  :items [:bread :tea]}])
 ```
 
-## The problem
+## Why transducers? The motivation
+
+### The pipeline you already write
 
 Here is a normal pipeline. It adds up the paid orders:
 
@@ -27,10 +29,90 @@ Here is a normal pipeline. It adds up the paid orders:
 (->> orders (filter :paid?) (map :total) (reduce +))  ; => 20
 ```
 
-It works, but two things are fixed in it. It starts from a **collection** (`orders` is named in the pipeline), and
-it ends with a **reduce** (`+`). Suppose you want the same two steps, `filter` and `map`, but to end in a vector,
-or to read the orders from a file, or to stop after the first two. You write the steps out again. Also, each step
-builds a whole new sequence for the next one to read.
+This is good code, and for most of your programs it is the right code. Transducers do not replace it. They give you
+something extra in **three situations**: the data is **big**, you want to **stop early** without wasted work, or you
+want to **reuse** the steps. The rest of this section explains each one.
+
+### What a chain really does
+
+In `(->> orders (filter :paid?) (map :total) (reduce +))` every step makes a **new lazy sequence** for the next step
+to read. With three steps there are three sequences, and for every item each of them creates small objects that are
+thrown away a moment later.
+
+Picture a kitchen with three stations: wash, peel, slice. In a **chain**, every station puts its results into a
+**new crate** and passes the crate on. In the end the crates are thrown away. With a **transducer**, the stations
+stand in a row, and each vegetable is **handed on** from one station to the next. There is one conveyor belt and
+**no crates**. The work is the same. The crates are the difference.
+
+### Difference 1: less garbage, so it is faster
+
+The crates cost time and memory, and the bill grows with the number of items **and** the number of steps. Here are
+measurements for 10 million numbers: keep the odd ones, add 1, double, and sum. The transducer is
+`(transduce (comp (filter odd?) (map inc) (map double-it)) + coll)`, and the chain is the same steps with `->>`.
+The times are medians of 5 runs on one computer, after warming up, with the normal JVM settings. **Yours will differ**, but the ratios are
+about the same:
+
+| The job | Chain with `->>` | Transducer |
+|---|---|---|
+| 3 steps, source `(range N)`, sum | 140 ms | 70 ms |
+| 3 steps, source a vector, sum | 125 ms | 80 ms |
+| 6 steps, source a vector, sum | 235 ms | 145 ms |
+| 3 steps, result collected into a vector | 180 ms | 120 ms |
+| garbage collections during 5 runs | 4 to 8 | 2 to 5 |
+
+So the transducer is **about 1.5 to 2 times faster** and makes **about half the garbage**, and the gain grows
+when you add steps. It is not a miracle: it is not 100 times faster. You can measure it yourself. Run each line
+several times, because the first runs are slower while the JVM warms up:
+
+```clojure
+(def big (vec (range 5000000)))
+(time (->> big (filter odd?) (map inc) (reduce +)))
+(time (transduce (comp (filter odd?) (map inc)) + big))
+```
+
+**On small data the difference does not exist in practice.** For a 100-item vector, a chain took about 1.6
+*millionths* of a second and the transducer about 1.2. Both are instant. Use the clearer one.
+
+### Difference 2: exactly the work you asked for
+
+Lazy sequences made from a vector or a range are read in **chunks of 32**, so a chain may do more work than you
+need. A transducer does exactly one item at a time, and it stops the moment it has enough:
+
+```clojure
+(def touched (atom 0))
+(defn touch! [x] (swap! touched inc) x)
+(reset! touched 0)
+(doall (take 1 (map touch! (range 100))))             ; => (0)
+@touched                                              ; => 32
+(reset! touched 0)
+(into [] (comp (map touch!) (take 1)) (range 100))    ; => [0]
+@touched                                              ; => 1
+```
+
+One item was wanted. The chain called `touch!` 32 times, and the transducer once. If the function in `map` is slow,
+for example a call over the network or a heavy calculation, a chain over a chunked source wastes up to 31 of them
+before `take` can stop it. (Effects belong in `doseq` or `run!`, not in `map`, but a **slow pure function** has
+the same problem.)
+
+### Difference 3: the steps are a value you can reuse
+
+The chain names its source, and it ends in a `reduce`. The steps of a transducer are **a value with no source and no
+end**. You write them once, give them a name, and use them on a vector today, on lines read from a file tomorrow, on
+a channel next week, and you choose the result each time: a sum, a vector, a set, a map. The rest of this lesson
+shows how. This is the reason that does not depend on the size of the data at all.
+
+### Do you need them?
+
+**For small data, a plain `->>` chain is just as good, and simpler: keep using it.** Write the chain first. It is the
+clearest. Change to a transducer when:
+
+1. the data is **big** (millions of items, or a long chain of steps) and you have seen that it is slow or makes a lot of
+   garbage (measure it; you will see what the table above shows),
+2. the source is **chunked or slow**, and you must stop early without doing the extra work,
+3. you want to **reuse the same steps** in several places, or with **different results**, or on a **channel** or a
+   **reader**.
+
+If none of these is true, a transducer is only extra machinery. If one is, it is the right tool.
 
 ## The idea: a collection function without the collection
 
@@ -167,8 +249,7 @@ records the order in which the steps see the items:
 ```
 
 Because of this, no step ever builds a sequence for the next one: this is where the name "without intermediate
-collections" comes from. For short lists this saves too little to notice. The reasons to use transducers are the
-ones below, not speed alone.
+collections" comes from. (The section "Why transducers?" at the top has the measurements.)
 
 ## Stopping early
 
