@@ -106,7 +106,9 @@ every item first passed through `xf`. Without `init` it starts from `(f)`, the c
 ```
 
 `eduction` is a way to **name a pipeline over a source** and hand it to something that reads it, such as `reduce`,
-`into` or `vec`. Unlike `sequence`, it keeps nothing: every reading walks the source again.
+`into` or `vec`. Unlike `sequence`, it keeps nothing: every reading walks the source again. The name is not a typo for
+"reduction": it comes from *educe*, to draw out, because an eduction draws its results out of the source when
+something reads it. (`reduce`, `reductions` and `transduce` are different functions.)
 
 ### Maps too: into {}
 
