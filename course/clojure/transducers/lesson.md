@@ -21,17 +21,46 @@ Try every line in the Scratchpad. Start with these lines:
 
 ## Why transducers? The motivation
 
-### The pipeline you already write
-
 Here is a normal pipeline. It adds up the paid orders:
 
 ```clojure
 (->> orders (filter :paid?) (map :total) (reduce +))  ; => 20
 ```
 
-This is good code, and for most of your programs it is the right code. Transducers do not replace it. They give you
-something extra in **three situations**: the data is **big**, you want to **stop early** without wasted work, or you
-want to **reuse** the steps. The rest of this section explains each one.
+This is good code. **For a small collection and a pipeline used in one place, it is just as good as a transducer,
+and simpler. Keep using it.** That is most everyday code, and nobody will think less of it.
+
+A transducer helps in **three situations**. Here they are as stories. Each one is explained with numbers and code
+further down.
+
+### Story 1: the data is big, and the pipeline runs a lot
+
+You process ten million log lines, with six steps, inside a server that does this all day. A chain makes a new lazy
+sequence for every step. A transducer hands each item through all the steps directly. In our measurements (10 million
+numbers, 6 steps) the transducer took **about 145 ms where the chain took 235 ms**, and it made **about half the garbage**. That is a
+gain of 1.5 to 2 times. It is real and useful when the work runs constantly, but it is not magic.
+
+### Story 2: you must not do extra work
+
+`map` calls a slow function (a request over the network, a heavy calculation), and you need only the **first**
+result. A chain over a vector or a range calls the function **32 times** before `take` can stop it, because lazy
+sequences work in chunks of 32. A transducer calls it **once**. If each call takes a second, that is 32 seconds
+against 1. Here the chain is actually **worse**, not just slower.
+
+### Story 3: you write the steps once and use them in several places
+
+"Trim, drop the blanks, lower-case" is needed on a vector in the tests, on the lines of a file in production, and
+on a **core.async channel** in the network code. A transducer is **one definition** used in all three places, and
+you choose the result each time (a vector, a set, a count). With chains you write the steps again for each place. A
+channel can take a transducer directly, but it cannot take a `->>` chain at all. This reason has **nothing to do
+with speed or size**.
+
+### So which one do you need?
+
+If none of the three stories is yours, use `->>`. When one is, you will know it, and then this lesson tells you what to
+do. The rest of the section gives the details of the stories.
+
+## The details behind the stories
 
 ### What a chain really does
 
@@ -44,13 +73,13 @@ Picture a kitchen with three stations: wash, peel, slice. In a **chain**, every 
 stand in a row, and each vegetable is **handed on** from one station to the next. There is one conveyor belt and
 **no crates**. The work is the same. The crates are the difference.
 
-### Difference 1: less garbage, so it is faster
+### Story 1 in numbers: less garbage, so it is faster
 
 The crates cost time and memory, and the bill grows with the number of items **and** the number of steps. Here are
 measurements for 10 million numbers: keep the odd ones, add 1, double, and sum. The transducer is
 `(transduce (comp (filter odd?) (map inc) (map double-it)) + coll)`, and the chain is the same steps with `->>`.
-The times are medians of 5 runs on one computer, after warming up, with the normal JVM settings. **Yours will differ**, but the ratios are
-about the same:
+The times are medians of 5 runs on one computer, after warming up, with the normal JVM settings. **Yours will
+differ**, but the ratios are about the same:
 
 | The job | Chain with `->>` | Transducer |
 |---|---|---|
@@ -73,7 +102,7 @@ several times, because the first runs are slower while the JVM warms up:
 **On small data the difference does not exist in practice.** For a 100-item vector, a chain took about 1.6
 *millionths* of a second and the transducer about 1.2. Both are instant. Use the clearer one.
 
-### Difference 2: exactly the work you asked for
+### Story 2 in code: exactly the work you asked for
 
 Lazy sequences made from a vector or a range are read in **chunks of 32**, so a chain may do more work than you
 need. A transducer does exactly one item at a time, and it stops the moment it has enough:
@@ -90,29 +119,14 @@ need. A transducer does exactly one item at a time, and it stops the moment it h
 ```
 
 One item was wanted. The chain called `touch!` 32 times, and the transducer once. If the function in `map` is slow,
-for example a call over the network or a heavy calculation, a chain over a chunked source wastes up to 31 of them
-before `take` can stop it. (Effects belong in `doseq` or `run!`, not in `map`, but a **slow pure function** has
-the same problem.)
+a chain over a chunked source wastes up to 31 calls before `take` can stop it. (Effects belong in `doseq` or
+`run!`, not in `map`, but a **slow pure function** has the same problem.)
 
-### Difference 3: the steps are a value you can reuse
+### Story 3 in short: the steps are a value
 
 The chain names its source, and it ends in a `reduce`. The steps of a transducer are **a value with no source and no
 end**. You write them once, give them a name, and use them on a vector today, on lines read from a file tomorrow, on
-a channel next week, and you choose the result each time: a sum, a vector, a set, a map. The rest of this lesson
-shows how. This is the reason that does not depend on the size of the data at all.
-
-### Do you need them?
-
-**For small data, a plain `->>` chain is just as good, and simpler: keep using it.** Write the chain first. It is the
-clearest. Change to a transducer when:
-
-1. the data is **big** (millions of items, or a long chain of steps) and you have seen that it is slow or makes a lot of
-   garbage (measure it; you will see what the table above shows),
-2. the source is **chunked or slow**, and you must stop early without doing the extra work,
-3. you want to **reuse the same steps** in several places, or with **different results**, or on a **channel** or a
-   **reader**.
-
-If none of these is true, a transducer is only extra machinery. If one is, it is the right tool.
+a channel next week, and you choose the result each time. The rest of this lesson shows how.
 
 ## The idea: a collection function without the collection
 
