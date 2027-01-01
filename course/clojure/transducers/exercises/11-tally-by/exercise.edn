@@ -1,0 +1,15 @@
+{:id :clojure/transducers-tally-by
+ :title "Exercise 11: group by counting, with a map as the result"
+ :checks
+ [{:name "counts by the length of the word"
+   :expect {3 2 5 1}
+   :actual (tally-by count ["cat" "dog" "horse"])}
+  {:name "counts by the first letter"
+   :expect {\a 2 \b 1}
+   :actual (tally-by first ["apple" "avocado" "bean"])}
+  {:name "no items"
+   :expect {}
+   :actual (tally-by count [])}
+  {:name "by a keyword"
+   :expect {:paid 2 :open 1}
+   :actual (tally-by :state [{:state :paid} {:state :open} {:state :paid}])}]}

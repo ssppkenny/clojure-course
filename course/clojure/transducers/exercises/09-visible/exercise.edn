@@ -1,0 +1,15 @@
+{:id :clojure/transducers-visible
+ :title "Exercise 9: a map in, a map out"
+ :checks
+ [{:name "zero counts go, keys become strings"
+   :expect {"screws" 120 "glue" 4}
+   :actual (visible {:screws 120 :nails 0 :glue 4})}
+  {:name "everything is zero"
+   :expect {}
+   :actual (visible {:a 0})}
+  {:name "an empty map"
+   :expect {}
+   :actual (visible {})}
+  {:name "the result is a map"
+   :expect true
+   :actual (map? (visible {:a 1}))}]}

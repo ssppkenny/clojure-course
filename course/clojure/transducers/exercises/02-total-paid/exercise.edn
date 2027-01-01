@@ -1,0 +1,15 @@
+{:id :clojure/transducers-total-paid
+ :title "Exercise 2: a number out of a pipeline"
+ :checks
+ [{:name "adds up the paid orders"
+   :expect 20
+   :actual (total-paid [{:paid? true :total 12} {:paid? false :total 5} {:paid? true :total 8}])}
+  {:name "nothing paid"
+   :expect 0
+   :actual (total-paid [{:paid? false :total 5}])}
+  {:name "no orders"
+   :expect 0
+   :actual (total-paid [])}
+  {:name "other keys do not matter"
+   :expect 7
+   :actual (total-paid [{:id 1 :paid? true :total 7 :note "x"}])}]}

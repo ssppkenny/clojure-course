@@ -1,0 +1,73 @@
+{:id "transducers"
+ :title "Transducers: the step comes before the source"
+ :rule "A transducer is a function like `map` or `filter` **without the collection**. In the runners the **step comes first and the source last**: `(into to step from)`, `(transduce step f coll)`, `(sequence step coll)`."
+ :cards
+ [{:id "into-map" :fn into
+   :task "Put the items of `xs` into a new vector, adding 1 to each, with a transducer (no collection in `map`)."
+   :given "(def xs [1 2 3])"
+   :answer "(into [] (map inc) xs)"
+   :sig "(into to step from)"}
+  {:id "into-comp" :fn into
+   :task "Put the items of `xs` into a vector: keep the odd ones first, then add 1 to each. Join the two steps with `comp`."
+   :given "(def xs [1 2 3 4 5])"
+   :answer "(into [] (comp (filter odd?) (map inc)) xs)"
+   :sig "(into to (comp step1 step2) from)   ; step1 runs first"}
+  {:id "into-set" :fn into
+   :task "Collect the `:id` of every row of `rows` into a **set**."
+   :given "(def rows [{:id 1} {:id 2} {:id 1}])"
+   :answer "(into #{} (map :id) rows)"
+   :sig "(into #{} step from)"}
+  {:id "into-pairs" :fn into
+   :task "Make a **map** from each number of `xs` to its square: one `[key value]` pair per number."
+   :given "(def xs [1 2 3])"
+   :answer "(into {} (map (fn [x] [x (* x x)])) xs)"
+   :sig "(into {} step from)   ; the step makes pairs"}
+  {:id "transduce-sum" :fn transduce
+   :task "Add up the `:total` of every order in `orders`, with `transduce` and `+`."
+   :given "(def orders [{:total 12} {:total 5} {:total 8}])"
+   :answer "(transduce (map :total) + orders)"
+   :sig "(transduce step f coll)"}
+  {:id "transduce-init" :fn transduce
+   :task "Find the largest odd number in `xs`, with `transduce` and `max`. `max` needs a starting value: use `0`."
+   :given "(def xs [1 5 3 8])"
+   :answer "(transduce (filter odd?) max 0 xs)"
+   :sig "(transduce step f init coll)"}
+  {:id "sequence" :fn sequence
+   :task "Get a lazy sequence of the items of `xs` plus 1, with a transducer."
+   :given "(def xs [1 2 3])"
+   :answer "(sequence (map inc) xs)"
+   :sig "(sequence step coll)"}
+  {:id "eduction" :fn reduce
+   :task "Add up `(map :total)` over `orders`, by giving `reduce` an `eduction` as its collection."
+   :given "(def orders [{:total 12} {:total 5} {:total 8}])"
+   :answer "(reduce + (eduction (map :total) orders))"
+   :sig "(eduction step coll)"}
+  {:id "partition-all" :fn into
+   :task "Cut `xs` into vectors of 2 items (the last may be shorter), with a transducer."
+   :given "(def xs [1 2 3 4 5])"
+   :answer "(into [] (partition-all 2) xs)"
+   :sig "(partition-all n)   ; the step"}
+  {:id "mapcat" :fn into
+   :task "Make one flat vector of all the `:items` of the orders in `orders`."
+   :given "(def orders [{:items [:tea :jam]} {:items [:bread]}])"
+   :answer "(into [] (mapcat :items) orders)"
+   :sig "(mapcat f)   ; the step"}
+  {:id "take" :fn into
+   :task "Take the first 3 items of the endless `(range)` into a vector."
+   :answer "(into [] (take 3) (range))"
+   :sig "(take n)   ; the step stops the run"}
+  {:id "dedupe" :fn into
+   :task "Collect `xs` with every run of equal neighbours shortened to one item."
+   :given "(def xs [1 1 2 2 1])"
+   :answer "(into [] (dedupe) xs)"
+   :sig "(dedupe)   ; the step has no argument"}
+  {:id "keep" :fn into
+   :task "Use the map `names` to turn each code of `codes` into a name, dropping unknown codes, with the `keep` step."
+   :given "(def names {:r \"red\" :g \"green\"})\n(def codes [:r :x :g])"
+   :answer "(into [] (keep names) codes)"
+   :sig "(keep f)   ; the step drops nil results"}
+  {:id "completing" :fn completing
+   :task "Make `(fn [n _] (inc n))`, a function with two arguments, ready for `transduce` (which also calls its function with one argument at the end)."
+   :answer "(completing (fn [n _] (inc n)))"
+   :sig "(completing f)"
+   :wrap "(transduce (map identity) %s 0 [:a :b :c])"}]}

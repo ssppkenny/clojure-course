@@ -55,12 +55,19 @@ job you want done: make, ask, add and remove, change a value, merge, nested maps
 used as a function. It starts with the rule for where the map goes in the argument list. It has 21 exercises, one function
 at a time, and the last one combines them. The Gym has a matching deck, "Maps: one call for each job".
 
+## Transducers
+
+The lesson "Transducers: One Pipeline, Many Uses" (Part II, after the maps lesson) explains a step as "a collection function without the
+collection", the runners `into`, `transduce`, `sequence` and `eduction`, and the order of `comp`. It shows the patterns: one recipe
+with many results, stopping early on an endless source, reading a file line by line, batching, flattening, counting with your
+own reducing function, and writing a step by hand. It has 16 exercises, and the Gym has a matching deck.
+
 ## The Gym
 
 `http://127.0.0.1:8080/gym` has short drills for remembering argument order. Each card names one function and asks for
 one call, typed from memory and run on the JVM. The decks group functions that order their arguments the same way:
 thing first, function first, number first, string first, pattern first, reference first, function builders, the
-exceptions, and one deck on maps (one call for each job). A round is 10 cards, from one deck or mixed. **Enter** checks and then moves on, **Shift+Enter** makes a
+exceptions, and decks on maps (one call for each job) and on transducers. A round is 10 cards, from one deck or mixed. **Enter** checks and then moves on, **Shift+Enter** makes a
 new line. A missed card comes back a few cards later; a right answer rests the card for 1, 3, 7, 21 and then 60 days.
 
 The cards are in `course/gym/`, one file per deck.

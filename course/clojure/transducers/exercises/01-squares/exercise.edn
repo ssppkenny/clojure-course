@@ -1,0 +1,15 @@
+{:id :clojure/transducers-squares
+ :title "Exercise 1: your first step"
+ :checks
+ [{:name "squares of numbers"
+   :expect [1 4 9]
+   :actual (squares [1 2 3])}
+  {:name "an empty vector"
+   :expect []
+   :actual (squares [])}
+  {:name "the result is a vector"
+   :expect true
+   :actual (vector? (squares (list 2 3)))}
+  {:name "works on any sequence"
+   :expect [0 1 4]
+   :actual (squares (range 3))}]}

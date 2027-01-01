@@ -1,0 +1,18 @@
+{:id :clojure/transducers-batches
+ :title "Exercise 5: batches"
+ :checks
+ [{:name "groups of 2, the last one is shorter"
+   :expect [[1 2] [3 4] [5]]
+   :actual (batches 2 [1 2 3 4 5])}
+  {:name "an exact fit"
+   :expect [[1 2 3] [4 5 6]]
+   :actual (batches 3 [1 2 3 4 5 6])}
+  {:name "an empty sequence"
+   :expect []
+   :actual (batches 3 [])}
+  {:name "a batch bigger than the data"
+   :expect [[1 2]]
+   :actual (batches 10 [1 2])}
+  {:name "works on a range"
+   :expect [[0 1 2] [3 4 5] [6]]
+   :actual (batches 3 (range 7))}]}

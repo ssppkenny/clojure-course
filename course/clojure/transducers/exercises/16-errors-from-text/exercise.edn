@@ -1,0 +1,22 @@
+{:id :clojure/transducers-errors-from-text
+ :title "Exercise 16: read lines, filter, stop after n"
+ :setup "(require '[clojure.string :as str])"
+ :checks
+ [{:name "the messages of the first two errors"
+   :expect ["disk full" "no network"]
+   :actual (errors-from-text "INFO started\nERROR disk full\nINFO ok\nERROR no network\nERROR late" 2)}
+  {:name "fewer errors than asked for"
+   :expect ["disk full"]
+   :actual (errors-from-text "INFO a\nERROR disk full" 5)}
+  {:name "no errors"
+   :expect []
+   :actual (errors-from-text "INFO a\nINFO b" 3)}
+  {:name "an empty text"
+   :expect []
+   :actual (errors-from-text "" 3)}
+  {:name "the message keeps its spaces inside"
+   :expect ["a b  c"]
+   :actual (errors-from-text "ERROR a b  c" 1)}
+  {:name "a line that is only the word ERROR has no message: skipped"
+   :expect ["x"]
+   :actual (errors-from-text "ERROR\nERROR x" 5)}]}

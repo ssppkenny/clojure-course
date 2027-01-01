@@ -1,0 +1,18 @@
+{:id :clojure/transducers-changes
+ :title "Exercise 7: only the changes"
+ :checks
+ [{:name "missing readings go, repeats go"
+   :expect [:ok :fail :ok]
+   :actual (changes [:ok :ok nil :fail :fail :ok])}
+  {:name "a nil between two equal readings: they count as repeats"
+   :expect [:ok]
+   :actual (changes [:ok nil :ok])}
+  {:name "no readings"
+   :expect []
+   :actual (changes [])}
+  {:name "only nils"
+   :expect []
+   :actual (changes [nil nil])}
+  {:name "numbers too"
+   :expect [1 2 1]
+   :actual (changes [1 1 2 2 2 1])}]}

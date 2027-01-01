@@ -1,0 +1,12 @@
+{:id :clojure/transducers-all-items
+ :title "Exercise 6: flatten one level"
+ :checks
+ [{:name "the items of all orders, in order"
+   :expect [:tea :jam :tea :bread :tea]
+   :actual (all-items [{:id 1 :items [:tea :jam]} {:id 2 :items [:tea]} {:id 3 :items [:bread :tea]}])}
+  {:name "an order with no items"
+   :expect [:a]
+   :actual (all-items [{:items []} {:items [:a]}])}
+  {:name "no orders"
+   :expect []
+   :actual (all-items [])}]}

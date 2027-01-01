@@ -1,0 +1,19 @@
+{:id :clojure/transducers-clean
+ :title "Exercise 4: one recipe, many results"
+ :setup "(require '[clojure.string :as str])"
+ :checks
+ [{:name "into a vector: trimmed, lower case, no blanks"
+   :expect ["ann" "bo" "ann"]
+   :actual (into [] clean ["  Ann " "" "BO" "   " "ann"])}
+  {:name "into a set: duplicates go"
+   :expect #{"ann" "bo"}
+   :actual (into #{} clean ["  Ann " "" "BO" "   " "ann"])}
+  {:name "counted with a reducing function"
+   :expect 3
+   :actual (transduce clean (completing (fn [n _] (inc n))) 0 ["  Ann " "" "BO" "   " "ann"])}
+  {:name "nothing to keep"
+   :expect []
+   :actual (into [] clean [" " ""])}
+  {:name "it also works on a list"
+   :expect ["x"]
+   :actual (into [] clean (list " X "))}]}

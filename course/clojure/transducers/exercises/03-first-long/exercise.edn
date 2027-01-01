@@ -1,0 +1,16 @@
+{:id :clojure/transducers-first-long
+ :title "Exercise 3: stop early, even on an endless source"
+ :timeout-ms 5000
+ :checks
+ [{:name "the first three long words"
+   :expect ["abcd" "hello" "abcd"]
+   :actual (first-long (cycle ["a" "abcd" "xyz" "hello"]) 3)}
+  {:name "a word of 3 letters is not long"
+   :expect ["four"]
+   :actual (first-long ["abc" "four" "ok"] 5)}
+  {:name "n of 0"
+   :expect []
+   :actual (first-long ["abcdef"] 0)}
+  {:name "the order is the order of the source"
+   :expect ["zzzz" "aaaa"]
+   :actual (first-long ["zzzz" "x" "aaaa"] 2)}]}

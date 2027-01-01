@@ -1,0 +1,15 @@
+{:id :clojure/transducers-numbered
+ :title "Exercise 8: a map from a step that makes pairs"
+ :checks
+ [{:name "numbers from 1"
+   :expect {1 "a" 2 "b" 3 "c"}
+   :actual (numbered ["a" "b" "c"])}
+  {:name "one item"
+   :expect {1 :x}
+   :actual (numbered [:x])}
+  {:name "no items"
+   :expect {}
+   :actual (numbered [])}
+  {:name "the result is a map"
+   :expect true
+   :actual (map? (numbered ["a"]))}]}

@@ -1,0 +1,21 @@
+{:id :clojure/transducers-running-sum
+ :title "Exercise 14: a step with a memory"
+ :checks
+ [{:name "the sums so far"
+   :expect [1 3 6 10]
+   :actual (into [] (running-sum) [1 2 3 4])}
+  {:name "an empty source"
+   :expect []
+   :actual (into [] (running-sum) [])}
+  {:name "each run starts from 0 again"
+   :expect [[1 3] [1 3]]
+   :actual [(into [] (running-sum) [1 2]) (into [] (running-sum) [1 2])]}
+  {:name "one step value can be used twice"
+   :expect [[5 6] [5 6]]
+   :actual (let [xf (running-sum)] [(into [] xf [5 1]) (into [] xf [5 1])])}
+  {:name "joined with another step"
+   :expect [6 10]
+   :actual (into [] (comp (running-sum) (filter even?)) [1 2 3 4 5])}
+  {:name "with transduce"
+   :expect 10
+   :actual (transduce (running-sum) + [1 2 3])}]}

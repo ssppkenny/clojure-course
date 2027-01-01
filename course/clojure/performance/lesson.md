@@ -94,6 +94,9 @@ it does, don't use a lazy sequence to control when work happens.
 
 ## Transducers
 
+This is a short version. The lesson [Transducers: One Pipeline, Many Uses](/lesson/clojure/transducers) has the whole story, with
+patterns and exercises.
+
 A chain like `(->> coll (filter odd?) (map square) (reduce +))` builds a whole intermediate sequence after the `filter` and
 another after the `map`. A **transducer** is a transformation step on its own, without a collection. You get one by calling
 `map`, `filter`, `take`, `remove`, `mapcat` and their friends **without** the collection argument, and you combine them with

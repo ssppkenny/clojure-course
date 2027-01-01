@@ -1,0 +1,18 @@
+{:id :clojure/transducers-count-where
+ :title "Exercise 10: your own reducing function"
+ :checks
+ [{:name "counts the even numbers"
+   :expect 2
+   :actual (count-where even? [1 2 3 4 5])}
+  {:name "none match"
+   :expect 0
+   :actual (count-where neg? [1 2 3])}
+  {:name "no items"
+   :expect 0
+   :actual (count-where even? [])}
+  {:name "on an endless source it is still one pass (take stops)"
+   :expect 3
+   :actual (count-where even? (take 6 (range)))}
+  {:name "strings"
+   :expect 2
+   :actual (count-where #(= "a" %) ["a" "b" "a"])}]}
